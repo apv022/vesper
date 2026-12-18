@@ -1,0 +1,58 @@
+# Vesper · Year of the Fox
+
+An offline, single-player dark fantasy adventure built in Godot 4.8. Follow a forged seal from Rose Market through the ruins of a conquered kingdom. Turn the mirrors in Ra’s sanctuary, make the Philosopher’s Stone and face the Black Queen. Both paths lead to a playable coronation and a choice that changes the market.
+
+## Get v0.1.0-alpha.1
+
+**Linux x86-64** · Run as your normal user. Requires OpenGL 3.3, curl, unzip and GNU coreutils. This command executes the [versioned installer](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/install.sh). Review it first if you prefer.
+
+```sh
+curl -fsSL https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/install.sh | sh
+```
+
+Run `vesper` or `"$HOME/.local/bin/vesper"`. The installer verifies the ZIP against a pinned SHA-256, installs under the user data directory and adds a desktop entry. No sudo. For manual installation [extract the Linux ZIP](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/Vesper-Campaign-Linux-x86_64.zip) and run `./Vesper.x86_64` alongside Vesper.pck.
+
+**Android** · [Download the signed APK](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/Vesper.apk). Android 7 or newer, ARM64 or x86-64, Vulkan 1.0 and landscape display required. Install the APK with Android’s package installer. It uses the application ID `org.apv022.vesper`. Keep the same application installed to retain its local save across updates. [Release checksums](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/SHA256SUMS.txt).
+
+## Play
+
+Walk to Lieutenant Vey beside the left market fire. Speak to Sela across the square for a paid errand. Look for gold discs above doors. Use roads and bridges to navigate around terrain. The compass points straight to the objective.
+
+On touchscreens use the left stick, drag to look, pinch to zoom, and tap Use near people or objects. Push the stick to the rim to run. Hold Guard, tap Roll or Strike, and use the top toolbar for the map, journal and Solar menu. More opens food, draught, wait, refuge, save, graphics and storm flash controls. Dialogue buttons correspond to the numbered choices.
+
+| Keyboard | Action |
+| --- | --- |
+| WASD, Shift, Space | Move, run, jump |
+| Left click or L, Esc | Capture or release the pointer |
+| Arrows or right drag with free cursor | Look without capture. Wheel zooms. |
+| Z, Q, X | Strike, guard, roll. Captured mouse uses left, right, middle. |
+| E, 1–4, Esc | Talk, use, choose or leave |
+| M, J, I, H | Map, journal, pack, controls |
+| F, P, T | Bread, healing draught, wait six hours |
+| B | Ra’s almanac. Wait for either event with 1 or 2, then reopen to craft with 3 or 4. |
+| F3, F8 | Toggle economy lighting or lightning flashes |
+| F5, R | Save or retreat to the last refuge |
+
+One save slot. On Linux the file is `Vesper_Year_of_the_Fox_01/court1.cfg` under your user data directory. The game autosaves, including when paused by Android. A day lasts twelve active minutes. The four-day fictional calendar includes an eclipse and a summer solstice. After the mirror trial, use these events to forge black glass or brew sun cordial. Both are optional.
+
+## Build
+
+Use stock Godot 4.8 stable. Import `game/project.godot` or run the following from a clean checkout with Godot on PATH.
+
+```sh
+godot --headless --path game --import
+godot --path game
+mkdir -p Linux Android
+godot --headless --path game --export-release Linux "$PWD/Linux/Vesper.x86_64"
+godot --headless --path game --export-release Android "$PWD/Android/Vesper-unsigned.apk"
+```
+
+Exports require matching Godot templates. For Android configure JDK 17 and Android SDK platform 36, build tools 36.1.0 and platform tools in the editor. The Android preset produces an unsigned APK. Use zipalign with 16 KiB page alignment and apksigner with your own key. A locally signed build cannot update the official app. Keep private signing files outside the checkout.
+
+## Alpha limitations and credits
+
+This is a compact campaign on a fixed landscape of about 410 × 360 metres, including boundary ridges. The palace, village inn, archive and workshop have separate interiors. Other homes are scenery. Deep falls return you to a refuge. Dialogue is text. Expect occasional clipping, rain through outdoor awnings, slow initial loading and variable performance on mobile or software rendering. A hardware GPU is recommended. Storms include flashes unless disabled.
+
+[Art, font and sound credits](Credits.md) · [Weather field recordings](Atmos-Credits.md) · [Font license](Font-License.txt) · [Godot license](Godot-License.txt) · [Third-party notices](Godot-Copyright.txt)
+
+The repository contains runtime models and game source. Upstream assets retain their stated terms. No additional license is granted for the original game code or artwork.

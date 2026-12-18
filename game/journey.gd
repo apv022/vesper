@@ -1,0 +1,517 @@
+extends Node3D
+const SAVE="user://court1.cfg"
+const START=Vector3(.25,.002,20.3)
+var city
+var story
+var climate
+var atmos
+var atlas
+var kingdom
+var halls
+var env
+var sun_key
+var cpu=0.
+var you
+var cam=Camera3D.new()
+var hud
+var yaw=0.0
+var tilt=-.017
+var zoom=3.92
+var shoulder=.46
+var time=0.
+var cast=[]
+var rigs={}
+var target=null
+var prompt=""
+var panel=""
+var toast=""
+var ttl=0.
+var shop=false
+var state={"coins":4,"witch":0,"fare":false,"bread":1,"stage":0,"pass":false,"sight":false,"dead":[]}
+var toad
+var gate
+var ray
+var roll_dir=Vector3.ZERO
+var laststep=0
+var paused_capture=false
+var guards=[]
+var paths={}
+var menu=""
+var touch_move=Vector3.ZERO
+var touch_guard=false
+var touch_run=false
+var touch_ui
+var mobile=OS.has_feature("android") or "--touch" in OS.get_cmdline_user_args()
+var low=false
+var spawn_timer=0.0
+var note=""
+func _ready():
+ city=preload("res://city.gd").new()
+ add_child(city);city.build()
+ kingdom=load("res://kingdom.gd").new();add_child(kingdom);kingdom.build(city)
+ halls=load("res://halls.gd").new();add_child(halls);halls.build(city)
+ sky()
+ add_child(cam);cam.current=true;cam.fov=68;cam.near=.062
+ for role in ["Traveler","Guard","Homunculus","Citizen","Witch","Queen","King","Hush","Hark","Meret"]:
+  var file="res://models/"+role+".glb"
+  if ResourceLoader.exists(file):rigs[role]=load(file)
+ you=actor("Traveler",START,"Traveler",PI)
+ you.cloak=you.rig.find_child("Cloak",true,false)
+ actor("Guard",Vector3(-2,.1,14.7),"Lieutenant Vey",.28)
+ actor("Guard",Vector3(15,.1,-1.7),"Captain Rull",-1.4)
+ actor("Guard",Vector3(-1.8,.1,-19),"Palace sentry",0)
+ patrol("Guard","Watchman",Vector3(2,.1,11),Vector3(2,.1,-11))
+ patrol("Guard","Bridge guard",Vector3(18,.1,19),Vector3(34,.1,19))
+ actor("Witch",Vector3(2.4,.1,15.3),"Sela",-.48)
+ toad=load("res://models/Toad.glb").instantiate()
+ add_child(toad)
+ actor("Citizen",Vector3(15.7,.1,13),"Olin",-1.18)
+ actor("Citizen",Vector3(3.1,.1,11.5),"Tavi",-1.9)
+ actor("Citizen",Vector3(-3.26,.1,-4.6),"Bram",1.8)
+ actor("Citizen",Vector3(3.33,.1,-10.7),"Giles",-1.7)
+ actor("Citizen",Vector3(47,.1,12),"Daro",1.35)
+ patrol("Citizen","Porter",Vector3(-1.35,.1,-11),Vector3(-1.35,.1,12))
+ patrol("Citizen","Miller",Vector3(8,.1,-1.15),Vector3(13,.1,-1.15))
+ patrol("Citizen","Pilot",Vector3(55,.1,13),Vector3(55,.1,-12))
+ for a in [[38,0],[49,-2],[53,6],[52,-15]]:
+  actor("Homunculus",Vector3(a[0],.1,a[1]),"Queen’s hand "+str(a[0]),-1.58)
+ gate=city.solid(Vector3(26,2,-18),Vector3(.32,4,5.52))
+ for i in range(-6,7):
+  var m=MeshInstance3D.new();m.mesh=BoxMesh.new();m.mesh.size=Vector3(.16,4.3,.16)
+  m.position=Vector3(0,.05,i*.43);m.material_override=city.mats.iron;gate.add_child(m)
+ ray=Node3D.new();add_child(ray);ray.position=Vector3(12,0,0)
+ for i in [-1,0,1]:
+  var m=MeshInstance3D.new();m.mesh=BoxMesh.new();m.mesh.size=Vector3(.084,.018,2.35)
+  m.position=Vector3(i*.53,.035,0);m.rotation.y=.49;m.material_override=city.mats.lit;ray.add_child(m)
+ if ResourceLoader.exists("res://hud.gd"):
+  hud=load("res://hud.gd").new();add_child(hud);hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ story=preload("res://campaign.gd").new()
+ story.init(self)
+ preload("res://shrines.gd").new().build(self)
+ city.flush()
+ restore()
+ story.sync()
+
+ if DisplayServer.get_name()!="headless":sound("wind",-15,true)
+ update_cam()
+ low=mobile or "llvmpipe" in RenderingServer.get_video_adapter_name().to_lower()
+ quality()
+ if hud:
+  atlas=preload("res://atlas.gd").new();add_child(atlas);atlas.setup(self)
+  atmos=preload("res://atmos.gd").new();add_child(atmos)
+ climate=preload("res://climate.gd").new();add_child(climate);climate.setup(self)
+ focus()
+ if mobile:
+  get_tree().quit_on_go_back=false
+  Engine.max_fps=60
+  touch_ui=load("res://touch.gd").new();add_child(touch_ui);touch_ui.setup(self)
+
+func quality():
+ get_viewport().scaling_3d_scale=.68 if low else 1.
+ for node in get_children():
+  if node is DirectionalLight3D:node.shadow_enabled=not low
+ for m in city.mats.values():
+  if m is StandardMaterial3D and m.normal_texture:
+   m.normal_enabled=not low
+   m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if low else BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+ cam.far=93. if low else 225.
+ get_viewport().mesh_lod_threshold=3.5 if low else 1.
+ for light in city.fires:light.visible=not low or light.position.z>14
+func sky():
+ var world=WorldEnvironment.new()
+ var e=Environment.new();env=e;world.environment=e;add_child(world)
+ e.background_mode=Environment.BG_SKY
+ e.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
+ e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+ e.ambient_light_color=Color("9aabc9");e.ambient_light_energy=.54
+ e.fog_enabled=true;e.fog_density=.014;e.fog_light_color=Color("606574");e.fog_sun_scatter=.038
+ e.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+ var sun=DirectionalLight3D.new();sun_key=sun;sun.rotation_degrees=Vector3(-28,-126,0)
+ sun.light_color=Color("ffd092");sun.light_energy=.81;sun.shadow_enabled=true
+ sun.directional_shadow_max_distance=64;sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+ add_child(sun)
+func actor(role,p,title,angle):
+ var body=CharacterBody3D.new()
+ body.position=p;body.rotation.y=angle;add_child(body)
+ var c=CollisionShape3D.new();c.shape=CapsuleShape3D.new();c.shape.radius=.32;c.shape.height=1.77;c.position.y=.9
+ body.add_child(c);body.floor_snap_length=.3;body.collision_layer=2;body.collision_mask=3
+ var rig=rigs.get(role,rigs.Traveler).instantiate()
+ body.add_child(rig)
+ var extra=null
+ if title in ["Bridge guard","Captain Rull","Porter","Daro","Pilot","Olin"]:
+  extra=you.cloak.duplicate()
+  rig.find_child("Body",true,false).add_child(extra)
+  extra.position=Vector3(0,1.51 if role=="Guard" else 1.42,-.155)
+  extra.scale=Vector3(1.08,.89 if role=="Guard" else .81,1.)
+ var pose=null
+ if ResourceLoader.exists("res://pose.gd"):pose=load("res://pose.gd").new()
+ var f={"body":body,"rig":rig,"pose":pose,"role":role,"title":title,"home":p,"hp":100.0,"energy":100.0,"stride":0.0,"attack":-1.0,"dodge":-1.0,"hurt":0.0,"guard":false,"wait":0.0,"to":p,"start":p,"end":p}
+ if extra:f.cloak=extra
+ cast.append(f)
+ return f
+func patrol(role,title,p,q):
+ var f=actor(role,p,title,0)
+ f.end=q;f.to=q
+func sound(key,db=-8,loop=false):
+ var a=AudioStreamPlayer.new();a.stream=load("res://audio/"+key+".ogg")
+ a.volume_db=db
+ if loop:a.stream.loop=true
+ else:
+  a.pitch_scale=randf_range(.88,1.07)
+  a.finished.connect(a.queue_free)
+ add_child(a);a.play()
+func update_cam():
+ var pivot=you.body.position+Vector3.UP*1.52
+ var rot=Basis.from_euler(Vector3(tilt,yaw,0))
+ var want=pivot+rot.z*zoom+rot.x*min(shoulder,zoom*.3)
+ var h=get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pivot,want,1))
+ cam.position=pivot.direction_to(want)*max(.23,pivot.distance_to(h.get("position",want))-.21)+pivot
+ cam.rotation=Vector3(tilt,yaw,0)
+ you.rig.visible=cam.position.distance_to(pivot)>.68
+func say(text):
+ toast=text;ttl=4.
+func write_save():
+ if you.hp<=0 or you.body.position.y< -1.5:return
+ story.stash()
+ var cfg=ConfigFile.new()
+ cfg.set_value("game","state",state);cfg.set_value("game","hp",you.hp)
+ cfg.set_value("game","pos",you.body.position);cfg.set_value("game","yaw",yaw)
+ if cfg.save(SAVE+".tmp")==OK:
+  DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))
+func restore():
+ var cfg=ConfigFile.new()
+ if cfg.load(SAVE)!=OK:return
+ state=cfg.get_value("game","state",state)
+ you.hp=cfg.get_value("game","hp",100)
+ you.body.position=cfg.get_value("game","pos",START);yaw=cfg.get_value("game","yaw",0.)
+ for f in cast:
+  if f.title in state.dead:f.hp=0;f.body.collision_layer=0;f.body.collision_mask=1
+func _exit_tree():
+ for a in find_children("*","AudioStreamPlayer",true,false):a.stop()
+func _notification(what):
+ if what==NOTIFICATION_APPLICATION_PAUSED and story and you:
+  write_save()
+  touch_move=Vector3.ZERO;touch_run=false;touch_guard=false
+  if panel=="":screen("Journey paused\nYour progress has been saved.\nContinue when you’re ready.")
+ if what==NOTIFICATION_WM_GO_BACK_REQUEST and mobile and story:
+  if panel!="":screen("")
+  else:
+   write_save();screen("Journey paused\nProgress saved. Use Home to leave or continue to return.")
+ if what==NOTIFICATION_WM_CLOSE_REQUEST and story:
+  write_save()
+  for a in get_children():
+   if a is AudioStreamPlayer:a.stop()
+ if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE;paused_capture=false
+func screen(text):
+ if atlas and text=="":atlas.hide()
+ if panel=="" and text!="":paused_capture=Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
+ panel=text
+ if hud:
+  hud.state["panel"]=text
+  hud.state["message"]=""
+  hud.queue_redraw()
+ if text=="":menu=""
+ if text!="":Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+ else:
+  shop=false
+  if paused_capture:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+func trade():
+ shop=true
+ screen("Tavi   /   Rose Market\n“Fresh from the ovens. Eat before you cross.”\n%d copper    ·    %d loaves\n1    Buy bread for %d copper       2    Sell a loaf for %d\nE   Leave the stall"%[state.coins,state.bread,story.price(),min(2,story.price())])
+func sail():
+ var west=you.body.position.x<26
+ you.body.position=Vector3(47,.15,15) if west else Vector3(15,.15,14.5)
+ you.body.velocity=Vector3.ZERO
+ yaw=0.;say("Passage   ·   "+("Silk Exchange" if west else "West Quay"))
+ sound("scrape-2",-17)
+ write_save()
+func goal():
+ if state.stage>=3:return story.goal()
+ if state.witch==1:return ["Marsh toad",toad.position]
+ if state.witch==2:return ["Sela",Vector3(2.4,0,15.3)]
+
+ match state.stage:
+  0:return ["Find Vey",Vector3(-2,0,14.7)]
+  1:
+   if not state.sight and you.body.position.x<14:return ["Three rays",ray.position]
+   if state.sight and not state["pass"] and you.body.position.x<18:return ["Crown Bridge",Vector3(22,0,-18)]
+   return ["Find Daro",Vector3(47,0,12)]
+  2:return ["Return to Vey",Vector3(-2,0,14.7)]
+ return ["Palace sentry",Vector3(-1.8,0,-19)]
+func interact():
+ if target==null:return
+ if story.use(target):write_save();return
+ match target:
+  "Sela":
+   match state.witch:
+    0,1:
+     state.witch=1
+     screen("Sela   /   Witch of Hart’s Rest\n“A little marsh toad is sleeping by the south quay.\nBring it alive. Its song tells me when my brew is ready.”\nReward   ·   12 copper and a healing draught\nE   Follow the riverbank")
+    2:
+     state.witch=3;state.coins+=12;state.draught=true
+     screen("The chorus in the cup\n“Listen. Three notes. Off the flame with you.”\nSela returns the toad to the reeds. Your flask turns gold.\n12 copper earned   ·   Press P to drink when hurt\nOlin sells safe passage on the south quay.     E   Leave")
+    3:screen("Sela\n“He comes back each night for the warmth.”\nE   Leave")
+  "Catch the toad":
+   state.witch=2;say("A toad in your satchel   ·   Return to Sela")
+  "Olin":
+   if state.fare:
+    sail()
+   elif state.coins<10:
+    screen("Olin   /   Boatman\n“Ten copper buys both shores for life. You have %d.\nSela pays well for small errands. Look by the market fire.”\nE   Leave"%state.coins)
+   else:
+    screen("Olin   /   Boatman\n“Ten copper for a lifetime of crossings.\nI put you down at the Silk Exchange, past the Queen’s men.”\n1   Buy passage and cross     E   Leave")
+    menu="fare"
+  "Lieutenant Vey":
+   if state.stage==2:
+    state.stage=3;state.coins+=15;state["pass"]=true
+    screen("A witness in silk\n“Daro stitched the Queen’s seal over the King’s mark.\nI’ll get this to the palace before they change the watch.”\n15 copper   ·   Leave by the south gate for Hart’s Rest inn\nE   Continue")
+   elif state.stage==3:screen("Lieutenant Vey\n“The city owes you a debt. I’ve sent word to the sentry.”\nE   Continue")
+   else:
+    state.stage=1
+    screen("Lieutenant Vey\n“The Queen’s men hold the river. Daro saw who sent them.\nHe’s at the silk stalls across the water. Bring me his proof.”\nLook for three rays by Funeral Bridge or fight across.\nE   Take the errand")
+  "Read the rays":
+   state.sight=true;sound("sign",-7)
+   screen("The Eye of Ra\nThree bars of sunlight cut through the shadow.\nIn their reflection the northern gate is already raised.\nUse the gilded winch at Crown Bridge to bypass the ambush.\nE   Remember")
+  "Turn the winch":
+   state["pass"]=true;say("Crown Bridge opens. The way north is clear.");sound("scrape-2")
+  "Daro":
+   if state.stage<2:
+    state.stage=2
+    screen("Daro   /   Silk Exchange\n“They had me stitch over the King’s mark. Here, feel it.\nTwo seals. One piece of silk. Tell Vey my prices just went up.”\nReceived the double seal     ·     E   Continue")
+   else:screen("Daro\n“The truth feels different under your fingers.”\nE   Continue")
+  "Tavi":trade()
+  "Palace sentry":screen("King’s Guard\n"+("“Vey spoke for you. My men will guard the crossing.”\nThe errand is complete. Explore the city at will." if state.stage==3 else "“No audiences. Orders from the Queen.”")+"\nE   Continue")
+  "Rest at the fire":
+   you.hp=100;you.energy=100;say("Warmth restored")
+  "Bram":
+   if state.get("paid",false):say("“My children ate well tonight. Thank you.”")
+   elif state.bread>0:
+    state.bread-=1;state.coins+=6;state.paid=true;say("Bram bought your loaf for six copper.")
+   else:say("“I’ll pay six copper for a loaf from Tavi.”")
+  "Captain Rull":screen("Captain Rull\n“The men in red don’t answer to my watch.\nTake Salt Bridge to the south if you want to avoid them.”\nE   Continue")
+  _:screen(str(target)+"\n“The King’s men wear blue. Watch the hands of those in red.”\nE   Continue")
+ write_save()
+func _input(ev):
+ if not you or not story:return
+ if mobile and ev is InputEventMouse:return
+ if ev is InputEventMouseMotion and panel=="":
+  if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED or ev.button_mask&MOUSE_BUTTON_MASK_RIGHT:
+   yaw-=ev.relative.x*.0036;tilt=clamp(tilt-ev.relative.y*.0031,-.91,.76)
+ if ev is InputEventKey and ev.pressed and not ev.echo:
+  var key=ev.keycode
+  if panel!="":
+   if menu=="map" and key==KEY_M:screen("");return
+   if climate.solar.choice(key) or story.choice(key):return
+   if menu=="fare" and key==KEY_1:
+    state.coins-=10;state.fare=true;screen("");sail()
+   elif shop and key in [KEY_1,KEY_2]:
+    if key==KEY_1 and state.coins>=story.price():state.coins-=story.price();state.bread+=1
+    elif key==KEY_2 and state.bread>0:state.coins+=min(2,story.price());state.bread-=1
+    trade();write_save()
+   elif key in [KEY_E,KEY_ESCAPE,KEY_H,KEY_I,KEY_J,KEY_ENTER]:screen("")
+   return
+  match key:
+   KEY_ESCAPE:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+   KEY_L:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+   KEY_E:interact()
+   KEY_H:screen("Year of the Fox\nW A S D   Move     Shift   Run     Space   Jump\nClick or L   Mouse look     Esc   Release     Arrows   Turn\nFree pointer   Hold right to look     Wheel   Zoom\nLeft or Z   Strike     Right or Q   Guard     Middle or X   Roll\nE   Speak or use     I   Pack     J   Journal     F   Eat     P   Potion\nB   Solar events     T   Wait 6 h     M   Roads     F3   Quality     F5   Save\nR   Last refuge     F8   Toggle lightning flashes     H   Close")
+   KEY_I:screen("Travel pack\n%d copper    ·    %d loaves\n%s\nF   Eat after closing     I   Close"%[state.coins,state.bread,"Sealed cloth" if state.stage==2 else "Quarry tools"]+"\n"+("Ferry pass    " if state.fare else "")+("Healing draught   ·   P" if state.get("draught",false) else "")+story.items())
+   KEY_J:story.journal()
+   KEY_P:
+    if state.get("draught",false) and you.hp<100:
+     you.hp=100;state.draught=false;say("Sela’s draught   ·   Health restored");write_save()
+   KEY_F:
+    if state.bread>0 and you.hp<100:state.bread-=1;you.hp=100 if story.blessing()=="Harvest" else min(100,you.hp+48);say("Bread   ·   Health restored")
+   KEY_B:climate.solar.open_book()
+   KEY_T:story.wait_hours()
+   KEY_M:story.map_view()
+   KEY_F8:
+    state.mute_flash=not state.get("mute_flash",false)
+    say("Lightning flashes off" if state.mute_flash else "Lightning flashes on");write_save()
+   KEY_F3:
+    low=not low
+    quality()
+    say("Economy lighting" if low else "Full lighting")
+   KEY_F5:write_save();say("Journey saved")
+   KEY_R:respawn(false)
+   KEY_Z:strike()
+   KEY_X,KEY_CTRL:roll()
+   KEY_SPACE:
+    if you.body.is_on_floor() and you.dodge<0:you.body.velocity.y=5.1
+ if ev is InputEventMouseButton and ev.pressed and panel=="":
+  match ev.button_index:
+   MOUSE_BUTTON_LEFT:
+    if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+    else:strike()
+   MOUSE_BUTTON_MIDDLE:roll()
+   MOUSE_BUTTON_WHEEL_UP:zoom=max(1.35,zoom-.45)
+   MOUSE_BUTTON_WHEEL_DOWN:zoom=min(6.7,zoom+.45)
+func down(k):return float(Input.is_key_pressed(k))
+func movement():
+ if touch_move.length_squared()>.001:return touch_move.rotated(Vector3.UP,yaw)
+ return Vector3(down(KEY_D)-down(KEY_A),0,down(KEY_S)-down(KEY_W)).normalized().rotated(Vector3.UP,yaw)
+func roll():
+ var cost=12 if story.blessing()=="Feather" else 22
+ if you.dodge>=0 or you.energy<cost or you.attack>=0 or not you.body.is_on_floor():return
+ you.dodge=0.;you.energy-=cost;roll_dir=movement()
+ if roll_dir==Vector3.ZERO:roll_dir=you.body.basis.z
+ you.body.rotation.y=atan2(roll_dir.x,roll_dir.z)
+func strike():
+ if you.attack>=0 or you.dodge>=0 or you.energy<15:return
+ you.energy-=15;you.attack=0.
+ var dir=Vector3.FORWARD.rotated(Vector3.UP,yaw)
+ var nearest=3.05
+ for f in cast:
+  if story.hostile(f) and f.hp>0:
+   var delta=f.body.position-you.body.position
+   if delta.length()<nearest:
+    nearest=delta.length();dir=delta
+ you.body.rotation.y=atan2(dir.x,dir.z);sound("scrape-2",-19)
+func respawn(heal=true):
+ you.body.position=state.get("camp",START);story.recover(heal);you.body.velocity=Vector3.ZERO;yaw=0.;tilt=-.017
+ you.attack=-1.;you.dodge=-1.
+ if heal:you.hp=100;you.energy=100;say("You wake at the last refuge.")
+func can_hit(a,b):
+ var d=b.body.position-a.body.position
+ if d.length()>2.17 or d.normalized().dot(a.body.basis.z)<.16:return false
+ return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a.body.position+Vector3.UP,b.body.position+Vector3.UP,1)).is_empty()
+func contact(f):
+ if f==you:
+  for other in cast:
+   if story.hostile(other) and other.hp>0 and can_hit(f,other):
+    other.hp-=story.power();other.hurt=1.
+    if other.role!="Queen":other.attack=-1.;other.wait=.47
+    sound("bfh1_metal_hit_04")
+    if other.hp<=0:
+     if other.role=="Queen":story.subdue();return
+     other.body.collision_layer=0;other.body.collision_mask=1;state.dead.append(other.title)
+     state.coins+=4;say("Queen’s hand defeated   ·   4 copper");write_save()
+ elif can_hit(f,you) and you.dodge<0:
+  var cost=6 if story.blessing()=="Watch" else 13
+  if you.guard and you.energy>=cost:
+   you.energy-=cost;sound("bfh1_metal_hit_02");f.wait=1.8
+  else:
+   you.hp-=32 if f.role=="Queen" else 24;you.hurt=1.;sound("bfh1_wood_hit_01")
+   if you.hp<=0:respawn()
+
+
+func motion(f,dt):
+ var body=f.body
+ var dir=Vector3.ZERO
+ var speed=0.
+ if f!=you:
+  var distance=body.position.distance_squared_to(you.body.position)
+  f.rig.visible=distance<1024
+  if distance>1600:return
+ f.wait=max(0.,f.wait-dt);f.hurt=max(0.,f.hurt-3*dt)
+ if f==you:
+  f.guard=(touch_guard or down(KEY_Q)>0 or (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))) and f.dodge<0 and f.attack<0
+  dir=movement()
+  var run=(touch_run or down(KEY_SHIFT)>0) and f.energy>2 and dir.length()>.2 and not f.guard
+  speed=(8. if story.blessing()=="Wings" and not story.combat_near else 6.55) if run else (2.22 if f.guard else 3.83)
+  if f.dodge>=0:
+   dir=roll_dir;speed=6.7;f.dodge+=dt/.63
+   if f.dodge>=1:f.dodge=-1.
+  elif f.attack>=0:speed=1.16
+  else:
+   f.energy=clamp(f.energy+dt*(-5 if run and story.combat_near else (8 if f.guard else 23)),0,100)
+   if f.guard:body.rotation.y=lerp_angle(body.rotation.y,yaw+PI,1-exp(-20*dt))
+   elif dir.length()>.2:body.rotation.y=lerp_angle(body.rotation.y,atan2(dir.x,dir.z),1-exp(-16*dt))
+ elif f.hp>0:
+  if story.hostile(f):
+   var dist=body.position.distance_to(you.body.position)
+   if dist<(17 if f.role=="Queen" else 8) and f.wait<=0:
+    dir=body.position.direction_to(you.body.position);dir.y=0
+    speed=(3.55 if f.role=="Queen" else 2.35) if dist>1.54 and f.attack<0 else 0.
+    if dist<1.77 and f.attack<0:f.attack=0.;sound("scrape-2",-15)
+   elif body.position.distance_to(f.home)>.42 and f.attack<0 and f.wait<=0:
+    dir=body.position.direction_to(f.home);speed=1.55
+  elif f.start!=f.end and f.wait<=0:
+   if body.position.distance_to(f.to)<.47:
+    f.to=f.end if f.to==f.start else f.start;f.wait=1.4
+   dir=body.position.direction_to(f.to);speed=1.24
+  elif body.position.distance_to(you.body.position)<2.8:dir=body.position.direction_to(you.body.position)
+  if dir.length()>.1 and f.attack<=0:body.rotation.y=lerp_angle(body.rotation.y,atan2(dir.x,dir.z),1-exp(-11*dt))
+ if f.attack>=0:
+  var prev=f.attack
+  f.attack+=dt/(.64 if f==you else 1.35)
+  if prev<.43 and f.attack>=.43:contact(f)
+  if f.attack>=1:f.attack=-1.;f.wait=.77
+ var vel=body.velocity
+ vel.x=move_toward(vel.x,dir.x*speed,dt*38);vel.z=move_toward(vel.z,dir.z*speed,dt*38)
+ vel.y=max(vel.y-15*dt,-19)
+ body.velocity=vel;body.move_and_slide()
+ var actual=Vector2(body.velocity.x,body.velocity.z).length()
+ if not body.is_on_floor():actual=0
+ f.stride+=actual*dt*3.28
+ if f==you:
+  if int(f.stride/PI)!=laststep:
+   laststep=int(f.stride/PI)
+   sound("0%d-footstep"%(1+laststep%3),-12)
+  if body.position.y< -4.:respawn()
+ if f.pose and f.rig.visible:f.pose.apply(f.rig,time,f.stride,actual,f.attack,f.guard,f.dodge,f.hurt,not body.is_on_floor(),f.hp<=0)
+ if f.get("cloak"):
+  var tuck=sin(PI*maxf(0.,f.dodge))
+  f.cloak.rotation.x=lerpf(f.cloak.rotation.x,.073+.038*actual+.036*sin(time*3)+.026*sin(f.stride),1-exp(-8*dt))
+  if f==you:
+   f.cloak.scale.y=1.-.69*tuck
+   f.cloak.scale.z=1.-.42*tuck
+func focus():
+ var p=you.body.position
+ var near=2.4
+ target=null
+ for f in cast:
+  if f==you or story.hostile(f) or f.hp<=0:continue
+  var d=p.distance_to(f.body.position)
+  if d<near:near=d;target=f.title
+ if state.witch==1 and p.distance_to(toad.position)<2.15:target="Catch the toad"
+ if state.fare and p.distance_to(Vector3(47,0,15))<1.8:target="Olin"
+ if p.distance_to(ray.position)<2.8 and not state.sight:target="Read the rays"
+ if p.distance_to(Vector3(24,0,-18))<2.6 and not state["pass"]:target="Turn the winch" if state.sight else "Locked"
+ if not target:
+  for light in city.fires:
+   if (light.position-Vector3.UP*1.8).distance_to(p)<2.1:target="Rest at the fire"
+ target=story.focus_at(p,target,near)
+ prompt="E    "+str(target) if target else "H   Controls    ·    J   Journal    ·    M   Map"
+ if target=="Iven • Crimson King" and story.crowned():prompt="E   Iven   ·   King emeritus"
+ if target=="Sela" and state.witch==0:prompt="E   Sela   ·   Paid errand"
+ if target=="Olin" and state.fare:prompt="E   Use ferry pass"
+ if target=="Bram" and not state.get("paid",false):prompt="E   Sell Bram a loaf   ·   6 copper"
+ if target=="Locked":prompt="Sealed   ·   Seek three rays on the western quay"
+ if target=="Locked":target=null
+ var g=goal()
+ var delta=g[1]-p
+ var danger=""
+ for f in cast:
+  if story.hostile(f) and f.hp>0 and p.distance_to(f.body.position)<5.8:
+   danger=("Black Queen" if f.role=="Queen" else "Queen’s hand")+"   ·   %d   "%int(f.hp)+("Evade!" if f.attack>=0 and f.attack<.43 else "Z   Strike    Q   Guard    X   Roll")
+   break
+ if mobile:
+  prompt="Use   ·   "+str(target) if target else ""
+  if danger!="":danger=danger.get_slice("Z   ",0)
+ var event=climate.solar.title()
+ if event!="" and ttl<=0 and not target and danger=="":prompt=event+("   ·   Solar" if mobile else "   ·   B   Almanac")
+ if hud:
+  hud.state={"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"prompt":danger if danger!="" else prompt,"message":toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
+  hud.queue_redraw()
+func _physics_process(dt):
+ if not story or panel!="":return
+ time+=dt;ttl-=dt
+ yaw+=dt*2.4*(down(KEY_LEFT)-down(KEY_RIGHT))
+ tilt=clamp(tilt+dt*1.55*(down(KEY_UP)-down(KEY_DOWN)),-.91,.76)
+ for f in cast:motion(f,dt)
+ gate.position.y=move_toward(gate.position.y,6.6 if state["pass"] else 2.,dt*2.7)
+ ray.position.y=.006*sin(time*3)
+ toad.visible=state.witch!=2
+ var leap=clampf(fmod(time,3.0)/.65,0.,1.)
+ toad.position=Vector3(16.43,.036+.23*sin(PI*leap),7.4+.62*cos((floor(time/3.)+smoothstep(0.,1.,leap))*PI))
+ toad.rotation.y=PI if int(time/3)%2==0 else 0.
+ var fight=false
+ for f in cast:
+  if story.hostile(f) and f.hp>0 and f.body.position.distance_squared_to(you.body.position)<39:fight=true
+ shoulder=lerpf(shoulder,1.12 if fight or (target!=null and story.people.has(target)) else .46,1-exp(-7*dt))
+ story.combat_near=fight;story.tick(dt);update_cam();focus()
+ if int(time/12)>int((time-dt)/12):write_save()
+
