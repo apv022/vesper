@@ -2,23 +2,23 @@
 
 An offline, single-player dark fantasy adventure built in Godot 4.8. Follow a forged seal from Rose Market through the ruins of a conquered kingdom. Turn the mirrors in Ra’s sanctuary, make the Philosopher’s Stone and face the Black Queen. Both paths lead to a playable coronation and a choice that changes the market.
 
-## Get v0.1.0-alpha.1
+## Get v0.1.0-alpha.2
 
-**Linux x86-64** · Run as your normal user. Requires OpenGL 3.3, curl, unzip and GNU coreutils. This command executes the [versioned installer](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/install.sh). Review it first if you prefer.
+**Linux x86-64** · Run as your normal user. Requires OpenGL 3.3, curl, unzip and GNU coreutils. This command executes the [versioned installer](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.2/install.sh). Review it first if you prefer.
 
 ```sh
-curl -fsSL https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/install.sh | sh
+curl -fsSL https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.2/install.sh | sh
 ```
 
-Run `vesper` or `"$HOME/.local/bin/vesper"`. The installer verifies the ZIP against a pinned SHA-256, installs under the user data directory and adds a desktop entry. No sudo. For manual installation [extract the Linux ZIP](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/Vesper-Campaign-Linux-x86_64.zip) and run `./Vesper.x86_64` alongside Vesper.pck.
+Run `vesper` or `"$HOME/.local/bin/vesper"`. The installer verifies the ZIP against a pinned SHA-256, installs under the user data directory and adds a desktop entry. No sudo. For manual installation [extract the Linux ZIP](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.2/Vesper-Campaign-Linux-x86_64.zip) and run `./Vesper.x86_64` alongside Vesper.pck.
 
-**Android** · [Download the signed APK](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/Vesper.apk). Android 7 or newer, ARM64 or x86-64, Vulkan 1.0 and landscape display required. Install the APK with Android’s package installer. It uses the application ID `org.apv022.vesper`. Keep the same application installed to retain its local save across updates. [Release checksums](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.1/SHA256SUMS.txt).
+**Android** · [Download the signed APK](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.2/Vesper.apk). Android 7 or newer, ARM64 or x86-64, Vulkan 1.0 and landscape display required. Install the APK with Android’s package installer. It uses the application ID `org.apv022.vesper`. Keep the same application installed to retain its local save across updates. [Release checksums](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.2/SHA256SUMS.txt).
 
 ## Play
 
 Walk to Lieutenant Vey beside the left market fire. Speak to Sela across the square for a paid errand. Look for gold discs above doors. Use roads and bridges to navigate around terrain. The compass points straight to the objective.
 
-On touchscreens use the left stick, drag to look, pinch to zoom, and tap Use near people or objects. Push the stick to the rim to run. Hold Guard, tap Roll or Strike, and use the top toolbar for the map, journal and Solar menu. More opens food, draught, wait, refuge, save, graphics and storm flash controls. Dialogue buttons correspond to the numbered choices.
+On touchscreens use the left stick, drag to look, pinch to zoom, and tap the gold “Tap to use” prompt or the Use button above Guard near people or objects. Tap Continue to advance dialogue. Push the stick to the rim to run. Hold Guard, tap Roll or Strike, and use the top toolbar for the map, journal and Solar menu. More opens food, draught, wait, refuge, save, graphics and storm flash controls. Dialogue buttons correspond to the numbered choices.
 
 | Keyboard | Action |
 | --- | --- |

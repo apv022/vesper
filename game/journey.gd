@@ -204,6 +204,8 @@ func _notification(what):
    if a is AudioStreamPlayer:a.stop()
  if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
   Input.mouse_mode=Input.MOUSE_MODE_VISIBLE;paused_capture=false
+func instruction(desktop,phone):
+ return phone if mobile else desktop
 func screen(text):
  if atlas and text=="":atlas.hide()
  if panel=="" and text!="":paused_capture=Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
@@ -219,7 +221,7 @@ func screen(text):
   if paused_capture:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 func trade():
  shop=true
- screen("Tavi   /   Rose Market\n“Fresh from the ovens. Eat before you cross.”\n%d copper    ·    %d loaves\n1    Buy bread for %d copper       2    Sell a loaf for %d\nE   Leave the stall"%[state.coins,state.bread,story.price(),min(2,story.price())])
+ screen(("Tavi   /   Rose Market\n“Fresh from the ovens. Eat before you cross.”\n%d copper    ·    %d loaves\n1    Buy bread for %d copper       2    Sell a loaf for %d\n"+instruction("E   Leave the stall","Tap Close to leave the stall"))%[state.coins,state.bread,story.price(),min(2,story.price())])
 func sail():
  var west=you.body.position.x<26
  you.body.position=Vector3(47,.15,15) if west else Vector3(15,.15,14.5)
@@ -248,41 +250,41 @@ func interact():
    match state.witch:
     0,1:
      state.witch=1
-     screen("Sela   /   Witch of Hart’s Rest\n“A little marsh toad is sleeping by the south quay.\nBring it alive. Its song tells me when my brew is ready.”\nReward   ·   12 copper and a healing draught\nE   Follow the riverbank")
+     screen("Sela   /   Witch of Hart’s Rest\n“A little marsh toad is sleeping by the south quay.\nBring it alive. Its song tells me when my brew is ready.”\nReward   ·   12 copper and a healing draught\n"+instruction("E   Follow the riverbank","Follow the riverbank."))
     2:
      state.witch=3;state.coins+=12;state.draught=true
-     screen("The chorus in the cup\n“Listen. Three notes. Off the flame with you.”\nSela returns the toad to the reeds. Your flask turns gold.\n12 copper earned   ·   Press P to drink when hurt\nOlin sells safe passage on the south quay.     E   Leave")
-    3:screen("Sela\n“He comes back each night for the warmth.”\nE   Leave")
+     screen("The chorus in the cup\n“Listen. Three notes. Off the flame with you.”\nSela returns the toad to the reeds. Your flask turns gold.\n12 copper earned   ·   "+instruction("Press P to drink when hurt","More → Draught to heal")+"\nOlin sells safe passage on the south quay."+instruction("     E   Leave",""))
+    3:screen("Sela\n“He comes back each night for the warmth.”\n"+instruction("E   Leave","Tap Continue to leave"))
   "Catch the toad":
    state.witch=2;say("A toad in your satchel   ·   Return to Sela")
   "Olin":
    if state.fare:
     sail()
    elif state.coins<10:
-    screen("Olin   /   Boatman\n“Ten copper buys both shores for life. You have %d.\nSela pays well for small errands. Look by the market fire.”\nE   Leave"%state.coins)
+    screen(("Olin   /   Boatman\n“Ten copper buys both shores for life. You have %d.\nSela pays well for small errands. Look by the market fire.”\n"+instruction("E   Leave","Tap Continue to leave"))%state.coins)
    else:
-    screen("Olin   /   Boatman\n“Ten copper for a lifetime of crossings.\nI put you down at the Silk Exchange, past the Queen’s men.”\n1   Buy passage and cross     E   Leave")
+    screen("Olin   /   Boatman\n“Ten copper for a lifetime of crossings.\nI put you down at the Silk Exchange, past the Queen’s men.”\n1   Buy passage and cross"+instruction("     E   Leave",""))
     menu="fare"
   "Lieutenant Vey":
    if state.stage==2:
     state.stage=3;state.coins+=15;state["pass"]=true
-    screen("A witness in silk\n“Daro stitched the Queen’s seal over the King’s mark.\nI’ll get this to the palace before they change the watch.”\n15 copper   ·   Leave by the south gate for Hart’s Rest inn\nE   Continue")
-   elif state.stage==3:screen("Lieutenant Vey\n“The city owes you a debt. I’ve sent word to the sentry.”\nE   Continue")
+    screen("A witness in silk\n“Daro stitched the Queen’s seal over the King’s mark.\nI’ll get this to the palace before they change the watch.”\n15 copper   ·   Leave by the south gate for Hart’s Rest inn\n"+instruction("E   Continue","Tap Continue"))
+   elif state.stage==3:screen("Lieutenant Vey\n“The city owes you a debt. I’ve sent word to the sentry.”\n"+instruction("E   Continue","Tap Continue"))
    else:
     state.stage=1
-    screen("Lieutenant Vey\n“The Queen’s men hold the river. Daro saw who sent them.\nHe’s at the silk stalls across the water. Bring me his proof.”\nLook for three rays by Funeral Bridge or fight across.\nE   Take the errand")
+    screen("Lieutenant Vey\n“The Queen’s men hold the river. Daro saw who sent them.\nHe’s at the silk stalls across the water. Bring me his proof.”\nLook for three rays by Funeral Bridge or fight across.\n"+instruction("E   Take the errand","Tap Continue to take the errand"))
   "Read the rays":
    state.sight=true;sound("sign",-7)
-   screen("The Eye of Ra\nThree bars of sunlight cut through the shadow.\nIn their reflection the northern gate is already raised.\nUse the gilded winch at Crown Bridge to bypass the ambush.\nE   Remember")
+   screen("The Eye of Ra\nThree bars of sunlight cut through the shadow.\nIn their reflection the northern gate is already raised.\nUse the gilded winch at Crown Bridge to bypass the ambush.\n"+instruction("E   Remember","Tap Continue to remember"))
   "Turn the winch":
    state["pass"]=true;say("Crown Bridge opens. The way north is clear.");sound("scrape-2")
   "Daro":
    if state.stage<2:
     state.stage=2
-    screen("Daro   /   Silk Exchange\n“They had me stitch over the King’s mark. Here, feel it.\nTwo seals. One piece of silk. Tell Vey my prices just went up.”\nReceived the double seal     ·     E   Continue")
-   else:screen("Daro\n“The truth feels different under your fingers.”\nE   Continue")
+    screen("Daro   /   Silk Exchange\n“They had me stitch over the King’s mark. Here, feel it.\nTwo seals. One piece of silk. Tell Vey my prices just went up.”\nReceived the double seal     ·     "+instruction("E   Continue","Tap Continue"))
+   else:screen("Daro\n“The truth feels different under your fingers.”\n"+instruction("E   Continue","Tap Continue"))
   "Tavi":trade()
-  "Palace sentry":screen("King’s Guard\n"+("“Vey spoke for you. My men will guard the crossing.”\nThe errand is complete. Explore the city at will." if state.stage==3 else "“No audiences. Orders from the Queen.”")+"\nE   Continue")
+  "Palace sentry":screen("King’s Guard\n"+("“Vey spoke for you. My men will guard the crossing.”\nThe errand is complete. Explore the city at will." if state.stage==3 else "“No audiences. Orders from the Queen.”")+"\n"+instruction("E   Continue","Tap Continue"))
   "Rest at the fire":
    you.hp=100;you.energy=100;say("Warmth restored")
   "Bram":
@@ -290,8 +292,8 @@ func interact():
    elif state.bread>0:
     state.bread-=1;state.coins+=6;state.paid=true;say("Bram bought your loaf for six copper.")
    else:say("“I’ll pay six copper for a loaf from Tavi.”")
-  "Captain Rull":screen("Captain Rull\n“The men in red don’t answer to my watch.\nTake Salt Bridge to the south if you want to avoid them.”\nE   Continue")
-  _:screen(str(target)+"\n“The King’s men wear blue. Watch the hands of those in red.”\nE   Continue")
+  "Captain Rull":screen("Captain Rull\n“The men in red don’t answer to my watch.\nTake Salt Bridge to the south if you want to avoid them.”\n"+instruction("E   Continue","Tap Continue"))
+  _:screen(str(target)+"\n“The King’s men wear blue. Watch the hands of those in red.”\n"+instruction("E   Continue","Tap Continue"))
  write_save()
 func _input(ev):
  if not you or not story:return
@@ -316,8 +318,11 @@ func _input(ev):
    KEY_ESCAPE:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
    KEY_L:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
    KEY_E:interact()
-   KEY_H:screen("Year of the Fox\nW A S D   Move     Shift   Run     Space   Jump\nClick or L   Mouse look     Esc   Release     Arrows   Turn\nFree pointer   Hold right to look     Wheel   Zoom\nLeft or Z   Strike     Right or Q   Guard     Middle or X   Roll\nE   Speak or use     I   Pack     J   Journal     F   Eat     P   Potion\nB   Solar events     T   Wait 6 h     M   Roads     F3   Quality     F5   Save\nR   Last refuge     F8   Toggle lightning flashes     H   Close")
-   KEY_I:screen("Travel pack\n%d copper    ·    %d loaves\n%s\nF   Eat after closing     I   Close"%[state.coins,state.bread,"Sealed cloth" if state.stage==2 else "Quarry tools"]+"\n"+("Ferry pass    " if state.fare else "")+("Healing draught   ·   P" if state.get("draught",false) else "")+story.items())
+   KEY_H:
+    if mobile:
+     screen("Touch guide\nMove with the left stick. Push to the rim to run.\nSwipe to look. Pinch to zoom.\nNear a person or object, tap the gold prompt or Use.\nTap Continue to advance. Tap a number to choose.\nStrike hits hostile enemies only. Hold Guard or tap Roll.\nOpen More for food, healing, saves and settings.")
+    else:screen("Year of the Fox\nW A S D   Move     Shift   Run     Space   Jump\nClick or L   Mouse look     Esc   Release     Arrows   Turn\nFree pointer   Hold right to look     Wheel   Zoom\nLeft or Z   Strike     Right or Q   Guard     Middle or X   Roll\nE   Speak or use     I   Pack     J   Journal     F   Eat     P   Potion\nB   Solar events     T   Wait 6 h     M   Roads     F3   Quality     F5   Save\nR   Last refuge     F8   Toggle lightning flashes     H   Close")
+   KEY_I:screen(("Travel pack\n%d copper    ·    %d loaves\n%s\n"+instruction("F   Eat after closing     I   Close","Open More to eat or drink after closing."))%[state.coins,state.bread,"Sealed cloth" if state.stage==2 else "Quarry tools"]+"\n"+("Ferry pass    " if state.fare else "")+(instruction("Healing draught   ·   P","Healing draught") if state.get("draught",false) else "")+story.items())
    KEY_J:story.journal()
    KEY_P:
     if state.get("draught",false) and you.hp<100:
@@ -483,18 +488,22 @@ func focus():
  if target=="Locked":target=null
  var g=goal()
  var delta=g[1]-p
+ var threat_notice=""
  var danger=""
  for f in cast:
   if story.hostile(f) and f.hp>0 and p.distance_to(f.body.position)<5.8:
    danger=("Black Queen" if f.role=="Queen" else "Queen’s hand")+"   ·   %d   "%int(f.hp)+("Evade!" if f.attack>=0 and f.attack<.43 else "Z   Strike    Q   Guard    X   Roll")
    break
  if mobile:
-  prompt="Use   ·   "+str(target) if target else ""
-  if danger!="":danger=danger.get_slice("Z   ",0)
+  # Touch draws and hit-tests the same interaction plate.
+  if target or prompt.begins_with("H   "):prompt=""
+  if danger!="":
+   danger=danger.get_slice("Z   ",0)
+   if target:threat_notice=danger;danger=""
  var event=climate.solar.title()
  if event!="" and ttl<=0 and not target and danger=="":prompt=event+("   ·   Solar" if mobile else "   ·   B   Almanac")
  if hud:
-  hud.state={"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"prompt":danger if danger!="" else prompt,"message":toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
+  hud.state={"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"touch_target":mobile and target!=null,"prompt":danger if danger!="" else prompt,"message":threat_notice if threat_notice!="" else toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
   hud.queue_redraw()
 func _physics_process(dt):
  if not story or panel!="":return

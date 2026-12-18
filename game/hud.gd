@@ -170,4 +170,4 @@ func _draw() -> void:
 		_label(prompt,Vector2(c.x,y),20,PAPER,width-48,0)
 	var msg := str(state.get("message",""))
 	if not msg.is_empty():
-		_label(msg,Vector2(c.x,view.y-(116 if panel.is_empty() and not prompt.is_empty() else 66)),20,PALE,view.x*.78,6)
+		_label(msg,Vector2(c.x,view.y-(149 if panel.is_empty() and state.get("touch_target",false) else 116 if panel.is_empty() and not prompt.is_empty() else 66)),20,PALE,view.x*.78,6)

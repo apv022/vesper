@@ -23,7 +23,7 @@ var travel := Vector2.ZERO
 var area := Rect2()
 var signature := ""
 var details := false
-var can_use := false
+var current_target = null
 var old_size := Vector2.ZERO
 var mobile := false
 var flash := 0.0
@@ -65,8 +65,8 @@ func _reset():
 func _process(dt):
  if not is_instance_valid(g):return
  if signature!=_signature() or old_size!=get_viewport_rect().size:_layout()
- if can_use!=(g.target!=null):
-  can_use=g.target!=null
+ if current_target!=g.target:
+  current_target=g.target
   queue_redraw()
  if flash>0:
   flash-=dt
@@ -108,7 +108,7 @@ func _layout():
    var rows=[
     [["eat","Eat bread",KEY_F],["heal","Draught",KEY_P],["wait","Wait 6 h",KEY_T]],
     [["refuge","Return to refuge",KEY_R],["save","Save",KEY_F5],["quality","Graphics",KEY_F3]],
-    [["flashes","Storm flashes",KEY_F8],["keys","Key guide",KEY_H],["close","Back",KEY_ESCAPE]]]
+    [["flashes","Storm flashes",KEY_F8],["keys","Touch guide",KEY_H],["close","Back",KEY_ESCAPE]]]
    for j in rows.size():
     for i in 3:
      var entry=rows[j][i]
@@ -120,7 +120,8 @@ func _layout():
   var count:=0
   if g.shop:count=2
   elif g.menu in ["brew","solar"]:count=4
-  elif g.menu in ["trial","names","prayer","hearing"]:count=2
+  elif g.menu=="trial":count=2 if g.state.secret and g.state.ledger else 1
+  elif g.menu in ["names","prayer","hearing"]:count=2
   elif g.menu in ["fare","smith"]:count=1
   if g.menu in ["coronation","proclaimed"]:
    _tile("cancel","Cancel",Vector2(mid.x-117,y),Vector2(216,80),KEY_ESCAPE)
@@ -145,8 +146,21 @@ func _layout():
  _round("guard","Guard",Vector2(r-254,b-207),55,0)
  _round("jump","Jump",Vector2(r-94,b-299),53,KEY_SPACE)
  _round("roll","Roll",Vector2(r-244,b-78),54,KEY_X)
- _round("use","Use",Vector2(r-223,b-338),55,KEY_E)
+ _round("use","Use",Vector2(r-229,b-343),67,KEY_E)
 
+func _prompt_rect() -> Rect2:
+ # A single target for both the visible border and the tap gesture.
+ var span:=Vector2(minf(460.,area.size.x-684.),90.)
+ return Rect2(Vector2(area.get_center().x,area.end.y-66)-span*.5,span)
+func _prompt_text() -> String:
+ var target=str(g.target)
+ if target=="Bram" and not g.state.get("paid",false):return "Sell a loaf to Bram   ·   6 copper"
+ if target=="Olin" and g.state.fare:return "Use ferry pass"
+ if target=="Sela" and g.state.witch==0:return "Sela   ·   Paid errand"
+ if target=="Iven • Crimson King" and g.story.crowned():return "Iven   ·   King emeritus"
+ if target in g.story.symbols:return "Turn   ·   "+target
+ if target in g.story.portals and not target.begins_with("Leave"):return "Enter   ·   "+target
+ return target
 func _contains(item:Dictionary,p:Vector2,slop:=0.0) -> bool:
  if item.radius>0:return p.distance_to(item.at)<=item.radius+slop
  return Rect2(item.at-item.extent*.5,item.extent).grow(slop).has_point(p)
@@ -192,15 +206,15 @@ func _down(index:int,p:Vector2):
  for item in buttons:
   if _contains(item,p,1.5):
    if _taken(item.id):return
-   held[index]={"id":item.id,"item":item,"pos":p}
+   held[index]={"id":item.id,"item":item,"pos":p,"target":g.target}
    if item.id=="guard":g.touch_guard=true
    elif item.id in ["attack","jump","roll"]:_activate(item)
    queue_redraw()
    return
  if g.panel!="":return
  var dim:=get_viewport_rect().size
- if g.target!=null and absf(p.x-dim.x*.5)<182 and absf(p.y-(dim.y-65))<35:
-  held[index]={"id":"prompt","pos":p}
+ if g.target!=null and _prompt_rect().has_point(p):
+  held[index]={"id":"prompt","pos":p,"target":g.target}
   return
  if p.x<dim.x*.42 and p.y>dim.y*.37:
   if _taken("move"):return
@@ -242,7 +256,9 @@ func _up(index:int,p:Vector2,canceled:bool):
    g.touch_run=false
   "guard":g.touch_guard=false
   "prompt":
-   if not canceled and p.distance_to(h.pos)<40:_key(KEY_E)
+   if not canceled and h.target==g.target and _prompt_rect().has_point(p):_activate({"id":"prompt","key":KEY_E})
+  "use":
+   if not canceled and h.target==g.target and _contains(h.item,p,12.):_activate(h.item)
   "attack","roll","jump","look":pass
   _:
    if not canceled and _contains(h.item,p,12.):_activate(h.item)
@@ -334,6 +350,14 @@ func _draw():
   draw_circle(stick+travel,41,INK)
   draw_circle(stick+travel,38,MINT if g.touch_run else GOLD,false,2.25,true)
   _word("Run" if g.touch_run else "Move",stick+travel,19,IVORY)
+  if g.target!=null:
+   var rect:=_prompt_rect()
+   var middle:=rect.get_center()
+   _panel(middle,rect.size,GOLD if _taken("prompt") else Color("ffdb8c"),IVORY)
+   _word("TAP TO USE",middle-Vector2(0,18),21,Color("6a3817"))
+   var name_text:=_prompt_text()
+   var px:=mini(31,int(31.*(rect.size.x-26.)/maxf(1.,BOOK.get_string_size(name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,31).x)))
+   _word(name_text,middle+Vector2(0,14),px,Color("151520"))
   if hint>0:
    _word("Swipe to look   ·   Pinch to zoom",Vector2(area.end.x-233,area.position.y+144),19,IVORY)
  elif details:
@@ -343,7 +367,7 @@ func _draw():
   _word("Traveler’s tools",mid-Vector2(0,219),32,GOLD)
   _word("Move with the left stick. Reach the outer circle to run.",mid-Vector2(0,159),23,IVORY)
   _word("Swipe on the right to look. Pinch to zoom. Hold Guard to block.",mid-Vector2(0,119),23,IVORY)
-  _word("Tap the diamond to speak, trade or enter.",mid-Vector2(0,79),23,IVORY)
+  _word("Tap the gold prompt or Use to speak, trade or enter.",mid-Vector2(0,79),23,IVORY)
  for item in buttons:
   var p:Vector2=item.at
   var active:bool=_taken(item.id) or (flash>0 and flash_id==item.id)
@@ -353,14 +377,15 @@ func _draw():
    var radius:float=item.radius
    if item.id=="attack" and not active:fill=Color("61232ccc")
    if item.id=="use" and g.target!=null:
-    fill=Color("16544ae8")
-    tone=MINT
+    fill=GOLD
+    tone=Color("201523")
+    draw_circle(p,radius+7,IVORY,false,3,true)
    draw_circle(p,radius+2,SHADE)
    draw_circle(p,radius,fill)
    draw_circle(p,radius,tone,false,2,true)
    draw_circle(p,radius-5,BRASS,false,1,true)
    _icon(item.id,p-Vector2(0,12),tone)
-   _word(item.label,p+Vector2(0,radius*.42),20,IVORY)
+   _word(item.label,p+Vector2(0,radius*.42),28 if item.id=="use" else 20,tone if item.id=="use" else IVORY)
   else:
    _panel(p,item.extent,fill,tone if active else BRASS)
    if g.panel=="":

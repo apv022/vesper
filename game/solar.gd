@@ -51,9 +51,9 @@ func open_book(note: String="") -> void:
  text+="\n3    Eclipse   ·   Black glass   ·   "+("Forged, +9 attack" if bonus()>0 else "4 copper for +9 attack forever")
  text+="\n4    Solstice   ·   Sun cordial   ·   1 loaf for a healing draught"
  text+="\n%d copper    ·    %d %s    ·    "%[int(_s.get("coins",0)),int(_s.get("bread",0)),"loaf" if _s.get("bread",0)==1 else "loaves"]
- text+=("Full flask   ·   P to drink when hurt" if _s.get("draught",false) else "Empty flask")
+ text+=("Full flask   ·   "+_g.instruction("P to drink when hurt","More → Draught to heal") if _s.get("draught",false) else "Empty flask")
  if note!="":text+="\n\n"+note
- text+="\nB or E    Close"
+ text+="\n"+_g.instruction("B or E    Close","Tap Close")
  _g.screen(text)
  _g.menu="solar"
 
@@ -68,7 +68,7 @@ func _wait(event: int) -> void:
   _g.tilt=clampf(asin(ray.y)-.14,-.5,.69)
   _g.update_cam()
  _g.write_save()
- _g.say(("The sky darkens around Ra’s barque." if event==ECLIPSE else "A long day begins in the east.")+"   B   Recipes")
+ _g.say(("The sky darkens around Ra’s barque." if event==ECLIPSE else "A long day begins in the east.")+"   "+_g.instruction("B   Recipes","Solar   ·   Recipes"))
 
 func choice(key: int) -> bool:
  if _g.menu!="solar":return false
@@ -87,7 +87,7 @@ func choice(key: int) -> bool:
   return true
  if key==KEY_3:
   if bonus()>0:open_book("The black glass already holds its edge.")
-  elif kind()!=ECLIPSE or title()=="":open_book("Forge during an eclipse, 08:30–10:30. Press 1 to wait.")
+  elif kind()!=ECLIPSE or title()=="":open_book("Forge during an eclipse, 08:30–10:30. "+_g.instruction("Press 1 to wait.","Tap 1 to wait."))
   elif _s.coins<EDGE_COST:open_book("Four copper pieces are needed for the hilt.")
   else:
    _s.coins-=EDGE_COST
@@ -96,11 +96,11 @@ func choice(key: int) -> bool:
    open_book("The blade catches a sliver of shadow.   +9 attack")
  else:
   if _s.get("draught",false):open_book("Your flask is already full.")
-  elif kind()!=SOLSTICE or title()=="":open_book("Brew on the solstice, 05:00–19:00. Press 2 to wait.")
+  elif kind()!=SOLSTICE or title()=="":open_book("Brew on the solstice, 05:00–19:00. "+_g.instruction("Press 2 to wait.","Tap 2 to wait."))
   elif _s.bread<1:open_book("Bring a loaf from Rose Market.")
   else:
    _s.bread-=1
    _s["draught"]=true
    _g.write_save()
-   open_book("Warm bread dissolves in the tincture.   P to heal when hurt.")
+   open_book("Warm bread dissolves in the tincture.   "+_g.instruction("P to heal when hurt","More → Draught to heal")+".")
  return true

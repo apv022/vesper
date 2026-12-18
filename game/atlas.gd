@@ -214,4 +214,4 @@ func _draw():
  if room(here)>=0 or room(goal)>=0:
   metric="  ·  "+str(roundi(here.distance_to(goal)))+" m" if room(here)==room(goal) else "  ·  via doorway"
  text(Vector2(s.x*.5,s.y-48),str(objective[0])+metric,font_px+3,GOLD,width-16)
- text(Vector2(s.x*.5,s.y-20),"M   Close     •     Teal arrow   You     •     Gold diamond   Objective      Copper ring   Shrine",font_px,TEAL,width-12)
+ text(Vector2(s.x*.5,s.y-20),g.instruction("M   Close     •     ","")+"Teal arrow   You     •     Gold diamond   Objective      Copper ring   Shrine",font_px,TEAL,width-12)

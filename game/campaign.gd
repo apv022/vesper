@@ -200,7 +200,7 @@ func liberate():
     if blade:blade.hide()
  for cloth in flags:cloth.material_override=g.city.mats.gold
 func page(title,txt,menu=""):
- g.screen(title+"\n"+txt+("\nE   Continue" if menu=="" else ""))
+ g.screen(title+"\n"+txt+("\n"+g.instruction("E   Continue","Tap Continue") if menu=="" else ""))
  g.menu=menu
 func area():
  return caption if g.time<until else ""
@@ -234,7 +234,7 @@ func use(t):
   var i=symbols.find(t)
   s.mirror[i]=(s.mirror[i]+1)%4
   g.sound("bfh1_metal_hit_02",-11);update_sun()
-  g.say(["Dawn","Zenith","Dusk"][i]+"   ·   "+["Veiled","I","II","III"][s.mirror[i]]+("   •   The altar catches light" if rays[i].visible and s.mirror[i]==i+1 else "   •   E to turn"))
+  g.say(["Dawn","Zenith","Dusk"][i]+"   ·   "+["Veiled","I","II","III"][s.mirror[i]]+("   •   The altar catches light" if rays[i].visible and s.mirror[i]==i+1 else "   •   "+g.instruction("E to turn","Tap Use to turn")))
   return true
  match t:
   "Palace sentry":
@@ -267,11 +267,11 @@ func use(t):
     page("The Buried Court","Under Iven’s victory list, your chisel uncovers a name.\nHELIOPOLIS. The kingdom he conquered and struck from the maps.\nIven’s first decree gave water to both armies.\nYsabet’s seal covers the channel with an order to burn it.\nA fox turns east beneath a boat. Three strokes of sun.\nDawn takes one. Zenith takes two. Dusk takes three.")
    else:page("Two hands in one decree","Heliopolis. Iven conquered this kingdom and erased its name.\nOne stroke at dawn, two at noon, three at dusk.")
   "Scribe of the oar":
-   page("House of the First Oar","“Ra asks for witnesses. Walk from dawn to dusk.\nTurn each mirror with E until its ray reaches the basin.\nRead the strokes on the stand. One, then two, then three.\nThe light is a gift. No one here is a sacrifice.”")
+   page("House of the First Oar","“Ra asks for witnesses. Walk from dawn to dusk.\n"+g.instruction("Turn each mirror with E","Tap Use at each mirror")+" until its ray reaches the basin.\nRead the strokes on the stand. One, then two, then three.\nThe light is a gift. No one here is a sacrifice.”")
    camp(pt(-25,-98))
   "Draw the sun":
    if s.stage<6:page("An unread inscription","The vessel holds a word in the hand of Thoth.\nRead the conquered city’s stele first.")
-   elif s.mirror!=[1,2,3]:page("The dark vessel","Stand by the three mirrors along the aisle. Press E to turn.\nDawn I   ·   Zenith II   ·   Dusk III")
+   elif s.mirror!=[1,2,3]:page("The dark vessel","Stand by the three mirrors along the aisle. "+g.instruction("Press E to turn.","Tap Use to turn.")+"\nDawn I   ·   Zenith II   ·   Dusk III")
    elif s.stage==6:
     s.stage=7;s.sky=true;g.sound("sign",-5)
     page("The Eye opens","A hand of light touches the black ink on your palm.\nYour shadow pulls a river out of the empty bowl.\nThe mark becomes gold. The orchard glassworker can bind it.\nSolar tincture   ·   Your blade now strikes harder.")
@@ -300,7 +300,7 @@ func use(t):
   "The orchard smith":
    if s.smith:page(t,"“It’ll hold an edge through the palace gates.”")
    elif s.coins<12:page(t,"A new edge costs 12 copper. Ada needs a messenger.")
-   else:page("The orchard smith","A hard edge for a hard road.   +15 attack\n1   Pay 12 copper     E   Keep the coin","smith")
+   else:page("The orchard smith","A hard edge for a hard road.   +15 attack\n1   Pay 12 copper     "+g.instruction("E   Keep the coin","Close   Keep the coin"),"smith")
   "The last outrider":
    camp(pt(-112,-75))
    page(t,"“My horse heard water under the ridge.\nFollow the cut east until the boat hangs in the sky.”")
@@ -328,7 +328,7 @@ func use(t):
   "Ysabet • Black Queen":
    if s.stage==10:
     var can=s.secret and s.ledger
-    page("The Black Queen","“He still has his pulse. Why would he need his will?”\nBreak the signet to end her command.\n1   Challenge Ysabet\n"+("2   Call the jesters and present the ledger" if can else "Evidence may turn the court against her.   E   Withdraw"),"trial")
+    page("The Black Queen","“He still has his pulse. Why would he need his will?”\nBreak the signet to end her command.\n1   Challenge Ysabet\n"+("2   Call the jesters and present the ledger" if can else "Evidence may turn the court against her.   "+g.instruction("E   Withdraw","Tap Close to withdraw")),"trial")
    elif s.stage>=11:page("Under guard","Ysabet turns her ringless hand. No one moves.")
    else:page("Ysabet   •   Black Queen","“I sign nothing. Show me one decree in my own name.”")
   "Iven • Crimson King":
@@ -337,7 +337,7 @@ func use(t):
     page("A king’s own hand","The Stone draws the Queen’s wax out of the king’s palm.\nHis hand shakes. He holds it out, empty.\n“Will you walk with me? I want to hear the square.”\nTake the south doors. The city is waiting.")
    elif s.stage==13:
     if not crowned():
-     page("The last act of the Crimson King","Iven takes off his crown.\n“I conquered the old kingdom. I had its name cut from every stone.\nThe Queen had no hold on me then. That was my hand.”\nVey lowers his sword. One by one, the court kneels to you.\nA shaft of sunlight falls across the letters on your rubbing.\n\nE   Take the crown and restore the name     Esc   Step back","coronation")
+     page("The last act of the Crimson King","Iven takes off his crown.\n“I conquered the old kingdom. I had its name cut from every stone.\nThe Queen had no hold on me then. That was my hand.”\nVey lowers his sword. One by one, the court kneels to you.\nA shaft of sunlight falls across the letters on your rubbing.\n\n"+g.instruction("E   Take the crown and restore the name     Esc   Step back","Tap Continue to take the crown or Cancel to step back."),"coronation")
     elif not s.has("hearing"):council()
     else:page("Iven",("“The first free boat ran with three passengers and a pig.”" if s.hearing=="boats" else "“I spent the morning grinding flour. My hands have blisters.”"))
    elif s.stage>=12:page("Iven","“In the morning I will stand trial for what bears my name.”")
@@ -352,13 +352,13 @@ func use(t):
    else:return false
  return true
 func furnace():
- page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. E pauses the work.","brew")
+ page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
  if g.menu=="coronation" and k in [KEY_E,KEY_ENTER] and not crowned():
   s.realm="Heliopolis"
   transfer_crown()
   g.sound("sign",-5)
-  page("King of Heliopolis","You lift the crown. The square falls quiet.\n“I give this land back the name it bore before the conquest.\nFrom this day, our kingdom shall be called Heliopolis.”\n\nAn old woman by the ovens says it first.\nBy the time the echo reaches the river, everyone is saying it.\n\nE   "+("Return to the square" if s.has("hearing") else "Issue your first decree"),"proclaimed")
+  page("King of Heliopolis","You lift the crown. The square falls quiet.\n“I give this land back the name it bore before the conquest.\nFrom this day, our kingdom shall be called Heliopolis.”\n\nAn old woman by the ovens says it first.\nBy the time the echo reaches the river, everyone is saying it.\n\n"+g.instruction("E   ","Tap Continue   ·   ")+("Return to the square" if s.has("hearing") else "Issue your first decree"),"proclaimed")
   g.write_save();return true
  if g.menu=="proclaimed" and k in [KEY_E,KEY_ENTER]:
   if s.has("hearing"):g.screen("")
@@ -429,7 +429,7 @@ func clock_text():
  var h=g.climate.hour
  return "%02d:%02d   ·   "%[int(h),int(fmod(h,1.)*60)]+["Clear","Rain","Thunderstorm"][g.climate.weather]
 func journal():
- var hint={0:"H   Controls      M   Roads      T   Wait six hours",1:"The south bridge has no lock. The north bridge has a winch.",2:"Bring the cloth back to Rose Market.",3:"Look for a sun over the door on the south side of the village.",4:"The lake bridge runs west from Hart’s Rest.",5:"Keep west at the bend above the reeds.",6:"Dawn I   ·   Zenith II   ·   Dusk III. Turn each mirror with E.",7:"Take the high road east to the orchards, then turn south.",8:"Pass the two jesters, then turn left.",9:"Black ink, white water, yellow sun, red flame.",10:"A ledger and playbill in the east may spare blood. Ask both jesters.",11:"The Stone draws out the wax.",12:"Take the southern doors.",13:"Hush and Hark still leave the third bow empty."}
+ var hint={0:g.instruction("H   Controls      M   Roads      T   Wait six hours","More for controls and rest   ·   Map for roads"),1:"The south bridge has no lock. The north bridge has a winch.",2:"Bring the cloth back to Rose Market.",3:"Look for a sun over the door on the south side of the village.",4:"The lake bridge runs west from Hart’s Rest.",5:"Keep west at the bend above the reeds.",6:"Dawn I   ·   Zenith II   ·   Dusk III. "+g.instruction("Turn each mirror with E","Tap Use at each mirror")+".",7:"Take the high road east to the orchards, then turn south.",8:"Pass the two jesters, then turn left.",9:"Black ink, white water, yellow sun, red flame.",10:"A ledger and playbill in the east may spare blood. Ask both jesters.",11:"The Stone draws out the wax.",12:"Take the southern doors.",13:"Hush and Hark still leave the third bow empty."}
  var task=steps[s.stage]
  if s.stage==13:
   task="Speak to Iven by the palace arch to accept the crown."
@@ -477,7 +477,7 @@ var prayer=""
 func pray(t):
  prayer=t
  var a=shrines[t]
- page(a[0],a[1]+"\nOnly one blessing travels with you.\n1   "+a[2]+"\n2   "+a[3]+"\nE   Keep your present blessing","prayer")
+ page(a[0],a[1]+"\nOnly one blessing travels with you.\n1   "+a[2]+"\n2   "+a[3]+"\n"+g.instruction("E   Keep your present blessing","Tap Close to keep your present blessing"),"prayer")
 func blessing():
  return s.get("blessing","None")
 func advanced_attack():
@@ -499,7 +499,7 @@ func procession():
 func crowned():
  return s.get("realm","")=="Heliopolis"
 func council():
- page("Heliopolis   •   Your first decree","The keeper of the purse opens a ledger on the palace steps.\n“Your Majesty, the treasury will cover one of these.”\n1   Pay the boatmen. Free the crossing.\n2   Fill the public ovens. Cut the price of bread.\nE   Decide later","hearing")
+ page("Heliopolis   •   Your first decree","The keeper of the purse opens a ledger on the palace steps.\n“Your Majesty, the treasury will cover one of these.”\n1   Pay the boatmen. Free the crossing.\n2   Fill the public ovens. Cut the price of bread.\n"+g.instruction("E   Decide later","Tap Close to decide later"),"hearing")
 func transfer_crown():
  var heir=g.you.rig.find_child("Head",true,false)
  if heir.has_node("RoyalCrown"):return
