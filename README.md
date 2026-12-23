@@ -55,4 +55,4 @@ This is a compact campaign on a fixed landscape of about 410 × 360 metres, incl
 
 [Art, font and sound credits](Credits.md) · [Weather field recordings](Atmos-Credits.md) · [Font license](Font-License.txt) · [Godot license](Godot-License.txt) · [Third-party notices](Godot-Copyright.txt)
 
-The repository contains runtime models and game source. Upstream assets retain their stated terms. No additional license is granted for the original game code or artwork.
+The repository contains runtime models and game source. Upstream assets, sounds and the font retain their stated terms. The original game code and artwork are licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
