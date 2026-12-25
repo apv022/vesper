@@ -18,10 +18,14 @@ func _initialize():
  var c=g.story
  var w=c.compact
  var s=g.state
+ s.traveller=true
  s.stage=13;s.realm="Heliopolis";s.hearing="boats";s.fare=true
  c.sync()
  c.use(w.IVEN)
  check(s.charter==1 and c.crowned() and s.fare,"returning monarch")
+ check(g.you.base_model.visible and not g.you.plate.model.visible,"cloak restore hides armour")
+ c.items();c.choice(KEY_1)
+ check(not g.you.base_model.visible and g.you.plate.model.visible,"plate hides cloak and old circlet")
  for t in w.BELLS:
   c.use(t);c.use(t)
  check(s.bells.size()==3 and s.coins==22,"bell rewards once")

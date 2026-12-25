@@ -45,3 +45,5 @@ Run `tests/run.sh school` for the watch school. It stages an approach to each pa
 Run `tests/run.sh dusk` to check the night shift, the brighter full-measure lamp and the morning transition. Use tests/dusk.gd in the graphics command with `--fixed-fps 24` for three player-camera samples.
 
 Pass `-- awning` after the dusk script to reproduce the stall angle and assert that the camera retracts. The fabric’s collision volume only participates in the camera ray.
+
+With the same disposable data directory and rendering driver, substitute tests/hair.gd to photograph the Traveler from the chase camera and five inspection angles. Pass `-- circlet` for the royal cloak. The tests/hair_residents.gd script isolates the first non-watch example of each resident face in the main scene. The sandbox suite also rejects closed headwear over buns or full curls.

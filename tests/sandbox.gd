@@ -32,6 +32,9 @@ func _initialize():
   if body.rig.get_bone_count()==22:
    var kit=[]
    for child in body.rig.get_children():kit.append(child.name)
+   if kit.has("FaceNoble") or kit.has("FaceTraveler") or kit.has("FaceMason"):
+    for part in kit:
+     if part.begins_with("Gear") and part!="GearNoble":check(false,"closed cap over full hair")
    costumes[str(kit)]=true
  print("Residents ",w.roll.size()," distinct mesh sets ",costumes.size())
  check(w.roll.size()==44 and costumes.size()>13,"wardrobe diversity")

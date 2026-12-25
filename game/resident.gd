@@ -18,11 +18,16 @@ func dress(f):
  shift=absi(f.title.hash())%8
  var suit=WEAR[f.ward][f.job] if f.job>=0 else LOCAL.get(f.title,"Merchant")
  var face=ROLES[shift]
- if f.job==3:face=["Guard","Mason","Scholar","Priest"][shift%4]
+ if f.job==3:face=["Guard","Merchant","Scholar","Priest"][shift%4]
  if f.title=="Sela":face="Noble"
  var gear=suit
  if f.job in [0,1]:gear="None"
  if f.job==5:gear="Traveler"
+ # The large buns and sculpted curls need an open crown. Never pair
+ # them with the mesh of a closed turban, cap or helmet.
+ if face in ["Noble","Traveler","Mason"] and gear not in ["None","Noble"]:
+  if f.job==5:face=["Guard","Bandit","Merchant","Priest"][shift%4]
+  else:gear="None"
  setup(suit,face,gear,SCALE[ROLES.find(suit)]*(.975+.007*shift))
  player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
  player.advance(0.)

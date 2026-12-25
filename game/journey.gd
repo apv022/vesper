@@ -66,6 +66,7 @@ func _ready():
   var file="res://models/"+role+".glb"
   if ResourceLoader.exists(file):rigs[role]=load(file)
  you=actor("Traveler",START,"Traveler",PI)
+ preload("res://traveler_hair.gd").new().build(you)
  you.cloak=you.rig.find_child("Cloak",true,false)
  actor("Guard",Vector3(-2,.1,14.7),"Lieutenant Vey",.28)
  actor("Guard",Vector3(15,.1,-1.7),"Captain Rull",-1.4)
@@ -177,7 +178,8 @@ func armour(f,royal,enabled=true):
  if not f.has("plate"):
   f.base_model=f.rig
   f.plate=preload("res://plate.gd").new(f.body,royal)
- f.rig.hide()
+ f.base_model.hide()
+ f.plate.model.hide()
  f.rig=f.plate.model if enabled else f.base_model
  f.rig.visible=f==you or f.body.position.distance_squared_to(you.body.position)<1024
  f.plate.reset()

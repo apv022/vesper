@@ -28,7 +28,7 @@ On a level track, the original traveler's median horizontal heel speed during sa
 
 ## Reproduction
 
-The [test guide](../../tests/README.md) explains the disposable save requirement, full campaign traversal and separate checks for routes, choices, motion, residents and combat. Resident tests detected 44 adults on the civic roll using 34 combinations of meshes after the lantern pass. This is a shared wardrobe and a small set of authored patrols. NPCs outside the active area do not simulate continuous travel. Named court figures retain their original story rules.
+The [test guide](../../tests/README.md) explains the disposable save requirement, full campaign traversal and separate checks for routes, choices, motion, residents and combat. Resident tests detected 44 adults on the civic roll using 33 combinations of meshes after the hair and headwear pass. This is a shared wardrobe and a small set of authored patrols. NPCs outside the active area do not simulate continuous travel. Named court figures retain their original story rules.
 
 ## Campaign run
 
@@ -39,3 +39,7 @@ Nine road runs completed. Moving the western watch fire away from a route centre
 ## Light and occlusion
 
 [Full measure after dusk](dusk22.png) and [day shift](dusk9.png) show the lamplighter’s left-hand socket, hanging brass lantern and local light. A separate camera angle exposed fabric crossing the player camera. Compare the [original awning obstruction](canopy-old.png) and [camera retraction](canopy.png). The boom retracts to a close shoulder view in cramped stalls.
+
+## Hair and headwear
+
+Compare the [old undercut](hair-old.png) and [extended hairline](hair.png) at an identical three-quarter angle. [Player camera](hair-play.png) and [cloak with the royal circlet](circlet.png) show how the hair sits above the collar. Closed headwear could also cut through a bun in the [first wardrobe](bun-old.png). The [revised outfit](bun.png) leaves that style clear.
