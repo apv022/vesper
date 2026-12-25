@@ -198,7 +198,8 @@ func _paint() -> void:
  env.fog_light_color=Color("34405a").lerp(Color("929ba8"),day).lerp(Color("b97f73"),dusk*.7).lerp(storm,wet*.78)
  env.fog_light_color=env.fog_light_color.lerp(Color("e3a573"),midsummer*.47).lerp(Color("49506d"),shade)
  env.fog_sky_affect=.13+wet*.22
- env.fog_density=.010+.010*wet
+ env.fog_density=.007+.013*wet
+ _game.city.mats.pane.emission_energy_multiplier=lerpf(1.26,.13,day)
  if _indoors:
   sun.light_energy=.18
   sun.light_color=Color("ffdbb2")

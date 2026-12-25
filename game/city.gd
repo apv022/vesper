@@ -63,6 +63,7 @@ func build():
  paint("gold","bf8642")
  paint("iron","292427")
  paint("black","151617")
+ paint("pane","d18b42","rough_plaster_03",1.1,.4)
  paint("lit","ff993c","",1,1.7)
  paint("linen","efd0a0","rough_plaster_03")
  paint("wine","a82223","rough_plaster_03")
@@ -221,7 +222,7 @@ func house(x,z,w,d,a):
    for j in range(1 if i==0 else 0,floors):
     var c=q+Vector3.UP*(1.92+3.1*j)
     b(c,Vector3(1.21,1.83,.15),"beam",e)
-    b(c+axis*Vector3(0,0,.09*k),Vector3(.9,1.54,.06),"lit" if rng.randf()<.39 else "black",e)
+    b(c+axis*Vector3(0,0,.09*k),Vector3(.9,1.54,.06),"pane" if rng.randf()<.39 else "black",e)
     b(c+axis*Vector3(0,0,.144*k),Vector3(.071,1.63,.09),"beam",e)
     b(c+axis*Vector3(0,.274,.14*k),Vector3(1,.081,.09),"beam",e)
     b(c+Vector3.DOWN*.91,Vector3(1.48,.134,.44),"cut",e)

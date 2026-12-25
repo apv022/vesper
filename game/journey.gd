@@ -22,6 +22,7 @@ var zoom=3.92
 var shoulder=.46
 var time=0.
 var cast=[]
+var shadow_mesh=PlaneMesh.new()
 var rigs={}
 var target=null
 var prompt=""
@@ -48,6 +49,9 @@ var low=false
 var spawn_timer=0.0
 var note=""
 func _ready():
+ shadow_mesh.size=Vector2(1.27,.93)
+ shadow_mesh.material=ShaderMaterial.new()
+ shadow_mesh.material.shader=preload("res://nature/contact.gdshader")
  city=preload("res://city.gd").new()
  add_child(city);city.build()
  kingdom=load("res://kingdom.gd").new();add_child(kingdom);kingdom.build(city)
@@ -153,6 +157,11 @@ func actor(role,p,title,angle):
  if ResourceLoader.exists("res://pose.gd"):pose=load("res://pose.gd").new()
  var f={"body":body,"rig":rig,"pose":pose,"role":role,"title":title,"home":p,"hp":100.0,"energy":100.0,"stride":0.0,"attack":-1.0,"dodge":-1.0,"hurt":0.0,"guard":false,"wait":0.0,"to":p,"start":p,"end":p}
  if extra:f.cloak=extra
+ var shadow=MeshInstance3D.new()
+ shadow.mesh=shadow_mesh
+ shadow.cast_shadow=0;shadow.visibility_range_end=22.
+ body.add_child(shadow)
+ f.shadow=shadow
  cast.append(f)
  return f
 func patrol(role,title,p,q):
@@ -462,6 +471,11 @@ func motion(f,dt):
  vel.x=move_toward(vel.x,dir.x*speed,dt*38);vel.z=move_toward(vel.z,dir.z*speed,dt*38)
  vel.y=max(vel.y-15*dt,-19)
  body.velocity=vel;body.move_and_slide()
+ f.shadow.visible=body.is_on_floor()
+ if f.shadow.visible:
+  var normal=body.get_floor_normal()
+  f.shadow.global_basis=Basis(Quaternion(Vector3.UP,normal))
+  f.shadow.position.y=.046
  var actual=Vector2(body.velocity.x,body.velocity.z).length()
  if not body.is_on_floor():actual=0
  f.stride+=actual*dt*lerpf(3.28,2.64,smoothstep(3.4,6.55,actual))

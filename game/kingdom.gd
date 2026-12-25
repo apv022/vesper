@@ -188,17 +188,18 @@ func cottage(p:Vector3,angle:float,style:int,inn=false):
  town.solid(center+Vector3.UP*(h*.5),(axis*Vector3(w,h,d)).abs())
  town.b(center+Vector3.UP*(h*.5),Vector3(w,h,d),hue,e)
  town.b(center+Vector3.UP*.35,Vector3(w+.2,.7,d+.18),"cut",e)
- town.put("prism",center+Vector3.UP*(h+1.27),Vector3(w+1,2.94,d+1.1),roof,e)
- town.b(center+Vector3.UP*(h+2.76),Vector3(.17,.21,d+1.3),"beam",e)
- town.b(center+axis*Vector3(1.87,h+1.45,.48),Vector3(.71,3.5,.8),"wall",e)
- town.b(center+axis*Vector3(1.87,h+3.2,.48),Vector3(.92,.28,1),"cut",e)
+ preload("res://frontage.gd").new().build(town,p,angle,w,d,h,style,inn)
+ if style!=0:town.put("prism",center+Vector3.UP*(h+1.27),Vector3(w+1,2.94,d+1.1),roof,e)
+ if style!=0:town.b(center+Vector3.UP*(h+2.76),Vector3(.17,.21,d+1.3),"beam",e)
+ town.b(center+axis*Vector3(2.19,h+(.09 if style==0 else 1.45),.48),Vector3(.71,3.5,.8),"wall",e)
+ town.b(center+axis*Vector3(2.19,h+(1.84 if style==0 else 3.2),.48),Vector3(.92,.28,1),"cut",e)
  for s in [-1,1]:
   var face=center+axis*Vector3(0,0,s*d*.5)
   for k in [-1,1]:
    town.b(face+axis*Vector3(k*(w*.5-.09),h*.5,0),Vector3(.28,h+.21,.28),"beam",e)
    var q=face+axis*Vector3(k*w*.318,1.98,s*.08)
    town.b(q,Vector3(1.48,1.71,.17),"beam",e)
-   town.b(q+axis*Vector3(0,0,s*.13),Vector3(1.22,1.46,.12),"lit" if inn or k==1 else "black",e)
+   town.b(q+axis*Vector3(0,0,s*.13),Vector3(1.22,1.46,.12),"pane" if inn or k==1 else "black",e)
    for size in [Vector3(.09,1.45,.12),Vector3(1.25,.08,.12)]:town.b(q+axis*Vector3(0,0,s*.21),size,"beam",e)
    town.b(q+Vector3.DOWN*.84,Vector3(1.7,.16,.75),"oak",e)
   for y in [.76,h-.12]:
