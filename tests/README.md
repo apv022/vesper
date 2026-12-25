@@ -47,3 +47,7 @@ Run `tests/run.sh dusk` to check the night shift, the brighter full-measure lamp
 Pass `-- awning` after the dusk script to reproduce the stall angle and assert that the camera retracts. The fabric’s collision volume only participates in the camera ray.
 
 With the same disposable data directory and rendering driver, substitute tests/hair.gd to photograph the Traveler from the chase camera and five inspection angles. Pass `-- circlet` for the royal cloak. The tests/hair_residents.gd script isolates the first non-watch example of each resident face in the main scene. The sandbox suite also rejects closed headwear over buns or full curls.
+
+## Mantle response
+
+Use `tests/run.sh capes` for a headless test at 24 render ticks per second. Both costumes sprint, turn each way and stop. The test checks that the hem lifts, sweeps laterally, lags behind the shoulder and settles. To render the paired clips, follow the motion capture command with tests/capes.gd instead of tests/motion.gd. It writes 224 consecutive frames, 112 per costume. The shader and skeletal overlay share the same spring response and use simulation time.

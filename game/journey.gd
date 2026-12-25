@@ -21,6 +21,7 @@ var boom=0.
 var hit_confirm=0.
 var zoom=3.92
 var shoulder=.46
+var mantle=preload("res://mantle.gd").new()
 var time=0.
 var cast=[]
 var shadow_mesh=PlaneMesh.new()
@@ -430,6 +431,7 @@ func respawn(heal=true):
  society.school.stop("Practice ended")
  you.body.position=state.get("camp",START);story.recover(heal);you.body.velocity=Vector3.ZERO;yaw=0.;tilt=-.017
  you.attack=-1.;you.dodge=-1.;buffered_strike=0.;you.pose.reset_motion()
+ mantle.reset()
  if you.has("plate"):you.plate.reset()
  society.armed=false;society.selected=""
  if heal:you.hp=100;you.energy=100;say("You wake at the last refuge.")
@@ -584,16 +586,13 @@ func motion(f,dt):
   return
  if f.has("plate") and f.rig==f.plate.model:
   if f.rig.visible:f.plate.update(f,dt,actual)
+  if f==you and f.rig.visible:mantle.step(f,dt,time,climate.weather,body.position.x>250)
   return
  if f.pose and f.rig.visible:
   f.pose.drive(body,dt)
   f.pose.apply(f.rig,time,f.stride,actual,f.attack,f.guard,f.dodge,f.hurt,not body.is_on_floor(),f.hp<=0)
- if f.get("cloak"):
-  var tuck=sin(PI*maxf(0.,f.dodge))
-  f.cloak.rotation.x=lerpf(f.cloak.rotation.x,.073+.038*actual+.036*sin(time*3)+.026*sin(f.stride),1-exp(-8*dt))
-  if f==you:
-   f.cloak.scale.y=1.-.69*tuck
-   f.cloak.scale.z=1.-.42*tuck
+ if f==you:mantle.step(f,dt,time,climate.weather,body.position.x>250)
+
 func focus():
  var p=you.body.position
  var near=2.4

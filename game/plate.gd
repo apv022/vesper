@@ -28,10 +28,12 @@ func _init(body:CharacterBody3D,royal:bool):
  reset()
 
 func reset():
+ clear_drape()
  clip="Idle";impact_age=1.;old_hurt=0.;phase=0.;last_action=-1.;guard_weight=0.
  player.stop();player.play(clip);player.advance(0.)
 
 func update(f,dt:float,speed:float):
+ clear_drape()
  impact_age+=dt
  if f.hurt>old_hurt:impact_age=0.
  old_hurt=f.hurt
@@ -76,3 +78,21 @@ func update(f,dt:float,speed:float):
  if guard_weight>0. and moving:
   for id in upper:
    bones.set_bone_pose_rotation(id,bones.get_bone_pose_rotation(id).slerp(upper[id],guard_weight))
+
+# Layer inertial offsets over the current baked poses. Restore them
+# before the next blend so the spring never accumulates in a bone.
+var base_drape={}
+func clear_drape():
+ for id in base_drape:bones.set_bone_pose_rotation(id,base_drape[id])
+ base_drape.clear()
+
+func drape(pitch,hem):
+ for label in ["Mantle","Hem"]:
+  var id=bones.find_bone(label)
+  if id<0:continue
+  var q=bones.get_bone_pose_rotation(id)
+  base_drape[id]=q
+  var bend=pitch*.55 if label=="Mantle" else hem-pitch*.33
+  var parent=bones.get_bone_global_pose(bones.get_bone_parent(id)).basis.orthonormalized()
+  var offset=Basis.from_euler(Vector3(bend.x*.54,0,bend.y))
+  bones.set_bone_pose_rotation(id,(parent.inverse()*offset*parent).get_rotation_quaternion()*q)

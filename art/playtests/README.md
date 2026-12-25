@@ -43,3 +43,7 @@ Nine road runs completed. Moving the western watch fire away from a route centre
 ## Hair and headwear
 
 Compare the [old undercut](hair-old.png) and [extended hairline](hair.png) at an identical three-quarter angle. [Player camera](hair-play.png) and [cloak with the royal circlet](circlet.png) show how the hair sits above the collar. Closed headwear could also cut through a bun in the [first wardrobe](bun-old.png). The [revised outfit](bun.png) leaves that style clear.
+
+## Motion of both cloaks
+
+[Watch the matched sprint and turn](capes.mp4). The Traveler runs first. The Crimson King repeats the route in plate. Each takes two turns, brakes and stands still. The camera uses the gameplay boom. Both costumes have a damped response to speed, direction changes, vertical movement and wind. A pinned vertex shader moves the wool and trim together. The armoured suit layers movement over two animated mantle bones. These are approximate cloth effects. The hem can still pass through geometry during a sharp change of pose.

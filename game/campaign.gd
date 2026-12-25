@@ -187,7 +187,7 @@ func camp(p):
  s.camp=p
  g.you.hp=100;g.you.energy=100
 func shift(p,facing=0.):
- g.buffered_strike=0.;g.you.pose.reset_motion()
+ g.buffered_strike=0.;g.you.pose.reset_motion();g.mantle.reset()
  g.you.body.position=p;g.you.body.velocity=Vector3.ZERO;g.yaw=facing;g.tilt=-.1;g.you.body.rotation.y=facing+PI
  g.you.attack=-1.;g.you.dodge=-1.;g.update_cam()
 func recover(heal):
@@ -565,5 +565,6 @@ func transfer_crown():
  crown.scale=Vector3(1.13,1.,1.12);crown.position=Vector3(0,.028,0)
  heir.add_child(crown)
  preload("res://regalia.gd").mantle(g.you)
+ g.mantle.fit(g.you.cloak)
  g.armour(g.you,true,not s.get("traveller",false))
  caption="Heliopolis";until=g.time+4.
