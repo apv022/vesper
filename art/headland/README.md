@@ -6,6 +6,7 @@ Use Godot 4.8 from the repository root. Run `godot --path game -- --coast-pilot`
 | --- | --- | --- |
 | 09:15 | [Morning](base-morning.png) | [Morning](pilot-morning.png) |
 | 16:15 | [Afternoon](base-shore.png) | [Afternoon](pilot-shore.png) |
+| 16:15 at the wreck | [Port approach](base-wreck.png) | [Port approach](pilot-wreck.png) |
 
 These are Godot player-camera captures from the main scene with identical facing, X/Z, weather and time. The small height difference follows the new ground. The shots retain the existing traveler and equipment. The original hull, distant terrain, building kit and actors remain outside this study.
 
@@ -33,6 +34,6 @@ godot --headless --path game --fixed-fps 60 --script "$PWD/tests/headland_physic
 godot --headless --path game --fixed-fps 60 --script "$PWD/tests/roads.gd" -- south --coast-pilot
 ```
 
-The inlet uses the kingdom height field for both the walkable bed and water depth. Water is visual and shallow. Physics uses reduced static shells for the three cliff faces and five reefs. The smaller scattered stones and grasses are decorative.
+The inlet uses the kingdom height field for both the walkable bed and water depth. Water is visual and shallow. Physics uses reduced static shells for the three cliff faces and six reefs. The smaller scattered stones and grasses are decorative.
 
-On Linux Godot 4.8 with llvmpipe at 1280×720, the morning view reported 58,488 primitives on the original shore and 166,183 with the pilot. A 0.34 LOD bias reduced the latter from 218,403. This is a geometry count, with physical hardware performance still unmeasured. All eight southern routes passed. Vertical probes hit all eight shells, sampled depth reached 0.78 m, and the player walked 12.4 m west from the dry shore to y=1.30 under a mean water surface of y=1.94.
+On Linux Godot 4.8 with llvmpipe at 1280×720, the morning view reported 58,488 primitives on the original shore and 175,944 with the pilot. The scans use a 0.34 LOD bias. This is a geometry count, with physical hardware performance still unmeasured. All eight southern routes passed before the port adjustment. The Chain Lift to Wreck Bay approach was checked again after banking the south cliff. Vertical probes hit all nine shells, sampled depth reached 0.78 m, and the player walked 12.4 m west from the dry shore to y=1.30 under a mean water surface of y=1.94.

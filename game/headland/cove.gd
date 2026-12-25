@@ -18,7 +18,13 @@ static func bed(x,z,h,dist):
  var mask=smoothstep(695.,716.,-x)*(1.-smoothstep(749.,789.,-x))
  mask*=1.-smoothstep(16.,38.,absf(z-226.))
  var bank=maxf(beach,screen*walls)
- return lerpf(basin,bank,mask*smoothstep(6.,11.,dist))
+ var coast=lerpf(basin,bank,mask*smoothstep(6.,11.,dist))
+ # Bury the reverse of the southern scan at the port approach. Fade the
+ # buttress before the towpath and match the surrounding ridge at the rim.
+ var shoulder=Vector2((x+724.)*.76,z-256.+.75*sin(x*.39)).length()
+ var crown=7.2+1.2*sin(x*.37)+.9*cos(x*.71+z*.31)
+ var rise=(1.-smoothstep(2.,14.,shoulder))*smoothstep(6.,14.,dist)
+ return maxf(coast,crown*rise*(1.-smoothstep(261.,266.,z)))
 
 static func build(k):
  k.ground.set_shader_parameter("wreck_bay",true)
@@ -27,12 +33,13 @@ static func build(k):
  # Face the bay, bedding the scanned edges back into the rising slopes.
  place(k,bank,Vector3(-758,.58,226),1.57,Vector3(.84,1.4,1.25))
  place(k,bank,Vector3(-729,.66,204),.025,Vector3(.71,1.24,1.13))
- place(k,bank,Vector3(-736,.57,248),3.14,Vector3(.64,1.24,1.3))
+ place(k,bank,Vector3(-736,.24,246),2.94,Vector3(.57,.91,1.03))
  place(k,reef,Vector3(-713,1.57,219),.92,Vector3(.81,1.,.76))
  place(k,reef,Vector3(-712,1.77,242),-.18,Vector3(.68,1.1,.63))
  place(k,reef,Vector3(-745,1.85,216),.2,Vector3(1.27,2.6,1.04))
  place(k,reef,Vector3(-730,1.51,236),-1.16,Vector3(.57,.74,.86))
  place(k,reef,Vector3(-702,1.98,229),.62,Vector3(.35,.35,.39))
+ place(k,reef,Vector3(-720,3.28,251),.98,Vector3(.74,3.45,.72))
  var state=k.rng.state
  k.rng.seed=719772
  for a in [[-711.,246.,2.4],[-705.,205.,2.8],[-707.,242.,1.7],[-713.,240.,1.2],[-703.,222.,1.3]]:

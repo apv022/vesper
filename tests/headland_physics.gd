@@ -24,7 +24,7 @@ func _initialize():
     if shoal==null and h<1.36 and absf(x+724)<4 and absf(z-227)<4:
      shoal=Vector3(x,h+.15,z)
  print("Collision shells hit ",hits.size(),", max sampled depth ",depth)
- if hits.size()!=8 or depth>.82 or shoal==null:
+ if hits.size()!=9 or depth>.82 or shoal==null:
   quit(1)
   return
  g.story.shift(shoal)
