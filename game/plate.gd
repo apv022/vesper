@@ -13,7 +13,10 @@ var upper := {}
 var last_action := -1.
 
 func _init(body:CharacterBody3D,royal:bool):
- model=(preload("res://ashcourt/Crimson.glb") if royal else preload("res://ashcourt/Warden.glb")).instantiate()
+ var scene=preload("res://ashcourt/Crimson.glb") if royal else preload("res://ashcourt/Warden.glb")
+ if royal and "--lark" in OS.get_cmdline_user_args():
+  scene=load("res://lark/Lark.glb")
+ model=scene.instantiate()
  body.add_child(model)
  player=model.find_children("*","AnimationPlayer",true,false)[0]
  bones=model.find_children("*","Skeleton3D",true,false)[0]
