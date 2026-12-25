@@ -6,6 +6,8 @@ Resume from the clean, verified game checkpoint [9c1b98c4933c9ab34af0231bf0f3e20
 
 Vesper is an original, offline single-player fantasy action RPG built in stock Godot 4.8. Existing gameplay is a foundation, **not AA or AAA quality**. The goal is a substantial, visually convincing, coherent campaign in which the protagonist becomes the Crimson King and keeps governing after coronation, with an interactive world and refined combat/animation. Assassin's Creed Origins and GTA-like world responsiveness are quality aspirations, not source material to copy.
 
+**Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
+
 ## Actual verified checkpoint
 
 - 0.571 km² world footprint, including boundaries and water; nine interiors. 59 adult residents, 44 wardrobe combinations in prior sandbox check; daily routines, witnessed combat, guard consequences, fines, recovery, and protected quest contacts.
