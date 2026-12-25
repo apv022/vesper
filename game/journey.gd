@@ -56,6 +56,8 @@ func _ready():
  city=preload("res://city.gd").new()
  add_child(city);city.build()
  kingdom=load("res://kingdom.gd").new();add_child(kingdom);kingdom.build(city)
+ var salt=preload("res://salt.gd").new()
+ add_child(salt);salt.build()
  halls=load("res://halls.gd").new();add_child(halls);halls.build(city)
  sky()
  add_child(cam);cam.current=true;cam.fov=68;cam.near=.062
@@ -165,6 +167,16 @@ func actor(role,p,title,angle):
  f.shadow=shadow
  cast.append(f)
  return f
+func armour(f,royal,enabled=true):
+ if not f.has("plate"):
+  f.base_model=f.rig
+  f.plate=preload("res://plate.gd").new(f.body,royal)
+ f.rig.hide()
+ f.rig=f.plate.model if enabled else f.base_model
+ f.rig.visible=f==you or f.body.position.distance_squared_to(you.body.position)<1024
+ f.plate.reset()
+ f.pose.reset_motion()
+
 func patrol(role,title,p,q):
  var f=actor(role,p,title,0)
  f.end=q;f.to=q
@@ -402,6 +414,7 @@ func strike():
 func respawn(heal=true):
  you.body.position=state.get("camp",START);story.recover(heal);you.body.velocity=Vector3.ZERO;yaw=0.;tilt=-.017
  you.attack=-1.;you.dodge=-1.;buffered_strike=0.;you.pose.reset_motion()
+ if you.has("plate"):you.plate.reset()
  if heal:you.hp=100;you.energy=100;say("You wake at the last refuge.")
 func can_hit(a,b):
  var d=b.body.position-a.body.position
@@ -505,6 +518,9 @@ func motion(f,dt):
    laststep=int(f.stride/PI)
    sound("0%d-footstep"%(1+laststep%3),-12)
   if body.position.y< -4.:respawn()
+ if f.has("plate") and f.rig==f.plate.model:
+  if f.rig.visible:f.plate.update(f,dt,actual)
+  return
  if f.pose and f.rig.visible:
   f.pose.drive(body,dt)
   f.pose.apply(f.rig,time,f.stride,actual,f.attack,f.guard,f.dodge,f.hurt,not body.is_on_floor(),f.hp<=0)

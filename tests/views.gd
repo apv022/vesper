@@ -12,7 +12,7 @@ func _initialize():
  var g=current_scene
  print("load ms ",Time.get_ticks_msec()-start)
  var mode="touch" if g.mobile else "desk"
- for a in [["rose",.25,20.3,0.],["ridge",-386,-60,1.29],["town",-300,91,PI],["mill",-306,109,PI],["bell",-344,-111,0.],["hall",550,4,0.],["map",-522,-108,0.],["guard",-654,-108,-.55],["regalia",0,-9,0.],["crown",0,-9,0.]]:
+ for a in [["rose",.25,20.3,0.],["salt",-258,79,.82],["ridge",-386,-60,1.29],["town",-300,91,PI],["mill",-306,109,PI],["bell",-344,-111,0.],["hall",550,4,0.],["map",-522,-108,0.],["guard",-654,-108,-.55],["regalia",0,-9,0.],["crown",0,-9,0.]]:
   var y=g.kingdom.height_at(a[1],a[2]) if a[1]<0 else 0.
   g.screen("")
   g.story.shift(Vector3(a[1],y+.04,a[2]),a[3])

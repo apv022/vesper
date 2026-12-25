@@ -15,6 +15,7 @@ func _initialize():
  g.story.shift(Vector3(-10,.08,43),PI)
  g.zoom=3.3
  var foe=g.story.people["Reed patrol"]
+ if "plate" in OS.get_cmdline_user_args():g.armour(g.you,true)
  var hits=0
  var hp=foe.hp
  for i in 288:

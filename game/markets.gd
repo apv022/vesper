@@ -122,7 +122,7 @@ func choice(k):
    if s.parcel>1:s.coins+=7
    g.say(journal())
   g.screen("")
- elif g.menu=="dispatch" and k==KEY_1:
+ elif (g.menu=="dispatch" and k==KEY_1) or (g.menu=="both" and k==KEY_2):
   s.follow_parcel=not s.follow_parcel
   g.screen("");g.say("Following the parcel" if tracking() else "Following the crown")
  else:return false

@@ -53,7 +53,7 @@ func _initialize():
   if i<6:
    c.choice(KEY_1)
    check(s.parcel==i+1 and market.tracking(),"market leg "+str(i))
-   c.items();c.choice(KEY_1)
+   c.items();c.choice(KEY_2)
    check(not market.tracking(),"switch to crown")
  var balance=s.coins
  c.use(market.MERCHANTS[0])

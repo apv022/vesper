@@ -38,6 +38,7 @@ func build(game):
   var p=c.pt(-422-23*i,6,West.grade(-422-23*i)+.04)
   var enemy=g.actor("Homunculus",p,HOUNDS[i],PI/2)
   enemy.hp=208
+  preload("res://regalia.gd").sentinel(enemy)
   c.people[HOUNDS[i]]=enemy
  var city=g.city
  # Three brass vanes and a negative set in a basalt frame.

@@ -46,8 +46,8 @@ func init(campaign):
   var f=g.actor("Homunculus",c.pt(row[1],row[2],West.grade(row[1])+.05),row[0],1.57)
   f.hp=360 if row[0]==WARDEN else 162
   if row[0]==WARDEN:
-   f.rig.scale*=1.19
-   preload("res://regalia.gd").sentinel(f)
+   g.armour(f,false)
+   f.rig.scale*=1.11
   guards.append(row[0])
   c.people[row[0]]=f
  # The two carved channels visibly record the player's water judgment.

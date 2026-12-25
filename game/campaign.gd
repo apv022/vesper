@@ -369,6 +369,11 @@ func use(t):
 func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
+ if g.menu in ["dress","both"] and k==KEY_1 and crowned():
+  s.traveller=not s.get("traveller",false)
+  g.armour(g.you,true,not s.traveller)
+  g.screen("");g.write_save()
+  return true
  if markets.choice(k):return true
  if inquiry.choice(k):return true
  if compact.choice(k):return true
@@ -441,7 +446,12 @@ func items():
   g.menu="dispatch"
   extra+="\n1   "+("Follow the crown" if markets.tracking() else "Follow the parcel")
  var a=[]
- if crowned():a.append("Royal crown")
+ if crowned():
+  a.append("Royal crown")
+  var both=g.menu=="dispatch"
+  g.menu="both" if both else "dress"
+  if both:extra=extra.replace("1   Follow","2   Follow")
+  extra+="\n1   "+("Wear the royal armour" if s.get("traveller",false) else "Wear the travelling cloak")
  if s.letters:a.append("Ilan’s letter")
  if s.ink:a.append("Stele ink")
  if s.sky:a.append("Solar tincture")
@@ -533,7 +543,7 @@ func crowned():
 func council():
  page("Heliopolis   •   Your first decree","The keeper of the purse opens a ledger on the palace steps.\n“Your Majesty, the treasury will cover one of these.”\n1   Pay the boatmen. Free the crossing.\n2   Fill the public ovens. Cut the price of bread.\n"+g.instruction("E   Decide later","Tap Close to decide later"),"hearing")
 func transfer_crown():
- var heir=g.you.rig.find_child("Head",true,false)
+ var heir=g.you.get("base_model",g.you.rig).find_child("Head",true,false)
  if heir.has_node("RoyalCrown"):return
  var former=people["Iven • Crimson King"].rig.find_child("Head",true,false)
  # The last five material surfaces of Iven’s sculpt form the removable circlet.
@@ -550,4 +560,5 @@ func transfer_crown():
  crown.scale=Vector3(1.13,1.,1.12);crown.position=Vector3(0,.028,0)
  heir.add_child(crown)
  preload("res://regalia.gd").mantle(g.you)
+ g.armour(g.you,true,not s.get("traveller",false))
  caption="Heliopolis";until=g.time+4.

@@ -1,0 +1,78 @@
+extends RefCounted
+# Manual animation time is driven from the controller, including collision
+# slowdown. Pausing the dialogue freezes the exact pose and crossfade.
+var model: Node3D
+var player: AnimationPlayer
+var bones: Skeleton3D
+var clip := ""
+var impact_age := 1.
+var old_hurt := 0.
+var phase := 0.
+var guard_weight := 0.
+var upper := {}
+var last_action := -1.
+
+func _init(body:CharacterBody3D,royal:bool):
+ model=(preload("res://ashcourt/Crimson.glb") if royal else preload("res://ashcourt/Warden.glb")).instantiate()
+ body.add_child(model)
+ player=model.find_children("*","AnimationPlayer",true,false)[0]
+ bones=model.find_children("*","Skeleton3D",true,false)[0]
+ player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+ for name in ["Idle","Walk","Run","Guard"]:
+  player.get_animation(name).loop_mode=Animation.LOOP_LINEAR
+ # Cache the blade and arms for a moving block, leaving the legs in gait.
+ player.play("Guard");player.advance(0.)
+ for part in ["ArmL","ArmR","ForearmL","ForearmR","HandL","HandR","Sword"]:
+  var id=bones.find_bone(part)
+  upper[id]=bones.get_bone_pose_rotation(id)
+ reset()
+
+func reset():
+ clip="Idle";impact_age=1.;old_hurt=0.;phase=0.;last_action=-1.;guard_weight=0.
+ player.stop();player.play(clip);player.advance(0.)
+
+func update(f,dt:float,speed:float):
+ impact_age+=dt
+ if f.hurt>old_hurt:impact_age=0.
+ old_hurt=f.hurt
+ var name="Idle"
+ var rate=1.
+ var position=-1.
+ if f.hp<=0:name="Death"
+ elif f.dodge>=0:
+  name="Dodge";position=f.dodge
+ elif f.attack>=0:
+  name="Attack";position=f.attack
+ elif impact_age<.32:
+  name="Hit";rate=1.48
+ elif not f.body.is_on_floor():
+  name="Run";position=.405
+ elif speed>.17:
+  name="Run" if speed>(1.55 if clip=="Run" else 1.88) else "Walk"
+  rate=speed/(2.91 if name=="Run" else .93)
+ elif f.guard:name="Guard"
+ var moving=name in ["Walk","Run"] and position<0.
+ var blend=.045 if name in ["Hit","Attack","Dodge"] else .115
+ var restart=position>=0. and position<last_action and name!="Run"
+ if name!=clip or restart:
+  if restart:player.stop()
+  player.play(name,blend)
+  if moving:player.seek(phase*player.current_animation_length,true)
+  clip=name
+ last_action=position
+ if position>=0.:
+  # Match authored shot phase to game time even for the faster boss phase.
+  var span=player.current_animation_length
+  var target=position*span
+  var gap=target-player.current_animation_position
+  if gap<0. or gap>dt*3.:
+   player.seek(target,true)
+   player.advance(0.)
+  else:player.advance(gap)
+ elif name!="Death" or player.is_playing():
+  player.advance(dt*rate)
+ if moving:phase=player.current_animation_position/player.current_animation_length
+ guard_weight=move_toward(guard_weight,1. if f.guard and moving else 0.,dt*12.)
+ if guard_weight>0. and moving:
+  for id in upper:
+   bones.set_bone_pose_rotation(id,bones.get_bone_pose_rotation(id).slerp(upper[id],guard_weight))
