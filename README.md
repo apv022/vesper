@@ -10,13 +10,24 @@ After freeing Iven, speak to him beneath the arch. Follow the western fork beyon
 
 Look for teal bells on the western atlas. Rin offers a delivery circuit at the striped stall in Saffron Ford. While carrying a parcel, open the pack and choose 1 (2 after coronation) to switch the compass between the parcel and the main story. Lanterns in the three market squares mark a completed circuit.
 
-After coronation, choose 1 in the pack to change between crimson plate and the traveler’s cloak. The royal suit and the Unsworn share a skeletal animation set. See the two studio directories in art for source files.
+After coronation, choose 1 in the pack to change between crimson plate and the traveler’s cloak. The royal suit and the Unsworn share a skeletal animation set. Editable sources are in art/ashcourt, art/marketfolk and art/breakwater.
 
 ## Saltreach
 
 After the Piper’s ruling, find Leda at Saffron Ford. The southern passes lead to Whitekiln, Sleepers, Wreck Bay and Chain Lift. Search the three roads for floats to avoid fighting the Collector, or take the brake by force. The ship’s ownership changes the opposition at Wind Stair. At Storm Keep the outer ring shows the limit of Gale’s strike. Leave it before the inner ring closes, or roll through the impact. The warning remains when storm flashes are disabled.
 
 Return the seal to the Ash Weir council. The crews can receive wages or control the lift. After the judgment at Whitekiln, return to Sleepers for **Names for the living**. Escort the two witnesses through the kilns to publish the book or take the bay road to give them new identities. Stay within twelve metres of them. If they stop at a roadblock, use the crew to pay or face the toll keeper. Sign the register at the north-west edge of the destination square.
+
+## Governing Heliopolis
+
+After **Names for the living**, ask Sen at the Lake of Thoth why he has been buried so many times. Open the journal to review your task. Choose 1 for the decisions you have made, 2 to track the nearest missing bell, float or burial slate, or 3 to return to the main story. Changing the compass preserves evidence and cargo.
+
+- **The bitter cups** follows three wells to Teren’s workshop and the underworks north of High Choir. The old river judgment matters at the wheels. Three burial slates offer a way past the Keeper. Decide whether clean water reaches the public ovens or the fever ward.
+- **The empty beds** begins at the archive. Clear local warrants, meet Jori by day and Wren at night, and search the counting house at Ash Weir. A lantern that holds you in its beam brings a guard. Choose what the families risk by releasing the rolls.
+- **The wax road** starts with Iven under the arch. Investigate the orchard fire, carry water and follow a fleeing courier. Two rescues suffice. A quick response can save all three stores. A lost payroll can still be replaced by testimony or money.
+- **The empty standard** starts in the Choir loft. Ask three guilds to release the levy. A forced mandate rules out peace. If the armour rises at Sleepers, cut its glowing tethers. Settle the soldiers’ future, pass judgment on Iven and have the Piper read the law. Return to the seat beside the Piper once each day.
+
+The Collector’s hook and Gale’s spear now follow the weapon bones. Watch the wind-up, move across the strike or block before contact. Their rigged armour is provisional.
 
 ## Town watch
 
@@ -31,6 +42,10 @@ Speak to Ren, Ira, Fara or Zin on patrol in Rose Market, Saffron Ford, High Choi
 ### The short measure
 
 Choose 4 in Watch to follow a missing lamp-oil shipment. Nox works the market after dusk. Follow the ledger from Rose Market through all three guild towns, then decide who gets the oil. Lamplighters take testimony between 19:00 and 06:00. Choose 4 again before completing the investigation to return the compass to your previous objective.
+
+### The lost silver
+
+In Watch, choose 5, or 4 after finishing the lamp inquiry. Meet Erin in Rose Market. A pair of tickets leads to a porter in Saffron Ford and nine suspect dies at Whitekiln. The lighter pan rises. Look for the day clerk in Wreck Bay and the night witness at Whitekiln. The choice between a private warning and a sealed ledger changes the cost of restitution and the value of a prosecution. Watch can suspend this case at any time.
 
 ## Earlier release v0.1.0-alpha.2
 
@@ -56,8 +71,8 @@ On touchscreens use the left stick, drag to look, pinch to zoom, and tap the gol
 | Left click or L, Esc | Capture or release the pointer |
 | Arrows or right drag with free cursor | Look without capture. Wheel zooms. |
 | Z, Q, X | Strike, guard, roll. Captured mouse uses left, right, middle. |
-| E, 1–4, Esc | Talk, use, choose or leave |
-| G | Town watch, restitution, lamp tax and deliberate resident combat |
+| E, 1–5, Esc | Talk, use, choose or leave |
+| G | Town watch, restitution, lamp tax, lost silver and deliberate resident combat |
 | M, J, I, H | Map, journal, pack, controls |
 | F, P, T | Bread, healing draught, wait six hours |
 | B | Ra’s almanac. Wait for either event with 1 or 2, then reopen to craft with 3 or 4. |
@@ -86,7 +101,7 @@ For Linux, keep Vesper.pck beside the executable and launch `./Linux/Vesper.x86_
 
 ## Alpha limitations and credits
 
-The northern terrain spans 1,010 × 360 metres. A 576 × 360 metre southern region joins its western flank. The L-shaped footprint covers about 0.571 km² including boundary ridges. The palace, inn, archive, workshop, Measure, choir loft and western council have separate interiors. Other homes are scenery. Deep falls return you to a refuge. Dialogue is text. Expect occasional clipping, rain through outdoor awnings, slow initial loading and variable performance on mobile or software rendering. A hardware GPU is recommended. Storms include flashes unless disabled.
+The northern terrain spans 1,010 × 360 metres. A 576 × 360 metre southern region joins its western flank. The L-shaped footprint covers about 0.571 km² including boundary ridges. The palace, inn, archive, workshop, Measure, choir loft, western council, underworks and counting house have separate interiors. Other homes are scenery. Deep falls return you to a refuge. Dialogue is text. Expect occasional clipping, rain through outdoor awnings, slow initial loading and variable performance on mobile or software rendering. A hardware GPU is recommended. Storms include flashes unless disabled.
 
 [Art, font and sound credits](Credits.md) · [Weather field recordings](Atmos-Credits.md) · [Font license](Font-License.txt) · [Godot license](Godot-License.txt) · [Third-party notices](Godot-Copyright.txt)
 

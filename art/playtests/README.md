@@ -89,3 +89,41 @@ The first 24 rendered frames after six warm-up frames in tests/profile.gd, with 
 | 9f8136b, [1280 × 720 desktop](salt/market-desktop.png) | 6.66 s | 10.44 fps | 176,188 | 316 |
 
 These short CPU-rendered samples are sensitive to shader caches and host scheduling. They do not establish phone performance. The broad outdoor areas and crowds still need profiling on hardware. The final southern road test traversed all eight paths in 344.57 simulated seconds with no blocked centre lines. Separate staged escort checks reached the mill register in 146.58 seconds and the weir register in 150.53 seconds on the controller loop clock. These checks overlap with the continuous route and should not be added to its time.
+
+## Four chapters after the escort
+
+These captures come from the live main scene, with progress and positions set by the view scripts. The combat frames use the interim Breakwater rigs. The Lark and Headland alternatives are separate visual trials.
+
+| Encounter | Frames |
+| --- | --- |
+| The Collector | [Wind-up](reign/tide0.png) · [Swing](reign/tide1.png) · [Follow-through](reign/tide2.png) |
+| Gale of the Ninth | [Wind-up](reign/beacon0.png) · [Thrust](reign/beacon1.png) · [Follow-through](reign/beacon2.png) |
+| The bitter cups | [Gauge](reign/gauge.png) · [Wheel](reign/wheel.png) · [Surge](reign/flood.png) · [Touch](reign/flood-touch.png) |
+| The empty beds | [Moving lights in the counting house](reign/vigil.png) |
+| The wax road | [Fire](reign/alarm.png) · [Pump](reign/pump.png) · [Courier](reign/pursuit.png) |
+| The empty standard | [Copper tether](reign/copper.png) · [Aftermath](reign/assembly-touch.png) |
+| Touch controls | [Scales](reign/balance.png) · [Field notes](reign/notes.png) · [Decisions](reign/record.png) |
+
+In the fixed 60 Hz weapon test the hook made contact at 55.56% and the spear at 58.46% of their attack cycles. Checks covered a single contact, guard, interrupted recovery, misses, rolling and collapse for both. The timed rescue also passed a separate interrupted bucket save, the late rescue route and a forced ambush. The final chapter passed both a touch-controlled armistice and a direct test of forced mandates, stagger, repair interruption across a save and successive days of petitions.
+
+The **silver** movement route took 474.60 simulated seconds over 53 checkpoints with a staged royal state. It ended in family refunds. A separate **assay** test reached prosecution and checked all nine dies. The silver route is separate from the continuous run. These elapsed times exclude reading pauses and use known solutions.
+
+### Continuous route through the first petitions
+
+The [592-checkpoint trace](reign/realm.txt) starts with a new profile, boots the configured main scene and ends at the seat of petitions. Stock Godot 4.8 advanced **3,991.48 simulated seconds (1 h 06 min 31 s)** at 60 fixed ticks per second. The controller steered and fought automatically. This is an accelerated regression route, with no estimate of human playtime. It began during the fourth chapter integration, before the subsequent tether and reward autosaves, optional silver inquiry and journal changes. Focused tests covered those changes separately.
+
+| Milestone | Simulated time from start |
+| --- | ---: |
+| Iven yields the crown | 09:59 |
+| Piper’s ruling | 15:36 |
+| Eastern escort signs the register | 35:10 |
+| Sen receives the water judgment | 46:49 |
+| Orra receives the names | 54:14 |
+| Moth reads the order | 57:58 |
+| Assembly proclaimed and first petition heard | 1:06:31 |
+
+The migration check loaded a disposable older monarch profile with 81 copper, the boats decree, names pledge and tempered sword. Its file hash was unchanged. The Linux release launched with both the headless and graphical drivers. The unsigned Android export passed 16 KiB zip alignment. Physical Android launch, sustained GPU performance and an unassisted playthrough still need testing.
+
+### Market after the four chapters
+
+The isolated a6698d4 samples used the same 24-frame method and llvmpipe economy renderer as above. [Touch at 960 × 540](reign/market-touch.png) loaded in 10.89 s and ran at 9.05 fps with 177,580 primitives and 497 calls. [Desktop at 1280 × 720](reign/market-desktop.png) loaded in 8.88 s and ran at 9.53 fps with 176,188 primitives and 316 calls. Both were slower than the earlier samples. The geometry counts stayed close. These short runs do not isolate the cause. A separate occlusion experiment reduced calls but slowed the software renderer and was discarded.

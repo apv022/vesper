@@ -25,7 +25,7 @@ tests/run.sh realm
 - **south** checks eight connected roads. **tide** starts with a royal save state at Saffron Ford and walks the salt case using player movement.
 - **salvage** stages the alternate choices, tests interrupted rescue and a disabled quest contact, selects safe conduct, checks storm damage, evasion and flash suppression, then verifies wages. It directly sets Gale’s health to zero for the council branch.
 - **east** and **west** each stage the royal party at Sleepers and play one escort route. Both exercise a separation and a real save reload. The eastern test fights both toll keepers. The western test pays both.
-- **realm** extends the uninterrupted fresh campaign with the deliveries, the salt case and the eastern escort. The test inputs know the right answers and ignore reading time. The optional lamp inquiry, training bouts, western escort and alternate judgments are separate checks.
+- **realm** extends the uninterrupted fresh campaign with the deliveries, the salt case, the eastern escort and four chapters of government through the first petitions. The test inputs know the right answers and ignore reading time. The lost silver, lamp inquiry, training bouts, western escort and alternate judgments are separate checks.
 
 To collect real scene samples in a graphics session, use a separate data directory for each command. The views harness stages characters and camera positions, so its pictures demonstrate rendering independently of the campaign run.
 
@@ -73,3 +73,18 @@ Use the graphics command above with tests/salt_views.gd for southern landmarks, 
 ## The bitter cups
 
 Run `tests/run.sh cups` to play through Sen’s case from a staged post-escort state. The route visits three wells and three burial slates, identifies the samples, opens the underworks, defeats the Keeper and supplies the fever ward. Run `tests/run.sh water` for a complementary state test with the reversed gauge, an interrupted save, a truce, grain prices and a second-phase flood. Use tests/vault_views.gd with the disposable graphics command for the underworks.
+
+## The reign and civic cases
+
+Use `tests/run.sh` with one suite name. Each movement route drives the configured main scene, skipping text and sprinting between known points. The individual chapter routes start with staged progress. The continuous **realm** run starts at the market with an empty profile. Starting a route with a staged state does not measure the time required to unlock it.
+
+| Route | Complementary checks |
+| --- | --- |
+| vigil | lamplight covers warrants, shifts, search beams and the public roll |
+| wax | burn checks an interrupted rescue, the late route, pursuit range and a forced ambush |
+| muster | law checks mandates, a wrong signal, interrupted repairs and successive days at the seat |
+| silver | assay checks all nine combinations, a mistaken guess, a save after weighing, a cash shortage and the sealed court outcome |
+
+**weapons** samples both signatures in live combat. **notes** checks the field compass over a reload and all nine discoveries. **touch** includes evidence tracking, an assay, three free mandates, armistice and a royal seal. These focused tests set state and position directly where needed.
+
+The capture scripts are vault_views, weapons, fire_views, law_views and record_views. Use the graphics command above, substituting the corresponding script and using a disposable profile. Captures show staged frames independently of the headless route.
