@@ -12,6 +12,12 @@ Look for teal bells on the western atlas. Rin offers a delivery circuit at the s
 
 After coronation, choose 1 in the pack to change between crimson plate and the traveler’s cloak. The royal suit and the Unsworn share a skeletal animation set. See the two studio directories in art for source files.
 
+## Saltreach
+
+After the Piper’s ruling, find Leda at Saffron Ford. The southern passes lead to Whitekiln, Sleepers, Wreck Bay and Chain Lift. Search the three roads for floats to avoid fighting the Collector, or take the brake by force. The ship’s ownership changes the opposition at Wind Stair. At Storm Keep the outer ring shows the limit of Gale’s strike. Leave it before the inner ring closes, or roll through the impact. The warning remains when storm flashes are disabled.
+
+Return the seal to the Ash Weir council. The crews can receive wages or control the lift. After the judgment at Whitekiln, return to Sleepers for **Names for the living**. Escort the two witnesses through the kilns to publish the book or take the bay road to give them new identities. Stay within twelve metres of them. If they stop at a roadblock, use the crew to pay or face the toll keeper. Sign the register at the north-west edge of the destination square.
+
 ## Town watch
 
 Press G or tap More → Watch. Residents are protected at the start of each session. Choose 1 to permit aimed strikes against adults on the civic roll. Aim the camera at a nearby resident and strike. A stray blow can bring the watch if others see it. Each guild keeps its own record. Loss of standing with Rose Watch raises bread prices. Unpaid charges survive a reload and guards who recognise you will pursue.
@@ -80,7 +86,7 @@ For Linux, keep Vesper.pck beside the executable and launch `./Linux/Vesper.x86_
 
 ## Alpha limitations and credits
 
-The terrain spans 1,010 × 360 metres including boundary ridges. The palace, inn, archive, workshop, Measure, choir loft and western council have separate interiors. Other homes are scenery. Deep falls return you to a refuge. Dialogue is text. Expect occasional clipping, rain through outdoor awnings, slow initial loading and variable performance on mobile or software rendering. A hardware GPU is recommended. Storms include flashes unless disabled.
+The northern terrain spans 1,010 × 360 metres. A 576 × 360 metre southern region joins its western flank. The L-shaped footprint covers about 0.571 km² including boundary ridges. The palace, inn, archive, workshop, Measure, choir loft and western council have separate interiors. Other homes are scenery. Deep falls return you to a refuge. Dialogue is text. Expect occasional clipping, rain through outdoor awnings, slow initial loading and variable performance on mobile or software rendering. A hardware GPU is recommended. Storms include flashes unless disabled.
 
 [Art, font and sound credits](Credits.md) · [Weather field recordings](Atmos-Credits.md) · [Font license](Font-License.txt) · [Godot license](Godot-License.txt) · [Third-party notices](Godot-Copyright.txt)
 

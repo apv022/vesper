@@ -70,6 +70,8 @@ func _initialize():
   route=[];g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":6},true)
   g.story.sync();g.story.shift(Vector3(-300,.07,104))
  if "realm" in args or "tide" in args:salt_route()
+ if "realm" in args:
+  route.append_array([[-348,235],[-456,252],[-532,292],[-535,294,"The book in the shroud",[KEY_1]],[-532,292],[-456,252],[-348,235],[-415,173],[-396,122],[-300,104],[-305,100,"The mill register"]])
  while step<route.size():
   var a=route[step]
   var limit=g.time+45
@@ -80,6 +82,16 @@ func _initialize():
   while true:
    var at=g.you.body.position
    var dir=Vector3(a[0]-at.x,0,a[1]-at.z)
+   if "realm" in args and step>=305 and g.state.leg<6 and g.state.leg==step-304:
+    var escort=g.story.convoy
+    var crew=escort.ground(g.state.column)
+    var foe=escort.threat()
+    if foe and foe.body.position.distance_to(at)<14:
+     dir=foe.body.position-at
+     dir.y=0.
+    elif crew.distance_to(at)>5.:
+     dir=crew-at
+     dir.y=0.
    if g.time>limit:
     print("STUCK ",step," ",a," at ",at," focus ",g.target," stage ",g.state.stage," ",g.state.charter)
     quit(1)
@@ -100,7 +112,8 @@ func _initialize():
     prev=at;check=g.time+.44
    if g.time<avoid and not danger:g.touch_move=g.touch_move.rotated(Vector3.UP,side*1.28)
    if g.panel!="":key(KEY_E)
-   if not danger and not g.state.duel and ((a.size()==2 and dir.length()<.85) or (a.size()>2 and g.target==a[2])):
+   var together=not ("realm" in args and step>=305 and step<=309) or g.state.leg>step-304
+   if together and not danger and not g.state.duel and ((a.size()==2 and dir.length()<.85) or (a.size()>2 and g.target==a[2])):
     g.touch_move=Vector3.ZERO
     if a.size()>2:
      key(KEY_E)
@@ -118,6 +131,7 @@ func _initialize():
  if "deliveries" in args or "realm" in args:ok=ok and g.state.parcel==7
  if "tide" in args:ok=true
  if "realm" in args or "tide" in args:ok=ok and g.state.brine==11 and g.state.floats.size()==3 and g.state.salt_law=="shares"
+ if "realm" in args:ok=ok and g.state.shelter=="Saffron Ford"
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 

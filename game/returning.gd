@@ -34,7 +34,8 @@ func build(game):
   crew.append(person)
  for i in 4:
   var path=EAST if i<2 else WEST
-  var p=ground(path[1+2*(i%2)]+Vector2(1.55,0))
+  # Stand on the shoulder so passing travellers can use either road.
+  var p=ground(path[1+2*(i%2)]+[Vector2(0,3.4),Vector2(-3.8,0),Vector2(3.4,-1.9),Vector2(3.6,0)][i])
   var f=g.actor("Homunculus",p,NAMES[i],PI)
   f.brine=true;f.tally=i;f.hp=162+80*(i%2)
   if i%2:g.armour(f,false)

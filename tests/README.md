@@ -9,6 +9,11 @@ tests/run.sh branches
 tests/run.sh touch
 tests/run.sh campaign
 tests/run.sh deliveries
+tests/run.sh south
+tests/run.sh salvage
+tests/run.sh east
+tests/run.sh west
+tests/run.sh realm
 ```
 
 - **roads** starts at each road head and runs the player along its centre line. Review a stuck point for physical barriers before moving the itinerary.
@@ -16,6 +21,11 @@ tests/run.sh deliveries
 - **touch** exercises the overlay hit targets and stick thresholds. Android hardware remains a separate test.
 - **campaign** boots the project’s main scene, steers the analog controller, fights, selects dialogue choices and checks the pardon and two optional errands. A fixed simulation clock runs independently of wall time. The test sprints, skips reading time and knows the routes. The timings describe this run only.
 - **deliveries** extends the same continuous playthrough with the three exchange markets.
+
+- **south** checks eight connected roads. **tide** starts with a royal save state at Saffron Ford and walks the salt case using player movement.
+- **salvage** stages the alternate choices, tests interrupted rescue and a disabled quest contact, selects safe conduct, checks storm damage, evasion and flash suppression, then verifies wages. It directly sets Gale’s health to zero for the council branch.
+- **east** and **west** each stage the royal party at Sleepers and play one escort route. Both exercise a separation and a real save reload. The eastern test fights both toll keepers. The western test pays both.
+- **realm** extends the uninterrupted fresh campaign with the deliveries, the salt case and the eastern escort. The test inputs know the right answers and ignore reading time. The optional lamp inquiry, training bouts, western escort and alternate judgments are separate checks.
 
 To collect real scene samples in a graphics session, use a separate data directory for each command. The views harness stages characters and camera positions, so its pictures demonstrate rendering independently of the campaign run.
 
@@ -55,3 +65,7 @@ Use `tests/run.sh capes` for a headless test at 24 render ticks per second. Both
 ## Market profile
 
 Substitute tests/profile.gd in the graphics command with `--fixed-fps 24`. The first 24-frame sample is the live street. The following samples temporarily hide people, hide people and landscape, then restore both and try a reduced render scale to isolate contributors to frame cost. Compare only the first sample between builds. On Mesa llvmpipe at 960 × 540 with touch, the c9bdc73 baseline recorded 8.62 fps, 310,946 primitives and 520 calls. Tightening instance bounds, prop ranges, the enclosed street sightline and idle updates recorded 10.58 fps, 234,803 primitives and 492 calls. This short test is sensitive to scheduling and shader caches. It does not establish physical phone performance.
+
+## Saltreach field captures
+
+Use the graphics command above with tests/salt_views.gd for southern landmarks, tests/escort_views.gd for the storm counter and moving crew, or tests/ground_views.gd for seven terrain samples. Set a 1280 × 720 window or use 960 × 540 and pass `-- --touch`. Use 24 fixed frames per second for the storm samples. These tests stage positions in the main scene and save unedited PNG frames under the disposable data directory.

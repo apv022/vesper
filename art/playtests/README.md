@@ -47,3 +47,33 @@ Compare the [old undercut](hair-old.png) and [extended hairline](hair.png) at an
 ## Motion of both cloaks
 
 [Watch the matched sprint and turn](capes.mp4). The Traveler runs first. The Crimson King repeats the route in plate. Each takes two turns, brakes and stands still. The camera uses the gameplay boom. Both costumes have a damped response to speed, direction changes, vertical movement and wind. A pinned vertex shader moves the wool and trim together. The armoured suit layers movement over two animated mantle bones. These are approximate cloth effects. The hem can still pass through geometry during a sharp change of pose.
+
+## Saltreach
+
+The terrain covers a 1,010 × 360 m northern stretch and a 576 × 360 m extension. Boundary ridges and water count toward that footprint. The lower right of the overview is outside the map. [See the two panes](salt/atlas.png).
+
+| Southern site | Gameplay captures |
+| --- | --- |
+| Whitekiln | [Kilns and yards](salt/kilns.png) |
+| Wreck Bay | [First pass](salt/bay-old.png), [inhabited shore](salt/bay.png), [touch layout](salt/bay-touch.png), [lighter hull](salt/hull.png) |
+| Chain Lift | [Crew in the cages](salt/cage.png), [touch layout](salt/cage-touch.png) |
+| Storm Keep | [Approach](salt/storm.png), [countdown](salt/warning.png), [lightning and recovery](salt/strike.png) |
+| Sleepers | [Two witnesses on the road](salt/escort.png) |
+
+These site captures precede the road material pass below. The closing ring works with flashes off. The escort and the tower storm were captured during live movement after staging the starting conditions.
+
+## Ground at player height
+
+The following pairs share the same camera and sun. Worn ruts follow a distance field generated from the road curves. Dry mud, coastal vegetation and gravel break up the surface. Thrift, grasses and individual stones add geometry beside the track. The salt flats use the height of the land and slope for crust and wet patches. See [rain over the pan](ground/rain.png) and [the upland pass](ground/high.png).
+
+| Road | Before | Updated desktop | Touch layout |
+| --- | --- | --- | --- |
+| Western ford | [Earlier](ground/ford-before.png) | [1280 × 720](ground/ford.png) | [960 × 540](ground/ford-touch.png) |
+| Salt flats | [Earlier](ground/pan-before.png) | [1280 × 720](ground/pan.png) | [960 × 540](ground/pan-touch.png) |
+| Northern pass | [Earlier](ground/road-before.png) | [1280 × 720](ground/road.png) | [960 × 540](ground/road-touch.png) |
+
+## Campaign verification
+
+A stock Godot 4.8 run of the project’s main scene with a disposable fresh profile passed all 311 checkpoints in **35 min 10 s of simulated gameplay**. Coronation was at 9 min 59 s, the Piper’s ruling at 15 min 37 s and the salt judgment at 32 min 12 s. The run included two early errands, the western compact, a duel with the Black Queen, six trade legs, all three salvage floats, both salt bosses and the eastern escort. The controller sprints and advances dialogue immediately. This is a reproducible traversal test with foreknowledge of solutions. Human play time and the several-hour campaign goal remain unverified. The road material changes and the later sentry offsets were tested separately.
+
+After Saltreach, the sandbox checks counted 59 adults and 44 distinct mesh combinations. The six captives are separate visual actors. The two witnesses follow authored routes, with interrupted progress saved. They do not independently navigate the wider world. The wardrobe and armor still use baked keys and the landscape can show repetition on steep slopes.
