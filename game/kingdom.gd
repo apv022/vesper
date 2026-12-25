@@ -15,8 +15,7 @@ var routes=[
 var villages=[Vector2(-10,105),Vector2(-120,120),Vector2(120,18)]
 var doors=[Vector3(-10,0,115),Vector3(-120,0,130),Vector3(120,0,28)]
 var points= villages+[Vector2(-155,10),Vector2(-112,-75),Vector2(-25,-100)]
-var edges=[]
-var west_edges=[]
+var road_cells={}
 var grid=PackedFloat32Array()
 var margins=PackedFloat32Array()
 const WIDTH=506
@@ -29,7 +28,7 @@ var groups={}
 var bark=CylinderShape3D.new()
 func path_dist(q:Vector2)->float:
  var d=99999.0
- for line in (west_edges if q.x< -220 else edges):
+ for line in road_cells.get(Vector2i(floori(q.x/48),floori(q.y/48)),[]):
   d=minf(d,q.distance_squared_to(Geometry2D.get_closest_point_to_segment(q,line[0],line[1])))
  return sqrt(d)
 
@@ -108,15 +107,21 @@ func terrain():
  a.resize(Mesh.ARRAY_MAX)
  a[Mesh.ARRAY_VERTEX]=pos;a[Mesh.ARRAY_INDEX]=faces;a[Mesh.ARRAY_NORMAL]=normals;a[Mesh.ARRAY_COLOR]=col;a[Mesh.ARRAY_TEX_UV]=uv
  mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
- var ob=MeshInstance3D.new()
- ob.mesh=mesh;add_child(ob)
+ # One continuous collision surface avoids internal edges at tile seams.
+ var body=StaticBody3D.new()
+ var collision=CollisionShape3D.new()
+ collision.shape=mesh.create_trimesh_shape()
+ body.add_child(collision)
+ add_child(body)
  var m=StandardMaterial3D.new()
  m.vertex_color_use_as_albedo=true;m.vertex_color_is_srgb=true
  m.albedo_texture=town.mats.plaster.albedo_texture
  m.roughness=.98;m.metallic_specular=.02
  m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
- ob.material_override=m
- ob.create_trimesh_collision()
+ # Share the edge samples (including normals) between adjacent draw tiles.
+ for z in range(0,DEPTH-1,32):
+  for x in range(0,WIDTH-1,32):
+   ground_tile(a,m,x,z,mini(33,WIDTH-x),mini(33,DEPTH-z))
  # Raised bedrock at the map rim is steep. A buried boundary keeps jumps inside the relief.
  for s in [-1,1]:
   town.solid(Vector3(-315+s*501,22,-2),Vector3(3,130,362))
@@ -124,6 +129,28 @@ func terrain():
  water(-70,113,52,66)
  water(26,123,23,118)
  water(26,-123,23,118)
+func ground_tile(source,material,x,z,w,h):
+ var a=[]
+ a.resize(Mesh.ARRAY_MAX)
+ for attr in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR,Mesh.ARRAY_TEX_UV]:
+  var data=source[attr]
+  var part=data.slice(0,0)
+  for j in h:
+   var offset=(z+j)*WIDTH+x
+   part.append_array(data.slice(offset,offset+w))
+  a[attr]=part
+ var faces=PackedInt32Array()
+ for j in range(1,h):
+  for i in range(1,w):
+   var k=j*w+i
+   faces.append_array(PackedInt32Array([k-w-1,k-w,k,k-w-1,k,k-1]))
+ a[Mesh.ARRAY_INDEX]=faces
+ var ob=MeshInstance3D.new()
+ ob.mesh=ArrayMesh.new()
+ ob.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+ ob.material_override=material
+ add_child(ob)
+
 func water(x,z,w,d):
  var sheet=MeshInstance3D.new()
  sheet.mesh=PlaneMesh.new();sheet.mesh.size=Vector2(w,d)
@@ -401,8 +428,14 @@ func build(city):
  for road in routes:
   for j in range(1,road.size()):
    var pair=[road[j-1],road[j]]
-   if maxf(pair[0].x,pair[1].x)> -250:edges.append(pair)
-   if minf(pair[0].x,pair[1].x)< -190:west_edges.append(pair)
+   # Terrain influence ends inside 32 metres, including the graded shoulders.
+   var low=(pair[0].min(pair[1])-Vector2.ONE*32)/48
+   var high=(pair[0].max(pair[1])+Vector2.ONE*32)/48
+   for x in range(floori(low.x),floori(high.x)+1):
+    for z in range(floori(low.y),floori(high.y)+1):
+     var cell=Vector2i(x,z)
+     if not road_cells.has(cell):road_cells[cell]=[]
+     road_cells[cell].append(pair)
  town.paint("lime","ac9985","rough_plaster_03",4)
  town.paint("earth","b99365","rough_plaster_03",4)
  town.paint("sandstone","e9bb83","medieval_blocks_05",4)
