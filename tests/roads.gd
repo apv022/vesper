@@ -9,7 +9,8 @@ func _initialize():
  await process_frame
  var g=current_scene
  var t=g.time
- for route in g.kingdom.West.ROUTES:
+ var network=g.kingdom.South.ROAD if "south" in OS.get_cmdline_user_args() else g.kingdom.West.ROUTES
+ for route in network:
   if route==g.kingdom.West.ROUTES[6]:print("iron approach")
   var v=route[0]
   g.story.shift(Vector3(v.x,g.kingdom.height_at(v.x,v.y)+.08,v.y))

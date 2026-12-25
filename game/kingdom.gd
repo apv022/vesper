@@ -19,8 +19,9 @@ var road_cells={}
 var ground=ShaderMaterial.new()
 var grid=PackedFloat32Array()
 var margins=PackedFloat32Array()
+const South=preload("res://saltreach.gd")
 const WIDTH=506
-const DEPTH=181
+const DEPTH=361
 var rng=RandomNumberGenerator.new()
 var town
 var grove=StaticBody3D.new()
@@ -36,6 +37,8 @@ func path_dist(q:Vector2)->float:
 func margin(x:float,z:float,dist:float)->float:
  var q=Vector2(x,z)
  var d=dist-4.6
+ if z>154:
+  for v in South.SITES:d=minf(d,q.distance_to(v)-19)
  if x< -220:
   for v in West.TOWNS:d=minf(d,q.distance_to(v)-23)
   for v in West.BELLS:d=minf(d,q.distance_to(v)-9)
@@ -49,6 +52,8 @@ func margin(x:float,z:float,dist:float)->float:
 func basin(x:float,z:float)->float:
  return minf(absf(x-26)-8,(Vector2(x+70,(z-113)*.78)).length()-21)
 func rise(x:float,z:float,d:float)->float:
+ if z>=150 and x< -244:
+  return lerpf(West.relief(x,z,d),South.relief(x,z,d),smoothstep(150,178,z))
  if x< -254:return West.relief(x,z,d)
  var shore=basin(x,z)
  if shore<3.5:return -4.2*(1-smoothstep(-4,3.5,shore))
@@ -80,6 +85,9 @@ func terrain():
   var z=j*2-182
   for i in WIDTH:
    var x=i*2-820
+   if j>180 and i>288:
+    grid.append(0);margins.append(0);pos.append(Vector3(x,0,z));col.append(Color.BLACK);uv.append(Vector2.ZERO);layers.append(Vector2.ZERO)
+    continue
    var dist=path_dist(Vector2(x,z))
    var d=margin(x,z,dist)
    var h=rise(x,z,d)
@@ -91,6 +99,7 @@ func terrain():
    tint=tint.lerp(Color("987656"),1-smoothstep(1.2,4.0,shore))
    tint=tint.lerp(Color("9e7955").lerp(Color("905337"),sand),1-smoothstep(1,3.4,dist))
    if x< -220:tint=West.tint(x,z,h,dist)
+   if z>178:tint=South.tint(x,z,h,dist)
    if shore<0:tint=Color("334a46")
    if x>=-18 and x<=70 and z>=-33 and z<=33:h=minf(h,-.11)
    grid.append(h);margins.append(d)
@@ -98,7 +107,7 @@ func terrain():
    var meadow=(1.-sand)*smoothstep(1.8,5.,dist)
    if x< -220:meadow*=smoothstep(520,675,-x)
    layers.append(Vector2(meadow,smoothstep(39,56,h+3*sin(x*.18))))
-   col.append(tint*rng.randf_range(.92,1.06))
+   col.append(tint*(rng.randf_range(.92,1.06) if j<=180 else 1.+.055*sin(x*.36+z*.61)))
    if i>0 and j>0:
     var k=j*WIDTH+i
     faces.append_array(PackedInt32Array([k-WIDTH-1,k-WIDTH,k,k-WIDTH-1,k,k-1]))
@@ -123,13 +132,17 @@ func terrain():
   for channel in [["","Diffuse"],["_n","nor_gl"],["_arm","arm"]]:
    ground.set_shader_parameter(pair[0]+channel[0],load("res://nature/"+pair[1]+"_"+channel[1]+".jpg"))
  # Share the edge samples (including normals) between adjacent draw tiles.
- for z in range(0,DEPTH-1,32):
-  for x in range(0,WIDTH-1,32):
-   ground_tile(a,ground,x,z,mini(33,WIDTH-x),mini(33,DEPTH-z))
+ for section in [[0,180,505],[180,360,288]]:
+  for z in range(section[0],section[1],32):
+   for x in range(0,section[2],32):
+    ground_tile(a,ground,x,z,mini(33,section[2]-x+1),mini(33,section[1]-z+1))
  # Raised bedrock at the map rim is steep. A buried boundary keeps jumps inside the relief.
  for s in [-1,1]:
   town.solid(Vector3(-315+s*501,22,-2),Vector3(3,130,362))
-  town.solid(Vector3(-315,22,-2+s*176),Vector3(1010,130,3))
+ town.solid(Vector3(-315,22,-178),Vector3(1010,130,3))
+ town.solid(Vector3(-27,22,174),Vector3(438,130,3))
+ town.solid(Vector3(-532,22,534),Vector3(576,150,3))
+ for x in [-816,-248]:town.solid(Vector3(x,22,354),Vector3(3,150,364))
  water(-70,113,52,66)
  water(26,123,23,118)
  water(26,-123,23,118)
@@ -302,6 +315,7 @@ func dress():
    if Vector2(x,z).distance_to(villages[2])<21 or path_dist(Vector2(x,z))<5:continue
    plant("oak",x,z,.84,true)
  West.dress(self)
+ South.dress(self)
  for tile in groups:
   var key=tile.split("|")[0]
   var ob=MultiMeshInstance3D.new()
@@ -357,7 +371,7 @@ func waymarkers():
     for c in points:
      if c.distance_to(q)<21:skip=true
     if skip:continue
-    var p=Vector3(q.x,West.grade(q.x),q.y)
+    var p=South.foot(q) if q.y>149 else Vector3(q.x,West.grade(q.x),q.y)
     town.post(p+Vector3.UP*1.42,.094,2.9,"oak")
     town.post(p+Vector3.UP*2.7,.28,.16,"iron",1.,6)
     town.post(p+Vector3.UP*2.99,.2,.44,"lit",1.,6)
@@ -373,6 +387,7 @@ func waymarkers():
 func build(city):
  town=city;rng.seed=42017
  routes.append_array(West.ROUTES)
+ routes.append_array(South.ROAD)
  for road in routes:
   for j in range(1,road.size()):
    var pair=[road[j-1],road[j]]
@@ -400,6 +415,7 @@ func build(city):
  dress()
  ornaments()
  West.build(self)
+ South.build(self)
 func ornaments():
  # Woven skeps beside the Hart’s Rest road.
  for i in range(5):

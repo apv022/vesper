@@ -183,6 +183,16 @@ func local(area,here,goal):
   target(uv(goal if room(goal)==inside else exit_at))
   player(uv(here))
  elif here.x< -185:
+  if here.z>155:
+   space(area,Vector2(-530,313),620,530)
+   for line in g.kingdom.South.ROAD:
+    var trail=PackedVector2Array()
+    for q in line:trail.append(uv(q))
+    draw_polyline(trail,STREET,2,true)
+   salt_labels()
+   if frame.has_point(uv(pin(goal))):target(uv(pin(goal)))
+   player(uv(here))
+   return
   space(area,Vector2(-460,0),655,410)
   text(area.get_center()-Vector2(0,area.size.y*.42),"B E L L   R O A D S",font_px,GOLD)
   for route in g.kingdom.West.ROUTES:
@@ -231,7 +241,8 @@ func _draw():
  text(Vector2(s.x*.5,s.y-20),g.instruction("M   Close     •     ","")+"Teal arrow   You     •     Gold diamond   Objective      Copper ring   Shrine",font_px,TEAL,width-12)
 
 func marches(area,here,goal):
- space(area,Vector2(-315,0),1050,465)
+ space(area,Vector2(-315,169),1060,763)
+ salt_labels()
  for v in [[-509,-30],[-458,-116],[-591,-125],[-479,128],[-679,40],[-248,-50]]:
   scatter(v[0],v[1],24,v[0]> -600)
  for route in g.kingdom.routes:
@@ -246,3 +257,9 @@ func marches(area,here,goal):
  for q in g.kingdom.West.BELLS:diamond(uv(q),5,TEAL)
  target(uv(pin(goal)))
  player(uv(pin(here)))
+
+func salt_labels():
+ for i in g.kingdom.South.SITES.size():
+  var p=uv(g.kingdom.South.SITES[i])
+  diamond(p,5,BRASS)
+  text(p+Vector2(0,17),g.kingdom.South.LABELS[i],font_px,LIGHT,85)
