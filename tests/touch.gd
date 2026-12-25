@@ -63,4 +63,35 @@ func _initialize():
  c.use(c.brine.COURT);tap("continue")
  c.use(c.convoy.POSTS[0]);tap("opt2");tap("continue")
  check(s.salt_law=="wages" and s.exodus==2,"wages and asylum")
+ s.shelter="Ash Weir";s.supply=2
+ var r=c.reign
+ c.use(r.GLASS);tap("opt2");tap("opt3");tap("opt1");tap("continue")
+ check(s.supply==3,"assay trial")
+ s.supply=4;s.slates=[0,1,2];c.use(r.HATCH);tap("opt1");tap("continue")
+ check(s.truce,"read slates")
+ s.supply=7;c.use(r.REPORT);tap("opt1");tap("continue")
+ check(s.water_law=="grain","grain law")
+ var v=c.vigil
+ s.vigil=1;c.use(v.LENDER);tap("opt1");tap("continue")
+ check(s.guise,"badge")
+ s.vigil=5;s.proof=[0,1,2];c.use(v.TABLE);tap("opt2");tap("opt3");tap("opt1");tap("continue")
+ c.use(v.INK);tap("opt2");tap("continue")
+ check(s.names_law=="sealed","press and rolls")
+ s.vigil=8;s.levy=7
+ c.use(c.embers.RUNNER);tap("opt2");tap("continue")
+ check(s.testimony=="mercy","release courier")
+ var m=c.muster
+ s.levy=10;s.muster=1;s.rescued=[1]
+ for t in m.OATHS:
+  c.use(t);tap("opt1");tap("continue")
+ c.use(m.BEACON);tap("opt2");tap("opt1");tap("opt3");tap("continue")
+ check(s.mandates.count("free")==3,"three mandates")
+ c.use(m.SUMMONS);tap("opt1");tap("continue")
+ check(s.muster==5 and not m.hostile(),"armistice")
+ for t in [m.PARLEY,m.REGENT,m.PIPER]:
+  c.use(t);tap("opt2");tap("continue")
+ check(s.settlement=="crown" and s.trial=="service" and s.constitution=="seal","royal constitution")
+ var cash=s.coins
+ c.use(m.CHAIR);tap("continue");c.use(m.CHAIR);tap("continue")
+ check(s.coins==cash+6,"royal income once")
  quit(failures)

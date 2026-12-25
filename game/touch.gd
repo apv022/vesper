@@ -123,8 +123,8 @@ func _layout():
   elif g.menu in ["brew","solar"]:count=4
   elif g.menu=="trial":count=2 if g.state.secret and g.state.ledger else 1
   elif g.menu=="watch":count=4 if g.state.oil<5 else 3
-  elif g.menu in ["oil","lamps","school","claim","fleet","saltlaw","asylum","tribute","supply","annul","badge","rolls","edda"]:count=2
-  elif g.menu in ["tune","shutter","flags","assay","imprint"]:count=3
+  elif g.menu in ["oil","lamps","school","claim","fleet","saltlaw","asylum","tribute","supply","annul","badge","rolls","edda","millvote","weirvote","bayvote","parley","veterans","judgment","constitution"]:count=2
+  elif g.menu in ["tune","shutter","flags","assay","imprint","drums"]:count=3
   elif g.menu in ["names","prayer","hearing","sluice","negative","verdict","delivery","both"]:count=2
   elif g.menu in ["fare","smith","dispatch","dress"]:count=1
   if g.menu in ["coronation","proclaimed"]:

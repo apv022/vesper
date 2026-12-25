@@ -13,12 +13,12 @@ var recovery=0.
 var interrupted=false
 var phase=-1.
 
-func equip(f,role):
+func equip(f,role,helmet=""):
  f.rig.free()
  f.rig=self
  f.duelist=true
  f.body.add_child(self)
- setup(role)
+ setup(role,helmet)
  var hook=role=="Tide"
  cue=.55 if hook else .58
  reach=.933 if hook else 1.365

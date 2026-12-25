@@ -83,6 +83,9 @@ func _initialize():
  if "wax" in args:
   route=[];royal_start();g.story.shift(Vector3(317,.06,-4))
  if "wax" in args or "realm" in args:wax_route()
+ if "muster" in args:
+  route=[];royal_start();g.state.levy=10;g.state.rescued=[0,1,2];g.state.testimony="mercy";g.story.shift(Vector3(-434,24.06,8))
+ if "realm" in args or "muster" in args:last_route()
  while step<route.size():
   var a=route[step]
   var limit=g.time+45
@@ -128,6 +131,7 @@ func _initialize():
      if g.you.hp<45:key(KEY_F)
      key(KEY_Z)
      break
+   if g.state.muster==4 and a.size()>2 and a[2] in g.story.muster.STAKES:danger=false
    g.touch_run=true
    g.touch_move=Vector3.ZERO if danger else dir.normalized().rotated(Vector3.UP,-g.yaw)
    if not danger and g.time>=check:
@@ -165,6 +169,8 @@ func _initialize():
  if "vigil" in args or "realm" in args:ok=ok and g.state.vigil==8 and g.state.names_law=="sealed"
  if "wax" in args:ok=true
  if "wax" in args or "realm" in args:ok=ok and g.state.levy==10 and g.state.testimony=="mercy" and g.state.rescued.size()==3
+ if "muster" in args:ok=true
+ if "realm" in args or "muster" in args:ok=ok and g.state.muster==8 and g.state.constitution=="assembly" and g.state.reward_day>0
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 
@@ -222,3 +228,16 @@ func wax_route():
  [119,8],[100,-55],[83,-92],[-25,-92],[-25,-92,"Edda • levy courier",[KEY_2]],
  [-80,-91],[-112,-75],[-125,-58],[-120,-27],[-129,6],[-155,10],[-159,8,"The hollow plinth"],[-155,40],[-133,63],
  [-193,81],[-249,58],[-300,104],[-334,40],[-422,6],[-434,8,"Moth • prompter"]])
+
+func last_route():
+ route.append_array([
+ [-445,6],[-492,-18],[-522,-108],[-522,-99,"Choir loft"],[600,0,"Nim • bell founder"],[600,5,"Leave Choir loft"],
+ [-522,-108],[-613,-70],[-660,-111],[-707,-25],[-748,85],[-748,94,"Council of Ash"],[650,0,"Oss • lock keeper",[KEY_1]],
+ [650,5,"Leave Council of Ash"],[-748,85],[-644,116],[-616,186],[-680,237],[-683,235,"Ari • salvage captain",[KEY_1]],
+ [-680,237],[-767,313],[-734,383],[-729,379,"The signal drum",[KEY_2,KEY_1,KEY_3]],[-734,383],[-614,324],
+ [-532,292],[-456,252],[-348,235],[-415,173],[-396,122],[-300,104],[-300,113,"The Measure"],[550,0,"Tala • miller",[KEY_1]],
+ [550,5,"Leave The Measure"],[-300,104],[-396,122],[-415,173],[-348,235],[-456,252],[-532,292],[-532,284,"Raise the white standard",[KEY_2]],
+ [-538,293,"The copper tether"],[-526,293,"The bone tether"],[-532,296],[-532,301,"The soldiers’ bench",[KEY_1]],
+ [-532,292],[-456,252],[-348,235],[-415,173],[-396,122],[-300,104],[-249,58],[-193,81],[-133,63],[-120,92],[-120,120],
+ [-102,113],[-34,113],[-10,105],[-10,18],[0,18],[1,-15,"Iven • Crimson King",[KEY_1]],[-2,-7,"The Purple Piper",[KEY_1]],
+ [-4,-7,"The seat of petitions"]])

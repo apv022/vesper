@@ -469,7 +469,7 @@ func contact(f):
     other.hp-=story.power();other.hurt=1.
     other.pose.impact(other.body.to_local(f.body.position).x,false)
     hit_confirm=.19
-    if other.role!="Queen" and other.title!=story.compact.WARDEN and other.title not in [story.brine.GALE,story.brine.TITHE,story.reign.NAME]:
+    if other.role!="Queen" and other.title!=story.compact.WARDEN and other.title not in [story.brine.GALE,story.brine.TITHE,story.reign.NAME,story.muster.CHAMPION]:
      other.attack=-1.;other.wait=.47
     sound("bfh1_metal_hit_04")
     if other.has("ward"):
@@ -490,7 +490,7 @@ func contact(f):
    sound("bfh1_metal_hit_02");hit_confirm=.15
    society.school.score("Block" if parry else "Touch")
  elif story.hostile(f) and (f.rig.crosses(you) if f.has("duelist") else can_hit(f,you)) and you.dodge<0:
-  var cost=6 if story.blessing()=="Watch" else 13
+  var cost=6 if story.blessing()=="Watch" else 9 if state.get("settlement","")=="crown" else 13
   var blocked=you.guard and you.energy>=cost
   you.pose.impact(you.body.to_local(f.body.position).x,blocked)
   if blocked:
@@ -621,7 +621,8 @@ func focus():
  var near=2.4
  target=null
  for f in cast:
-  if f==you or story.hostile(f) or f.hp<=0 or f.get("fear",0.)>0.:continue
+  if f==you or f.has("muster") or f.hp<=0 or p.distance_squared_to(f.body.position)>5.76:continue
+  if story.hostile(f) or f.get("fear",0.)>0.:continue
   var d=p.distance_to(f.body.position)
   if d<near:near=d;target=f.title
  if state.witch==1 and p.distance_to(toad.position)<2.15:target="Catch the toad"
@@ -645,7 +646,7 @@ func focus():
  var threat_notice=""
  var danger=""
  for f in cast:
-  if story.hostile(f) and f.hp>0 and p.distance_to(f.body.position)<5.8:
+  if f.hp>0 and p.distance_squared_to(f.body.position)<33.64 and story.hostile(f):
    var cue=f.rig.cue if f.has("duelist") else .43
    if f.attack>=0 and f.attack<cue:windup=f.attack/float(cue)
    danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Shield up" if f.guard else "Evade!" if windup>=0 else "Recovering" if f.attack>=cue or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
@@ -678,7 +679,7 @@ func _physics_process(dt):
  toad.rotation.y=PI if int(time/3)%2==0 else 0.
  var fight=false
  for f in cast:
-  if story.hostile(f) and f.hp>0 and f.body.position.distance_squared_to(you.body.position)<39:fight=true
+  if f.hp>0 and f.body.position.distance_squared_to(you.body.position)<39 and story.hostile(f):fight=true;break
  shoulder=lerpf(shoulder,1.12 if fight or (target!=null and story.people.has(target)) else .46,1-exp(-7*dt))
  story.combat_near=fight;story.tick(dt);update_cam(dt);focus()
  if int(time/12)>int((time-dt)/12):write_save()

@@ -15,6 +15,7 @@ var convoy=preload("res://returning.gd").new()
 var reign=preload("res://reign.gd").new()
 var vigil=preload("res://vigil.gd").new()
 var embers=preload("res://embers.gd").new()
+var muster=preload("res://muster.gd").new()
 var compact=preload("res://compact.gd").new()
 var queen
 var temple
@@ -76,6 +77,7 @@ func init(game):
  reign.build(g)
  vigil.build(g)
  embers.build(g)
+ muster.build(g)
  s.merge({"camp":g.START,"ink":false,"pledge":"","mirror":[0,0,0],"hearth":0,"ritual":0,"hush":false,"hark":false,"secret":false,"omen":false,"spared":false,"letters":0,"smith":false,"archive":false,"seal":false,"lake":false,"relief":false,"hp_table":{},"sky":false,"forge":false,"duel":false,"ledger":false,"stone":false,"rescue":0})
  doorway("Hart’s Rest inn",-10,115,pt(400,4),"the inn",pt(-10,112.65))
  doorway("Archive of Thoth",-120,130,pt(450,4),"the archive",pt(-120,127.65))
@@ -152,6 +154,7 @@ func init(game):
   if p.x>69 and p.z==18:sun.rotation.y=PI/2
   g.add_child(sun)
 func hostile(f):
+ if f.has("muster"):return muster.hostile()
  if f.has("deserter"):return embers.hostile()
  if f.has("printer"):return vigil.hostile()
  if f.has("deep"):return reign.vault.hostile()
@@ -179,6 +182,7 @@ func sync():
  reign.sync()
  vigil.sync()
  embers.sync()
+ muster.sync()
  if s.duel:qtimer=2.2
  for f in g.cast:
   if s.hp_table.has(f.title):
@@ -241,6 +245,8 @@ func area():
  return caption if g.time<until else ""
 func focus_at(p,current,r):
  for tag in points:
+  if tag==muster.SUMMONS and s.muster>=4:continue
+  if tag in muster.STAKES and (s.muster!=4 or muster.STAKES.find(tag) in s.cut):continue
   var d=p.distance_to(points[tag])
   var reach=2.55 if tag in ["Draw the sun","Palace doors"] else 2.03
   if d<reach and (current==null or d<r):
@@ -249,6 +255,7 @@ func focus_at(p,current,r):
 
 
 func use(t):
+ if muster.use(t):return true
  if embers.use(t):return true
  if vigil.use(t):return true
  if reign.use(t):return true
@@ -397,6 +404,7 @@ func use(t):
 func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
+ if muster.choice(k):return true
  if embers.choice(k):return true
  if vigil.choice(k):return true
  if reign.choice(k):return true
@@ -451,7 +459,11 @@ func choice(k):
  else:return false
  g.write_save();return true
 
+func muster_locator():
+ return [muster.CHAIR,points[muster.CHAIR]]
 func goal():
+ if muster.active():return muster.goal()
+ if s.muster==8 and pos.x<250:return muster_locator()
  if embers.active():return embers.goal()
  if vigil.active():return vigil.goal()
  if pos.x>843:return [vigil.EXIT,points[vigil.EXIT]]
@@ -507,6 +519,7 @@ func journal():
  if markets.tracking():
   page("The winter light",markets.journal()+"\nCarry the parcel to the striped stall.\n"+g.instruction("I   Open your pack after closing to change the compass.","Use Pack to change the compass."))
   return
+ if muster.active():muster.journal();return
  if embers.active():embers.journal();return
  if vigil.active():vigil.journal();return
  if reign.active():reign.journal();return
@@ -539,6 +552,7 @@ func tick(dt):
  reign.tick(dt)
  vigil.tick(dt)
  embers.tick(dt)
+ muster.tick(dt)
  markets.tick()
  compact.tick()
  if blessing()=="Tide" and pos.x<250 and g.climate.weather>0 and not combat_near:
