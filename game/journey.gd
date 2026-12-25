@@ -112,6 +112,7 @@ func _ready():
   touch_ui=load("res://touch.gd").new();add_child(touch_ui);touch_ui.setup(self)
 
 func quality():
+ kingdom.ground.set_shader_parameter("economy",low)
  get_viewport().scaling_3d_scale=.68 if low else 1.
  for node in get_children():
   if node is DirectionalLight3D:node.shadow_enabled=not low

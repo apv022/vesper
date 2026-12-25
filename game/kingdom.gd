@@ -16,6 +16,7 @@ var villages=[Vector2(-10,105),Vector2(-120,120),Vector2(120,18)]
 var doors=[Vector3(-10,0,115),Vector3(-120,0,130),Vector3(120,0,28)]
 var points= villages+[Vector2(-155,10),Vector2(-112,-75),Vector2(-25,-100)]
 var road_cells={}
+var ground=ShaderMaterial.new()
 var grid=PackedFloat32Array()
 var margins=PackedFloat32Array()
 const WIDTH=506
@@ -71,6 +72,7 @@ func terrain():
  var mesh=ArrayMesh.new()
  var pos=PackedVector3Array()
  var col=PackedColorArray()
+ var layers=PackedVector2Array()
  var faces=PackedInt32Array()
  var normals=PackedVector3Array()
  var uv=PackedVector2Array()
@@ -93,6 +95,9 @@ func terrain():
    if x>=-18 and x<=70 and z>=-33 and z<=33:h=minf(h,-.11)
    grid.append(h);margins.append(d)
    pos.append(Vector3(x,h,z));uv.append(Vector2(x,z)/6.0)
+   var meadow=(1.-sand)*smoothstep(1.8,5.,dist)
+   if x< -220:meadow*=smoothstep(520,675,-x)
+   layers.append(Vector2(meadow,smoothstep(39,56,h+3*sin(x*.18))))
    col.append(tint*rng.randf_range(.92,1.06))
    if i>0 and j>0:
     var k=j*WIDTH+i
@@ -105,7 +110,7 @@ func terrain():
    normals.append(Vector3(dx,4,dz).normalized())
  var a=[]
  a.resize(Mesh.ARRAY_MAX)
- a[Mesh.ARRAY_VERTEX]=pos;a[Mesh.ARRAY_INDEX]=faces;a[Mesh.ARRAY_NORMAL]=normals;a[Mesh.ARRAY_COLOR]=col;a[Mesh.ARRAY_TEX_UV]=uv
+ a[Mesh.ARRAY_VERTEX]=pos;a[Mesh.ARRAY_INDEX]=faces;a[Mesh.ARRAY_NORMAL]=normals;a[Mesh.ARRAY_COLOR]=col;a[Mesh.ARRAY_TEX_UV]=uv;a[Mesh.ARRAY_TEX_UV2]=layers
  mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
  # One continuous collision surface avoids internal edges at tile seams.
  var body=StaticBody3D.new()
@@ -113,15 +118,14 @@ func terrain():
  collision.shape=mesh.create_trimesh_shape()
  body.add_child(collision)
  add_child(body)
- var m=StandardMaterial3D.new()
- m.vertex_color_use_as_albedo=true;m.vertex_color_is_srgb=true
- m.albedo_texture=town.mats.plaster.albedo_texture
- m.roughness=.98;m.metallic_specular=.02
- m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+ ground.shader=preload("res://nature/land.gdshader")
+ for pair in [["track","dry_ground_rocks"],["loam","grass_path_3"],["crag","rock_face_03"]]:
+  for channel in [["","Diffuse"],["_n","nor_gl"],["_arm","arm"]]:
+   ground.set_shader_parameter(pair[0]+channel[0],load("res://nature/"+pair[1]+"_"+channel[1]+".jpg"))
  # Share the edge samples (including normals) between adjacent draw tiles.
  for z in range(0,DEPTH-1,32):
   for x in range(0,WIDTH-1,32):
-   ground_tile(a,m,x,z,mini(33,WIDTH-x),mini(33,DEPTH-z))
+   ground_tile(a,ground,x,z,mini(33,WIDTH-x),mini(33,DEPTH-z))
  # Raised bedrock at the map rim is steep. A buried boundary keeps jumps inside the relief.
  for s in [-1,1]:
   town.solid(Vector3(-315+s*501,22,-2),Vector3(3,130,362))
@@ -132,7 +136,7 @@ func terrain():
 func ground_tile(source,material,x,z,w,h):
  var a=[]
  a.resize(Mesh.ARRAY_MAX)
- for attr in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR,Mesh.ARRAY_TEX_UV]:
+ for attr in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_TEX_UV2]:
   var data=source[attr]
   var part=data.slice(0,0)
   for j in h:
@@ -225,53 +229,14 @@ func settlement(i):
   town.b(c+Vector3(s*.9,.38,0),Vector3(.92,.76,.89),"oak")
   town.solid(c+Vector3(s*.9,.38,0),Vector3(.92,.76,.89))
 
-# Stylized crown layers share geometry; each tree has its own rooted collision trunk.
-func tuft(st,p,w,h,col,n=9,lean=Vector3.ZERO):
- var foot=[]
- var mid=[]
- var top=p+lean+Vector3.UP*h
- var leafy=(n==8 or n==10) and p.y>3.0
- for i in n:
-  var a=TAU*i/n
-  var out=Vector3(sin(a),0,cos(a))*w*rng.randf_range(.79,1.19)
-  foot.append(p+out+Vector3.UP*h*rng.randf_range(-.14,.13))
-  var y=rng.randf_range(.28,.54)
-  mid.append(p+out*(.83 if leafy else .71)+Vector3.UP*h*(y+.28 if leafy else y)+lean*.42)
- for j in n:
-  var k=(j+1)%n
-  for tri in [[p-Vector3.UP*h*.16,foot[j],foot[k]],[foot[j],mid[j],foot[k]],[mid[j],mid[k],foot[k]],[mid[j],top,mid[k]]]:
-   for v in tri:
-    st.set_color(Color(col)*clampf(1+(v.y-p.y)/h*.57,.48,1.58))
-    st.add_vertex(v)
-# Each spiral branch has a lifted central rib and a drooping split fringe.
-# Keep the old layout RNG consumption independent of the shape of the crown.
-func spruce(st):
- for i in 165:rng.randf()
- var shape=RandomNumberGenerator.new()
- shape.seed=835099
- for i in 46:
-  var y=2.8+i*.159
-  var f=float(i)/46.
-  var r=lerpf(2.62,.47,f)*shape.randf_range(.76,1.24)
-  var a=i*2.4+.28*sin(i*.94)
-  var out=Vector3(sin(a),0,cos(a))
-  var side=Vector3(out.z,0,-out.x)
-  var top=Vector3(0,y+1.34-.33*f,0)
-  var root=Vector3(0,y-.49,0)
-  
-  var hue=Color("1e4437").lerp(Color("5a7841"),.15+.44*f+shape.randf_range(-.15,.22))
-  var fringe=[]
-  for j in range(-2,3):
-   var reach=r*(1.-absf(j)*.19)
-   var tip=out*reach+side*j*r*.285+Vector3.UP*(y-shape.randf_range(.52,1.07)*(1.1-f*.68))
-   fringe.append(tip)
-  for j in 4:
-   for p in [top,fringe[j],fringe[j+1]]:
-    st.set_color(hue*(1.17 if p==top else .8))
-    st.add_vertex(p)
-  for p in [fringe[0],root,top,fringe[4],top,root]:
-   st.set_color(hue*.74);st.add_vertex(p)
+const Grove=preload("res://nature/grove.gd")
 func template(key):
+ # Advance by the previous mesh generator's sample count so trees and
+ # collision trunks stay in their original locations across upgrades.
+ if key!="grass":
+  for j in {"stone":16,"oak":164,"fir":179}[key]:rng.randf()
+  wood[key]=Grove.scan("boulder_01") if key=="stone" else Grove.new().tree(key=="fir")
+  return
  var st=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  if key=="grass":
@@ -284,42 +249,21 @@ func template(key):
    var mid=foot*1.11+Vector3.UP*h*.52
    for pt in [foot-width,foot+width,mid+width*.61,foot-width,mid+width*.61,mid-width*.61,mid-width*.61,mid+width*.61,tip]:
     st.set_color(Color("3a482d").lerp(Color("bda856"),pt.y/h));st.add_vertex(pt)
- elif key=="stone":
-  tuft(st,Vector3.ZERO,1.34,1.48,"89827a",8,Vector3(.22,0,0))
- else:
-  tuft(st,Vector3(0,-.42,0),.39,7.8,"563c30",7)
-  if key=="fir":
-   spruce(st)
-  else:
-   for i in 5:
-    var a=i*2.4
-    var p=Vector3(cos(a)*1.44,4.2+i*.25,sin(a)*1.44)
-    tuft(st,Vector3(0,1.92,0),.216,4,"5a4232",5,p*Vector3(1,0,1))
-    tuft(st,p,1.94,1.98,["293821","405631","354932","5d6638","566630"][i],8)
-   tuft(st,Vector3(0,5.56,0),2.23,2.07,"5c6e3e",10)
  st.generate_normals()
  st.index()
  var mesh=st.commit()
- var mat=StandardMaterial3D.new()
- mat.cull_mode=BaseMaterial3D.CULL_DISABLED
- mat.vertex_color_use_as_albedo=true;mat.vertex_color_is_srgb=true
- mat.roughness=.97
- if key!="stone":
-  var wind=ShaderMaterial.new()
-  wind.shader=preload("res://foliage.gdshader")
-  wind.set_shader_parameter("tips",.67 if key=="grass" else 9.)
-  wind.set_shader_parameter("flexibility",.087 if key=="grass" else .122)
-  mesh.surface_set_material(0,wind)
- else:
-  mat.albedo_color=Color("97816e")
-  mesh.surface_set_material(0,mat)
+ var wind=ShaderMaterial.new()
+ wind.shader=preload("res://foliage.gdshader")
+ wind.set_shader_parameter("tips",.67)
+ wind.set_shader_parameter("flexibility",.087)
+ mesh.surface_set_material(0,wind)
  wood[key]=mesh
 func plant(key,x,z,k,fruit=false):
  var h=height_at(x,z)
  var p=Vector3(x,h,z)
  if key=="grass":p.y-=.055
  var tr=Transform3D(Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*k),p)
- var tile=key+"|"+str(floori(x/82))+"|"+str(floori(z/82))
+ var tile=key+"|"+str(floori(x/38))+"|"+str(floori(z/38))
  if not groups.has(tile):groups[tile]=[]
  groups[tile].append(tr)
  if key in ["oak","fir"]:
@@ -364,7 +308,7 @@ func dress():
   mm.mesh=wood[key];mm.transform_format=MultiMesh.TRANSFORM_3D;mm.instance_count=groups[tile].size()
   for i in mm.instance_count:mm.set_instance_transform(i,groups[tile][i])
   ob.multimesh=mm
-  ob.visibility_range_end=58 if key=="grass" else 146
+  ob.visibility_range_end=43 if key=="grass" else 74 if key=="stone" else 126
   if key in ["stone","grass"]:ob.cast_shadow=0
   add_child(ob)
  groups.clear()

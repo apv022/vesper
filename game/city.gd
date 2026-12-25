@@ -49,6 +49,8 @@ func solid(p,d,c=""):
 func build():
  rng.seed=1729
  shapes.box=BoxMesh.new()
+ shapes.cask=preload("res://nature/grove.gd").scan("wine_barrel_01")
+ mats.cask=shapes.cask.surface_get_material(0)
  shapes.prism=PrismMesh.new()
  paint("wall","c0b2a2","medieval_blocks_05",3.8)
  paint("cut","716760","medieval_blocks_05",2.3)
@@ -262,8 +264,7 @@ func arch(p,a,r,h):
  b(p+Vector3.UP*h,Vector3(2*r+3.5,.35,3),"cut",Vector3(0,a,0))
  for j in range(-5,6):b(p+t*Vector3(j*(r+1)*.2,h+.5,0),Vector3(.49,1,.72),"wall")
 func barrel(p):
- post(p,.385,.92,"oak",.94)
- for j in [-.35,.29]:post(p+Vector3.UP*j,.401,.07,"iron")
+ put("cask",p-Vector3.UP*.45,Vector3.ONE*1.04,"cask",Vector3(0,p.x*2.31+p.z*.72,0))
 func stall(x,z):
  var p=Vector3(x,0,z)
  solid(p+Vector3.UP*.465,Vector3(2.58,.93,3.46),"oak")

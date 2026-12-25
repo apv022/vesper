@@ -205,6 +205,7 @@ func _paint() -> void:
   env.ambient_light_color=Color("c4a88d")
   env.ambient_light_energy=.56
   env.fog_density=.003
+ _game.kingdom.ground.set_shader_parameter("wetness",_damp)
  if _road:
   _road.albedo_color=_dry.lerp(_dry*Color(.68,.73,.8),_damp)
   _road.roughness=lerpf(.88,.26,_damp)
