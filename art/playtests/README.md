@@ -77,3 +77,15 @@ The following pairs share the same camera and sun. Worn ruts follow a distance f
 A stock Godot 4.8 run of the project’s main scene with a disposable fresh profile passed all 311 checkpoints in **35 min 10 s of simulated gameplay**. Coronation was at 9 min 59 s, the Piper’s ruling at 15 min 37 s and the salt judgment at 32 min 12 s. The run included two early errands, the western compact, a duel with the Black Queen, six trade legs, all three salvage floats, both salt bosses and the eastern escort. The controller sprints and advances dialogue immediately. This is a reproducible traversal test with foreknowledge of solutions. Human play time and the several-hour campaign goal remain unverified. The road material changes and the later sentry offsets were tested separately.
 
 After Saltreach, the sandbox checks counted 59 adults and 44 distinct mesh combinations. The six captives are separate visual actors. The two witnesses follow authored routes, with interrupted progress saved. They do not independently navigate the wider world. The wardrobe and armor still use baked keys and the landscape can show repetition on steep slopes.
+
+## Rose Market after Saltreach
+
+The first 24 rendered frames after six warm-up frames in tests/profile.gd, with other game tests stopped, on Linux Mesa llvmpipe 25.0.7, stock Godot 4.8 compatibility renderer. Load measures the change to the main scene through two process frames. It excludes engine startup.
+
+| Build and view | Scene load | Render rate | Primitives | Calls |
+| --- | ---: | ---: | ---: | ---: |
+| c9bdc73, 960 × 540 touch | 6.30 s | 8.62 fps | 310,946 | 520 |
+| 9f8136b, [960 × 540 touch](salt/market-touch.png) | 6.52 s | 13.61 fps | 177,220 | 496 |
+| 9f8136b, [1280 × 720 desktop](salt/market-desktop.png) | 6.66 s | 10.44 fps | 176,188 | 316 |
+
+These short CPU-rendered samples are sensitive to shader caches and host scheduling. They do not establish phone performance. The broad outdoor areas and crowds still need profiling on hardware. The final southern road test traversed all eight paths in 344.57 simulated seconds with no blocked centre lines. Separate staged escort checks reached the mill register in 146.58 seconds and the weir register in 150.53 seconds on the controller loop clock. These checks overlap with the continuous route and should not be added to its time.
