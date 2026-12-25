@@ -277,6 +277,7 @@ func sail():
  sound("scrape-2",-17)
  write_save()
 func goal():
+ if story.book.tracking():return story.book.goal()
  if society.silver.tracking() and you.body.position.x<250:return society.silver.goal()
  if society.night.tracking() and you.body.position.x<250:return society.night.goal()
  if story.markets.tracking() and you.body.position.x<250:return story.markets.goal()
@@ -375,7 +376,7 @@ func _input(ev):
     else:screen("Year of the Fox\nW A S D   Move     Shift   Run     Space   Jump\nClick or L   Mouse look     Esc   Release     Arrows   Turn\nFree pointer   Hold right to look     Wheel   Zoom\nLeft or Z   Strike     Right or Q   Guard     Middle or X   Roll\nE   Speak or use     I   Pack     J   Journal     F   Eat     P   Potion\nB   Solar events     T   Wait 6 h     M   Roads     F3   Quality     F5   Save\nG   Watch    R   Last refuge     F8   Toggle lightning flashes     H   Close")
    KEY_I:screen(("Travel pack\n%d copper    ·    %d loaves\n%s\n"+instruction("F   Eat after closing     I   Close","Open More to eat or drink after closing."))%[state.coins,state.bread,"Sealed cloth" if state.stage==2 else "Quarry tools"]+"\n"+("Ferry pass    " if state.fare else "")+(instruction("Healing draught   ·   P","Healing draught") if state.get("draught",false) else "")+story.items())
    KEY_G:society.open()
-   KEY_J:story.journal()
+   KEY_J:story.book.overview()
    KEY_P:
     if state.get("draught",false) and you.hp<100:
      you.hp=100;state.draught=false;say("Sela’s draught   ·   Health restored");write_save()

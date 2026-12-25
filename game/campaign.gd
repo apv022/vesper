@@ -16,6 +16,7 @@ var reign=preload("res://reign.gd").new()
 var vigil=preload("res://vigil.gd").new()
 var embers=preload("res://embers.gd").new()
 var muster=preload("res://muster.gd").new()
+var book=preload("res://chronicle.gd").new()
 var compact=preload("res://compact.gd").new()
 var queen
 var temple
@@ -183,6 +184,7 @@ func sync():
  vigil.sync()
  embers.sync()
  muster.sync()
+ book.setup(self)
  if s.duel:qtimer=2.2
  for f in g.cast:
   if s.hp_table.has(f.title):
@@ -404,6 +406,7 @@ func use(t):
 func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
+ if book.choice(k):return true
  if muster.choice(k):return true
  if embers.choice(k):return true
  if vigil.choice(k):return true

@@ -118,12 +118,13 @@ func journal():
 func choice(k):
  if g.menu=="delivery" and k in [KEY_1,KEY_2]:
   if k==KEY_1:
-   s.parcel+=1;s.follow_parcel=true
+   s.parcel+=1;s.follow_parcel=true;s.trail_book=-1;s.oil_track=false;s.mint_pin=false
    if s.parcel>1:s.coins+=7
    g.say(journal())
   g.screen("")
  elif (g.menu=="dispatch" and k==KEY_1) or (g.menu=="both" and k==KEY_2):
   s.follow_parcel=not s.follow_parcel
+  if s.follow_parcel:s.trail_book=-1;s.oil_track=false;s.mint_pin=false
   g.screen("");g.say("Following the parcel" if tracking() else "Following the crown")
  else:return false
  g.write_save()

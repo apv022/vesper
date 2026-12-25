@@ -76,7 +76,7 @@ var mark=-1
 func choice(k):
  if g.menu=="watch" and k==(KEY_5 if s.oil<5 else KEY_4) and s.mint<7:
   s.mint_pin=not tracking()
-  if tracking():s.oil_track=false;journal()
+  if tracking():s.oil_track=false;s.trail_book=-1;journal()
   else:g.screen("")
  elif g.menu in ["balance","animal","number"] and k in [KEY_1,KEY_2,KEY_3]:
   if g.menu=="balance":

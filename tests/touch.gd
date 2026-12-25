@@ -25,6 +25,10 @@ func _initialize():
  var c=g.story
  var s=g.state
  ui=g.touch_ui
+ tap("log");tap("opt2");tap("opt3")
+ check(c.book.tracking() and g.goal()[0] in c.reign.TRACES,"pin burial slates")
+ tap("opt3");tap("close")
+ check(not c.book.tracking() and g.goal()[0]=="Find Vey","return to crown")
  s.stage=13;s.charter=3
  c.use(c.compact.SPEAKERS[1])
  tap("opt2");tap("opt3");tap("opt1")
@@ -100,4 +104,6 @@ func _initialize():
  var cash=s.coins
  c.use(m.CHAIR);tap("continue");c.use(m.CHAIR);tap("continue")
  check(s.coins==cash+6,"royal income once")
+ tap("log");tap("opt1")
+ check("Royal seal" in g.panel and "Field work" in g.panel,"record of decisions")
  quit(failures)
