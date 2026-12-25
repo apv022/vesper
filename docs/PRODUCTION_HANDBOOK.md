@@ -8,6 +8,10 @@ A grounded, ancient and medieval-influenced fantasy realm with a coherent materi
 
 **Quality bar:** deliberately designed silhouettes, anatomically believable/slimmer characters with varied proportions, detailed hairline and hairstyles, clothing cut and layering, weapons and armor that appear crafted, real texture variation, smooth geometry and credible lighting. Favor a convincing nearby model and building over dozens of blocky meshes. Avoid repetitive generic primitive forms, oversaturated lighting, featureless skin, and unrealistic scale. A polished AA-scale game is the goal; modern AAA references establish taste, not a promise of equivalent production resources.
 
+## Pantheon and divine lore
+
+The game's named gods belong exclusively to the historical Egyptian pantheon. Retain Ra, Thoth and appropriately grounded Egyptian deities, symbols, mythic roles and temple traditions from the relevant periods; verify names, attributions and variation against primary or scholarly sources rather than treating every period as identical. The fantasy plot and original characters (including the Crimson King) remain fictional. Do not bring in named Greek, Norse, Roman, Hindu or other non-Egyptian gods as Vesper deities. Audit dialogue, quests, temples, texts, icons, environmental props and item names for incompatible divine references; replace or remove them coherently rather than leave broken objectives. Do not erase secular characters or cultures merely because they are not Egyptian. Test the altered narrative routes and maintain save compatibility.
+
 ## Characters, hair, cloth and animation
 
 - Use verified original or licensed realistic base anatomy, smooth skin normals, believable eyes, jaw, hands and ears, face detail at gameplay distances, proportion variation and actual retopology/LOD. Avoid merely stretching cubes or recoloring one body. Distinguish hero and crowd model budgets. Keep editable Blender source, rig, skin weights, texture maps, export recipe and legal provenance.
