@@ -23,13 +23,6 @@ var _impact_speed := 0.0
 var _side := 1.0
 var _parry := 0.0
 var _incline := 0.0
-var _offer := 0.
-var _panic := 0.
-
-func social(dt: float, present: bool, afraid: bool) -> void:
-	_offer = move_toward(_offer, 1. if present and not afraid else 0., dt*3.2)
-	_panic = move_toward(_panic, 1. if afraid else 0., dt*5.5)
-
 
 func reset_motion() -> void:
 	_last_velocity = Vector3.ZERO
@@ -189,12 +182,6 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 			curl = lerpf(curl, -.96, wind)
 			curl = lerpf(curl, -.11, blow + after)
 			curl = lerpf(curl, -1.41, block)
-		if not left and _offer > .0:
-			arm = arm.lerp(Vector3(-.82+.14*sin(clock*4.), -.38, -.56), _offer)
-			curl = lerpf(curl,-.91+.29*sin(clock*4.5),_offer)
-		if _panic > 0.:
-			arm = arm.lerp(Vector3(-1.19+.3*step, i*.49, i*.67),_panic)
-			curl = lerpf(curl,-1.55,_panic)
 		arm.x += .36 * recoil + .29*_parry
 		arm.z += i * (.26 * recoil + .16*_parry)
 		if not _jointed:

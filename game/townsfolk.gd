@@ -42,11 +42,17 @@ func build(game):
    var b=mid+Vector3(lane,0,5.8*side)
    var f=g.actor(["Citizen","Witch","Citizen","Guard","Witch","Citizen"][j],a,PEOPLE[w][j]+" • "+JOBS[j],PI if side>0 else 0.)
    f.route=[a,b,mid+Vector3(lane,0,-5.4*side)]
-   f.rig.scale*=.94+.022*j
-   if j==3:g.armour(f,false)
    register(f,w,j)
 func register(f,w,job):
+ f.counter=0.;f.responses=0
  f.ward=w;f.job=job;f.angry=false;f.fear=0.;f.turn=1;f.duty=""
+ # Replace the named-part costume without changing the gameplay capsule,
+ # save identity or the dialog role. The new rig owns all accessories.
+ f.rig.free()
+ f.erase("cloak")
+ f.rig=preload("res://resident.gd").new()
+ f.body.add_child(f.rig)
+ f.rig.dress(f)
  roll[f.title]=f
 
 func sync():
@@ -62,6 +68,7 @@ func now():
  return g.climate.solar.day*24.+g.climate.hour
 
 func revive(f):
+ f.guard=false;f.dodge=-1.;f.counter=0.
  f.hp=100.;f.hurt=0.;f.wait=0.;f.attack=-1.;f.fear=0.;f.angry=false
  f.body.position=f.home;f.body.velocity=Vector3.ZERO
  f.body.collision_layer=2;f.body.collision_mask=3
@@ -118,7 +125,7 @@ func tick(dt):
   f.fear=maxf(0.,f.fear-.3)
   if d>25:
    if f.angry or f.duty=="Fleeing":
-    f.angry=false;f.fear=0.;f.attack=-1.;f.body.position=f.home;f.duty=""
+    f.angry=false;f.guard=false;f.dodge=-1.;f.fear=0.;f.attack=-1.;f.body.position=f.home;f.duty=""
    continue
   if f.job==3 and not f.angry and d<11 and s.charges.has(WARDS[f.ward]) and clear_line(f.body.position,g.you.body.position):f.angry=true
   if not f.has("route"):continue
@@ -184,8 +191,27 @@ func choice(key):
   if s.oil_law=="Bedside lamps":g.you.hp=100
   for district in s.charges:s.standing[district]=s.standing.get(district,0)+1
  for f in roll.values():
-  if f.angry:f.attack=-1.;f.angry=false;f.wait=1.
+  if f.angry:f.attack=-1.;f.angry=false;f.wait=1.;f.guard=false;f.dodge=-1.
   if key==KEY_3 and (f.hp<100 or f.fear>0 or f.duty=="Fleeing"):revive(f)
  armed=false;selected="";s.charges.clear()
  g.screen("");g.say("Watch dismissed   ·   "+g.story.clock_text());g.write_save()
  return true
+
+# Defend only an observed wind-up. There is a recovery window after a
+# shield catch and the next counter cannot start during that window.
+func defend(f,dist,dt):
+ f.counter=maxf(0.,f.counter-dt)
+ if f.dodge>=0:
+  f.dodge+=dt/.8
+  if f.dodge>=1.:f.dodge=-1.;f.wait=.28
+  return
+ if f.guard:
+  if f.counter<1.62:f.guard=false
+  return
+ if f.counter>0 or f.attack>=0 or f.wait>0 or dist>2.36:return
+ if g.you.attack<.04 or g.you.attack>.2 or selected!=f.title:return
+ if f.body.basis.z.dot(f.body.position.direction_to(g.you.body.position))<.45:return
+ f.counter=2.12;f.responses+=1
+ if f.responses%2==0 and clear_line(f.body.position,f.body.position-f.body.basis.z*1.56):
+  f.dodge=0.
+ else:f.guard=true

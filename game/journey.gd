@@ -441,6 +441,15 @@ func contact(f):
    # hostile during this loop must never be struck by the same blow.
    if other.has("ward") and other.title!=society.selected:continue
    if (story.hostile(other) or other.title==society.selected) and other.hp>0 and can_hit(f,other):
+    if other.has("ward") and other.angry:
+     if other.dodge>=0:
+      say(other.title+"   ·   Evaded")
+      continue
+     if other.guard and other.body.basis.z.dot(other.body.position.direction_to(you.body.position))>.3:
+      other.guard=false;other.wait=.51
+      sound("bfh1_metal_hit_02");hit_confirm=.2
+      say(other.title+"   ·   Shield deflected the blow")
+      continue
     other.hp-=story.power();other.hurt=1.
     other.pose.impact(other.body.to_local(f.body.position).x,false)
     hit_confirm=.19
@@ -474,8 +483,6 @@ func motion(f,dt):
   var distance=body.position.distance_squared_to(you.body.position)
   f.rig.visible=distance<1024
   if distance>1600:return
-  # Keep collisions live. Distant animation only needs a new pose every
-  # other tick on economy settings. The visible camera remains at full rate.
  f.wait=max(0.,f.wait-dt);f.hurt=max(0.,f.hurt-3*dt)
  if f==you:
   f.guard=(touch_guard or down(KEY_Q)>0 or (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))) and f.dodge<0 and f.attack<0
@@ -496,7 +503,11 @@ func motion(f,dt):
  elif f.hp>0:
   if story.hostile(f):
    var dist=body.position.distance_to(you.body.position)
-   if dist<(20 if f.has("ward") else 17 if f.role=="Queen" else 8) and f.wait<=0:
+   if f.has("ward"):society.defend(f,dist,dt)
+   if f.dodge>=0:
+    dir=-body.basis.z;speed=2.44*sin(PI*f.dodge)
+   elif f.guard:dir=body.position.direction_to(you.body.position)
+   elif dist<(20 if f.has("ward") else 17 if f.role=="Queen" else 8) and f.wait<=0:
     dir=body.position.direction_to(you.body.position);dir.y=0
     speed=(4.3 if f.has("ward") else 3.55 if f.role=="Queen" else 2.35) if dist>1.54 and f.attack<0 else 0.
     if dist<1.77 and f.attack<0:f.attack=0.;sound("scrape-2",-15)
@@ -511,7 +522,7 @@ func motion(f,dt):
     f.to=f.end if f.to==f.start else f.start;f.wait=1.4
    dir=body.position.direction_to(f.to);speed=1.24
   elif body.position.distance_to(you.body.position)<2.8:dir=body.position.direction_to(you.body.position)
-  if dir.length()>.1 and f.attack<=0:body.rotation.y=lerp_angle(body.rotation.y,atan2(dir.x,dir.z),1-exp(-11*dt))
+  if dir.length()>.1 and f.attack<=0 and f.dodge<0:body.rotation.y=lerp_angle(body.rotation.y,atan2(dir.x,dir.z),1-exp(-11*dt))
  if f.attack>=0:
   var prev=f.attack
   var period=.64 if f==you else 1.35
@@ -547,13 +558,13 @@ func motion(f,dt):
  if low and f!=you and body.position.distance_squared_to(you.body.position)>144:
   if Engine.get_physics_frames()%2:return
   dt*=2.
+ if f.has("ward"):
+  if f.rig.visible:f.rig.animate(f,dt,actual,target==f.title)
+  return
  if f.has("plate") and f.rig==f.plate.model:
   if f.rig.visible:f.plate.update(f,dt,actual)
   return
  if f.pose and f.rig.visible:
-  if f.has("ward"):
-   var present=f.has("route") and f.job in [1,2,4] and f.duty!="Off duty" and f.wait>0
-   f.pose.social(dt,present,f.fear>0.)
   f.pose.drive(body,dt)
   f.pose.apply(f.rig,time,f.stride,actual,f.attack,f.guard,f.dodge,f.hurt,not body.is_on_floor(),f.hp<=0)
  if f.get("cloak"):
@@ -567,7 +578,7 @@ func focus():
  var near=2.4
  target=null
  for f in cast:
-  if f==you or story.hostile(f) or f.hp<=0:continue
+  if f==you or story.hostile(f) or f.hp<=0 or f.get("fear",0.)>0.:continue
   var d=p.distance_to(f.body.position)
   if d<near:near=d;target=f.title
  if state.witch==1 and p.distance_to(toad.position)<2.15:target="Catch the toad"
@@ -593,7 +604,7 @@ func focus():
  for f in cast:
   if story.hostile(f) and f.hp>0 and p.distance_to(f.body.position)<5.8:
    if f.attack>=0 and f.attack<.43:windup=f.attack/.43
-   danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Evade!" if windup>=0 else "Recovering" if f.attack>.54 or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
+   danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Shield up" if f.guard else "Evade!" if windup>=0 else "Recovering" if f.attack>.54 or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
    break
  if society.armed and danger=="":danger="Residents at risk   ·   "+instruction("G","More → Watch")
  if mobile:
