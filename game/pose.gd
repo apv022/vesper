@@ -12,6 +12,7 @@ var _previous := -1.0
 var _brace := 0.0
 var _fall := 0.0
 var _flight := 0.0
+var _pace := 0.0
 var _motion := 0.0
 
 func _bind(model: Node3D) -> void:
@@ -51,18 +52,20 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 	var collapse := smoothstep(0.0, 1.0, _fall)
 	var tuck := _window(dodge, 0, .21, .76, 1.0)
 	var spin := TAU * smoothstep(.085, .89, dodge)
-	var wind := _window(attack, 0, .245, .265, .43)
-	var blow := _window(attack, .248, .43, .448, .655)
-	var after := _window(attack, .43, .63, .695, 1)
-	var action := wind + blow + after
-	var block := _brace * (1.0 - action)
-	var run := smoothstep(2.6, 6.8, speed)
+	var wind := _window(attack, 0, .19 if _clay else .245, .318 if _clay else .265, .43)
+	var blow := _window(attack, .31 if _clay else .248, .43, .448, .655)
+	var after := _window(attack, .448, .655, .735, 1)
+	var action := minf(1.0, wind + blow + after)
+	var block := _brace * (1.0 - action) * (1.0 - tuck)
+	_pace = lerpf(_pace, speed, 1.0 - exp(-11.0 * dt))
+	var run := smoothstep(2.6, 6.8, _pace)
 	var gait := _motion * (1.0 - _flight) * (1.0 - tuck) * (1.0 - collapse)
 	var walk := gait * (1.0 - .52 * action - .33 * block)
 	var phase := cos(stride)
 	var breath := sin(clock * 2.45) * (1.0 - gait) * (1.0 - collapse)
-	var recoil := hit * (1.0 - collapse)
-	var lean := .036 + .16 * run * walk + .14 * block + .24 * blow + .18 * after - .18 * recoil + .42 * tuck
+	var recoil := smoothstep(0, 1, hit) * (1.0 - collapse)
+	var catch := _window(attack, .645, .76, .795, 1.0)
+	var lean := .036 + .16 * run * walk + .14 * block + .24 * blow + .18 * after - .073 * catch - .18 * recoil + .42 * tuck
 	var twist := -.116 * phase * walk - .63 * wind + .27 * blow + .58 * after + .23 * block + .18 * recoil
 	var bank := .052 * sin(stride) * walk + .10 * wind - .13 * after + .17 * recoil
 	var bob := .005 * breath - .059 * block - .065 * wind - .033 * after - .07 * recoil
@@ -70,7 +73,7 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 	# Rotate around the pelvis. Ground travel belongs to the game controller.
 	var centre := Vector3(0, .92, 0)
 	var rotation := Basis.from_euler(Vector3(lean + spin - 1.60 * collapse, twist * (1.0 - tuck), bank))
-	var shift := Vector3(.026 * sin(stride) * walk, bob - .31 * tuck - .77 * collapse, .08 * blow)
+	var shift := Vector3(.026 * sin(stride) * walk, bob - .31 * tuck - .77 * collapse, .12 * blow - .052 * wind - .04 * block)
 	rig.transform = _home * Transform3D(rotation, centre - rotation * centre + shift)
 	_set_pose("Head", Vector3(-.72 * lean + .046 * breath + .64 * tuck - .22 * recoil, -.79 * twist + .05 * sin(clock * 1.12), -.56 * bank + .29 * collapse))
 	var shoulder := Basis.IDENTITY

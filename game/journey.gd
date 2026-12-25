@@ -16,6 +16,8 @@ var cam=Camera3D.new()
 var hud
 var yaw=0.0
 var tilt=-.017
+var boom=0.
+var hit_confirm=0.
 var zoom=3.92
 var shoulder=.46
 var time=0.
@@ -161,12 +163,15 @@ func sound(key,db=-8,loop=false):
   a.pitch_scale=randf_range(.88,1.07)
   a.finished.connect(a.queue_free)
  add_child(a);a.play()
-func update_cam():
+func update_cam(dt=0.):
  var pivot=you.body.position+Vector3.UP*1.52
  var rot=Basis.from_euler(Vector3(tilt,yaw,0))
  var want=pivot+rot.z*zoom+rot.x*min(shoulder,zoom*.3)
  var h=get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pivot,want,1))
- cam.position=pivot.direction_to(want)*max(.23,pivot.distance_to(h.get("position",want))-.21)+pivot
+ var limit=maxf(.14,pivot.distance_to(h.get("position",want))-.21)
+ # Retract immediately at obstacles. Ease back out when a doorway clears.
+ boom=limit if dt==0 or boom>limit else lerpf(boom,limit,1.-exp(-9.*dt))
+ cam.position=pivot.direction_to(want)*boom+pivot
  cam.rotation=Vector3(tilt,yaw,0)
  you.rig.visible=cam.position.distance_to(pivot)>.68
 func say(text):
@@ -230,7 +235,7 @@ func sail():
  sound("scrape-2",-17)
  write_save()
 func goal():
- if state.stage>=3:return story.goal()
+ if state.stage>=3 or you.body.position.x>525:return story.goal()
  if state.witch==1:return ["Marsh toad",toad.position]
  if state.witch==2:return ["Sela",Vector3(2.4,0,15.3)]
 
@@ -387,18 +392,21 @@ func contact(f):
   for other in cast:
    if story.hostile(other) and other.hp>0 and can_hit(f,other):
     other.hp-=story.power();other.hurt=1.
-    if other.role!="Queen":other.attack=-1.;other.wait=.47
+    hit_confirm=.19
+    if other.role!="Queen" and other.title!=story.compact.WARDEN:
+     other.attack=-1.;other.wait=.47
     sound("bfh1_metal_hit_04")
     if other.hp<=0:
      if other.role=="Queen":story.subdue();return
+     other.attack=-1.
      other.body.collision_layer=0;other.body.collision_mask=1;state.dead.append(other.title)
-     state.coins+=4;say("Queen’s hand defeated   ·   4 copper");write_save()
- elif can_hit(f,you) and you.dodge<0:
+     state.coins+=4;say(other.title+" defeated   ·   4 copper");write_save()
+ elif story.hostile(f) and can_hit(f,you) and you.dodge<0:
   var cost=6 if story.blessing()=="Watch" else 13
   if you.guard and you.energy>=cost:
-   you.energy-=cost;sound("bfh1_metal_hit_02");f.wait=1.8
+   you.energy-=cost;sound("bfh1_metal_hit_02");f.wait=1.8;hit_confirm=.24
   else:
-   you.hp-=32 if f.role=="Queen" else 24;you.hurt=1.;sound("bfh1_wood_hit_01")
+   you.hp-=32 if f.role=="Queen" or f.title==story.compact.WARDEN else 24;you.hurt=1.;sound("bfh1_wood_hit_01")
    if you.hp<=0:respawn()
 
 
@@ -417,9 +425,9 @@ func motion(f,dt):
   var run=(touch_run or down(KEY_SHIFT)>0) and f.energy>2 and dir.length()>.2 and not f.guard
   speed=(8. if story.blessing()=="Wings" and not story.combat_near else 6.55) if run else (2.22 if f.guard else 3.83)
   if f.dodge>=0:
-   dir=roll_dir;speed=6.7;f.dodge+=dt/.63
+   dir=roll_dir;speed=3.4+5.2*sin(PI*f.dodge);f.dodge+=dt/.63
    if f.dodge>=1:f.dodge=-1.
-  elif f.attack>=0:speed=1.16
+  elif f.attack>=0:speed=.72+1.94*sin(PI*minf(1.,f.attack/.67))
   else:
    f.energy=clamp(f.energy+dt*(-5 if run and story.combat_near else (8 if f.guard else 23)),0,100)
    if f.guard:body.rotation.y=lerp_angle(body.rotation.y,yaw+PI,1-exp(-20*dt))
@@ -441,16 +449,18 @@ func motion(f,dt):
   if dir.length()>.1 and f.attack<=0:body.rotation.y=lerp_angle(body.rotation.y,atan2(dir.x,dir.z),1-exp(-11*dt))
  if f.attack>=0:
   var prev=f.attack
-  f.attack+=dt/(.64 if f==you else 1.35)
+  var period=.64 if f==you else 1.35
+  if f.title==story.compact.WARDEN:period=1.79 if f.hp>180 else 1.13
+  f.attack+=dt/period
   if prev<.43 and f.attack>=.43:contact(f)
-  if f.attack>=1:f.attack=-1.;f.wait=.77
+  if f.attack>=1:f.attack=-1.;f.wait=maxf(f.wait,.52 if f.title==story.compact.WARDEN else .77)
  var vel=body.velocity
  vel.x=move_toward(vel.x,dir.x*speed,dt*38);vel.z=move_toward(vel.z,dir.z*speed,dt*38)
  vel.y=max(vel.y-15*dt,-19)
  body.velocity=vel;body.move_and_slide()
  var actual=Vector2(body.velocity.x,body.velocity.z).length()
  if not body.is_on_floor():actual=0
- f.stride+=actual*dt*3.28
+ f.stride+=actual*dt*lerpf(3.28,2.64,smoothstep(3.4,6.55,actual))
  if f==you:
   if int(f.stride/PI)!=laststep:
    laststep=int(f.stride/PI)
@@ -488,11 +498,13 @@ func focus():
  if target=="Locked":target=null
  var g=goal()
  var delta=g[1]-p
+ var windup=-1.
  var threat_notice=""
  var danger=""
  for f in cast:
   if story.hostile(f) and f.hp>0 and p.distance_to(f.body.position)<5.8:
-   danger=("Black Queen" if f.role=="Queen" else "Queen’s hand")+"   ·   %d   "%int(f.hp)+("Evade!" if f.attack>=0 and f.attack<.43 else "Z   Strike    Q   Guard    X   Roll")
+   if f.attack>=0 and f.attack<.43:windup=f.attack/.43
+   danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Evade!" if windup>=0 else "Recovering" if f.attack>.54 or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
    break
  if mobile:
   # Touch draws and hit-tests the same interaction plate.
@@ -503,11 +515,11 @@ func focus():
  var event=climate.solar.title()
  if event!="" and ttl<=0 and not target and danger=="":prompt=event+("   ·   Solar" if mobile else "   ·   B   Almanac")
  if hud:
-  hud.state={"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"touch_target":mobile and target!=null,"prompt":danger if danger!="" else prompt,"message":threat_notice if threat_notice!="" else toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
+  hud.state={"windup":windup,"impact":hit_confirm,"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"touch_target":mobile and target!=null,"prompt":danger if danger!="" else prompt,"message":threat_notice if threat_notice!="" else toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
   hud.queue_redraw()
 func _physics_process(dt):
  if not story or panel!="":return
- time+=dt;ttl-=dt
+ time+=dt;ttl-=dt;hit_confirm=maxf(0.,hit_confirm-dt)
  yaw+=dt*2.4*(down(KEY_LEFT)-down(KEY_RIGHT))
  tilt=clamp(tilt+dt*1.55*(down(KEY_UP)-down(KEY_DOWN)),-.91,.76)
  for f in cast:motion(f,dt)
@@ -521,6 +533,6 @@ func _physics_process(dt):
  for f in cast:
   if story.hostile(f) and f.hp>0 and f.body.position.distance_squared_to(you.body.position)<39:fight=true
  shoulder=lerpf(shoulder,1.12 if fight or (target!=null and story.people.has(target)) else .46,1-exp(-7*dt))
- story.combat_near=fight;story.tick(dt);update_cam();focus()
+ story.combat_near=fight;story.tick(dt);update_cam(dt);focus()
  if int(time/12)>int((time-dt)/12):write_save()
 

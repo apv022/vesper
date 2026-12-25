@@ -117,9 +117,10 @@ func _objective(view: Vector2) -> void:
 	_poly([c+vec*21,c-vec*13-across*10,c-vec*6],GOLD)
 	var span := clampf(BOOK.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+12,125,366)
 	var x := c.x-47-span*.5
-	_label(goal,Vector2(x,49),19,PAPER,span,5)
+	draw_rect(Rect2(c.x-53-span,30,span+12,64),Color("0c1019bf"))
+	_label(goal,Vector2(x,49),22,PAPER,span,5)
 	_stroke(Vector2(c.x-47-span,64),Vector2(c.x-47,64),FAINT)
-	_label("%d m" % int(state.get("distance",0)),Vector2(x,79),16,PALE,span,4)
+	_label("%d m" % int(state.get("distance",0)),Vector2(x,79),19,PALE,span,4)
 
 func _window(text: String, view: Vector2) -> void:
 	var lines := text.split("\n")
@@ -139,7 +140,7 @@ func _window(text: String, view: Vector2) -> void:
 		_stroke(Vector2(c.x+s*9,top+76),Vector2(c.x+s*(w*.5-49),top+76),FAINT)
 	_lozenge(Vector2(c.x,top+76),4,5,GOLD)
 	for j in range(1,lines.size()):
-		_label(lines[j],Vector2(c.x,top+73+row*j),20,PAPER,w-70,0)
+		_label(lines[j],Vector2(c.x,top+73+row*j),23,PAPER,w-70,0)
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
@@ -152,6 +153,19 @@ func _draw() -> void:
 	_objective(view)
 	var panel := str(state.get("panel",""))
 	var area := str(state.get("area",""))
+	if panel.is_empty():
+		var progress := float(state.get("windup",-1))
+		var impact := float(state.get("impact",0))
+		if progress >= 0:
+			var p := Vector2(c.x,view.y*.71)
+			draw_rect(Rect2(p-Vector2(83,5),Vector2(166,10)),INK)
+			draw_rect(Rect2(p-Vector2(80,2),Vector2(160*progress,4)),GOLD)
+			_lozenge(p+Vector2(160*progress-80,0),6,9,PAPER)
+		if impact > 0:
+			for i in 4:
+				var d := Vector2.ONE.rotated(i*PI/2)
+				_stroke(c+d*8,c+d*(10+impact*42),INK,5)
+				_stroke(c+d*8,c+d*(10+impact*42),GOLD,2)
 	if not panel.is_empty():
 		_window(panel,view)
 	elif not area.is_empty():

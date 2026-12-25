@@ -199,7 +199,7 @@ func _steer(p:Vector2):
  var dir:=travel.normalized()
  var weight:=clampf((f-.14)/.68,0.,1.)
  g.touch_move=Vector3(dir.x,0,dir.y)*weight
- g.touch_run=f>.86
+ g.touch_run=f>(.76 if g.touch_run else .87)
  queue_redraw()
 
 func _down(index:int,p:Vector2):
