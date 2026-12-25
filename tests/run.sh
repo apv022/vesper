@@ -7,9 +7,10 @@ suite=${1:-roads}
 case "$suite" in
   campaign|salvage|roads|branches|sandbox|lamps|school|dusk) set -- ;;
   capes) exec "${GODOT:-godot}" --headless --path game --fixed-fps 24 --script "$PWD/tests/capes.gd" ;;
+  east|west) set -- "$suite"; suite=convoy ;;
   south) suite=roads; set -- south ;;
   realm|tide|deliveries) set -- "$suite"; suite=campaign ;;
   touch) set -- --touch ;;
-  *) echo 'Choose campaign, salvage, capes, roads, south, branches, lamps, dusk, school, sandbox, realm, tide, deliveries or touch' >&2; exit 2 ;;
+  *) echo 'Choose campaign, east, west, salvage, capes, roads, south, branches, lamps, dusk, school, sandbox, realm, tide, deliveries or touch' >&2; exit 2 ;;
 esac
 exec "${GODOT:-godot}" --headless --path game --fixed-fps 60 --script "$PWD/tests/$suite.gd" -- "$@"
