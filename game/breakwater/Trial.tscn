@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource path="res://breakwater/trial.gd" type="Script" id="1"]
+
+[node name="Trial" type="Node3D"]
+script = ExtResource("1")
