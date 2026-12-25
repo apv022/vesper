@@ -8,6 +8,7 @@ var pos:Vector3:
 var points={}
 var people={}
 var portals={}
+var markets=preload("res://markets.gd").new()
 var inquiry=preload("res://third_bow.gd").new()
 var compact=preload("res://compact.gd").new()
 var queen
@@ -64,6 +65,7 @@ func init(game):
  g=game
  compact.init(self)
  inquiry.build(g)
+ markets.build(g)
  s.merge({"camp":g.START,"ink":false,"pledge":"","mirror":[0,0,0],"hearth":0,"ritual":0,"hush":false,"hark":false,"secret":false,"omen":false,"spared":false,"letters":0,"smith":false,"archive":false,"seal":false,"lake":false,"relief":false,"hp_table":{},"sky":false,"forge":false,"duel":false,"ledger":false,"stone":false,"rescue":0})
  doorway("Hart’s Rest inn",-10,115,pt(400,4),"the inn",pt(-10,112.65))
  doorway("Archive of Thoth",-120,130,pt(450,4),"the archive",pt(-120,127.65))
@@ -154,6 +156,7 @@ func stash():
 func sync():
  compact.sync()
  inquiry.sync()
+ markets.sync()
  if s.duel:qtimer=2.2
  for f in g.cast:
   if s.hp_table.has(f.title):
@@ -222,6 +225,7 @@ func focus_at(p,current,r):
 
 
 func use(t):
+ if markets.use(t):return true
  if inquiry.use(t):return true
  if compact.use(t):return true
  if shrines.has(t):pray(t);return true
@@ -364,6 +368,7 @@ func use(t):
 func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
+ if markets.choice(k):return true
  if inquiry.choice(k):return true
  if compact.choice(k):return true
  if g.menu=="coronation" and k in [KEY_E,KEY_ENTER] and not crowned():
@@ -430,6 +435,10 @@ func goal():
  if people.has(destination):return [destination.split(" •")[0],people[destination].body.position]
  return [destination.replace("Read the conquest stele","Buried Court"),points[destination]]
 func items():
+ var extra="\n"+markets.journal()
+ if s.parcel in range(1,7):
+  g.menu="dispatch"
+  extra+="\n1   "+("Follow the crown" if markets.tracking() else "Follow the parcel")
  var a=[]
  if crowned():a.append("Royal crown")
  if s.letters:a.append("Ilan’s letter")
@@ -438,11 +447,14 @@ func items():
  if s.stage>=8:a.append("Matched lenses")
  if s.get("sun_edge",false):a.append("Black glass")
  if s.stone:a.append("Philosopher’s Stone")
- return "\n"+("Tempered" if s.smith else "Iron")+" sword   ·   "+str(power())+" attack   ·   Blessing   "+blessing()+"\n"+"   ·   ".join(a.slice(0,3))+"\n"+"   ·   ".join(a.slice(3))
+ return "\n"+("Tempered" if s.smith else "Iron")+" sword   ·   "+str(power())+" attack   ·   Blessing   "+blessing()+"\n"+"   ·   ".join(a.slice(0,3))+"\n"+"   ·   ".join(a.slice(3))+extra
 func clock_text():
  var h=g.climate.hour
  return "%02d:%02d   ·   "%[int(h),int(fmod(h,1.)*60)]+["Clear","Rain","Thunderstorm"][g.climate.weather]
 func journal():
+ if markets.tracking():
+  page("The winter light",markets.journal()+"\nCarry the parcel to the striped stall.\n"+g.instruction("I   Open your pack after closing to change the compass.","Use Pack to change the compass."))
+  return
  if inquiry.active():inquiry.journal();return
  if compact.active():compact.journal();return
  var hint={0:g.instruction("H   Controls      M   Roads      T   Wait six hours","More for controls and rest   ·   Map for roads"),1:"The south bridge has no lock. The north bridge has a winch.",2:"Bring the cloth back to Rose Market.",3:"Look for a sun over the door on the south side of the village.",4:"The lake bridge runs west from Hart’s Rest.",5:"Keep west at the bend above the reeds.",6:"Dawn I   ·   Zenith II   ·   Dusk III. "+g.instruction("Turn each mirror with E","Tap Use at each mirror")+".",7:"Take the high road east to the orchards, then turn south.",8:"Pass the two jesters, then turn left.",9:"Black ink, white water, yellow sun, red flame.",10:"A ledger and playbill in the east may spare blood. Ask both jesters.",11:"The Stone draws out the wax.",12:"Take the southern doors.",13:"Hush and Hark still leave the third bow empty."}
@@ -465,6 +477,7 @@ func wait_hours():
  g.climate.set_conditions(fmod(g.climate.hour+6.,24.),g.climate.weather)
  g.say(clock_text());g.write_save()
 func tick(dt):
+ markets.tick()
  compact.tick()
  if blessing()=="Tide" and pos.x<250 and g.climate.weather>0 and not combat_near:
   g.you.hp=minf(100.,g.you.hp+dt*1.8)

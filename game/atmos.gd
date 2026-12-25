@@ -29,6 +29,7 @@ func fade(p: AudioStreamPlayer, target: float, k: float) -> void:
   p.volume_db=linear_to_db(maxf(.0001,gain))
 
 func audio(hour:float,weather:int,inside:bool,thunder:bool):
+ if DisplayServer.get_name()=="headless":return
  if rain==null:
   rain=layer("rain",true)
   squall=layer("squall",true)

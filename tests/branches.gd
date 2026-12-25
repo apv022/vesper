@@ -47,6 +47,17 @@ func _initialize():
  check(s.safe_passage and not c.hostile(c.people[b.HOUNDS[0]]),"counterseal")
  c.use(b.MOTH);c.use(b.ORRA);c.use(b.PIPER);c.choice(KEY_1)
  check(s.verdict=="publish" and s.smith and b.chair.visible,"publish testimony")
+ var market=c.markets
+ for i in 7:
+  c.use(market.MERCHANTS[market.DEST[i]])
+  if i<6:
+   c.choice(KEY_1)
+   check(s.parcel==i+1 and market.tracking(),"market leg "+str(i))
+   c.items();c.choice(KEY_1)
+   check(not market.tracking(),"switch to crown")
+ var balance=s.coins
+ c.use(market.MERCHANTS[0])
+ check(s.parcel==7 and balance==s.coins,"market payout once")
  var f=c.people["Flood"]
  s.charter=5
  c.camp(Vector3(-300,.05,104))

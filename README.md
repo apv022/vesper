@@ -2,7 +2,15 @@
 
 An offline, single-player dark fantasy adventure built in Godot 4.8. Follow a forged seal from Rose Market through the ruins of a conquered kingdom. Turn the mirrors in Ra’s sanctuary, make the Philosopher’s Stone and face the Black Queen. Both paths lead to a playable coronation and a choice that changes the market.
 
-## Get v0.1.0-alpha.2
+## The western compact on main
+
+Build the current checkout for the expanded campaign. The downloads below still contain the earlier alpha.
+
+After freeing Iven, speak to him beneath the arch. Follow the western fork beyond the reed beds. Carry the three towns’ terms back to the court, take the crown and issue a decree. The Purple Piper then opens a case concerning the missing third bow. If your save already has the crown, Iven offers the compact as a royal commission. Your existing decree stands.
+
+Look for teal bells on the western atlas. Rin offers a delivery circuit at the striped stall in Saffron Ford. While carrying a parcel, open the pack and choose 1 to switch the compass between the parcel and the main story. Lanterns in the three market squares mark a completed circuit.
+
+## Earlier release v0.1.0-alpha.2
 
 **Linux x86-64** · Run as your normal user. Requires OpenGL 3.3, curl, unzip and GNU coreutils. This command executes the [versioned installer](https://github.com/apv022/vesper/releases/download/v0.1.0-alpha.2/install.sh). Review it first if you prefer.
 
@@ -49,9 +57,13 @@ godot --headless --path game --export-release Android "$PWD/Android/Vesper-unsig
 
 Exports require matching Godot templates. For Android configure JDK 17 and Android SDK platform 36, build tools 36.1.0 and platform tools in the editor. The Android preset produces an unsigned APK. Use zipalign with 16 KiB page alignment and apksigner with your own key. A locally signed build cannot update the official app. Keep private signing files outside the checkout.
 
+For Linux, keep Vesper.pck beside the executable and launch `./Linux/Vesper.x86_64`. To try it without touching your normal slot use `XDG_DATA_HOME="$(mktemp -d)" ./Linux/Vesper.x86_64`. For a local Android build, align the unsigned package with `zipalign -P 16 -f 4 Android/Vesper-unsigned.apk Android/Vesper-aligned.apk`, then sign with your own development key, verify with `apksigner verify` and install the signed APK using Android’s package installer. Use a separate test device or profile if your existing installation uses another key. Uninstalling can erase saves.
+
+[Automated playthrough and rendering tests](tests/README.md)
+
 ## Alpha limitations and credits
 
-This is a compact campaign on a fixed landscape of about 410 × 360 metres, including boundary ridges. The palace, village inn, archive and workshop have separate interiors. Other homes are scenery. Deep falls return you to a refuge. Dialogue is text. Expect occasional clipping, rain through outdoor awnings, slow initial loading and variable performance on mobile or software rendering. A hardware GPU is recommended. Storms include flashes unless disabled.
+The terrain spans 1,010 × 360 metres including boundary ridges. The palace, inn, archive, workshop, Measure, choir loft and western council have separate interiors. Other homes are scenery. Deep falls return you to a refuge. Dialogue is text. Expect occasional clipping, rain through outdoor awnings, slow initial loading and variable performance on mobile or software rendering. A hardware GPU is recommended. Storms include flashes unless disabled.
 
 [Art, font and sound credits](Credits.md) · [Weather field recordings](Atmos-Credits.md) · [Font license](Font-License.txt) · [Godot license](Godot-License.txt) · [Third-party notices](Godot-Copyright.txt)
 

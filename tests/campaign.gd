@@ -3,7 +3,17 @@ extends SceneTree
 # A step is [x,z, optional focus label, optional key sequence].
 var g
 var step=0
-var elapsed=0.
+func deliveries():
+ # Start at the musicians and walk the three trade roads in both circuits.
+ route.append_array([[0,18],[-10,18],[-10,105],[-34,113],[-102,113],[-120,120],[-120,92],[-133,63],[-193,81],[-249,58],[-300,104]])
+ for circuit in 2:
+  route.append_array([
+   [-304,103,"Rin • seed seller",[KEY_1]],[-300,104],[-396,122],[-471,88],[-573,46],[-644,116],[-748,85],
+   [-752,84,"Yali • dyer",[KEY_1]],[-748,85],[-707,-25],[-660,-111],[-613,-70],[-522,-108],
+   [-526,-109,"Toll • chandler",[KEY_1]],[-522,-108],[-404,-65],[-300,-34],[-334,40],[-300,104]
+  ])
+ route.append([-304,103,"Rin • seed seller"])
+
 var route=[
  [-1,15,"Lieutenant Vey"],[1,15,"Sela"],[0,18],[15,18],[16,8,"Catch the toad"],[15,18],[3,18],[3,15,"Sela"],[3,18],[15,18],
  [15,14,"Olin",[KEY_1]],[47,13.5,"Daro"],[47,15,"Olin"],[15,18],[0,18],[-1,15,"Lieutenant Vey"],
@@ -55,7 +65,7 @@ func _initialize():
  g=current_scene
  g.hud.hide()
  var args=OS.get_cmdline_user_args()
- if args:step=int(args[0])
+ if "deliveries" in args:deliveries()
  while step<route.size():
   var a=route[step]
   var limit=g.time+35
@@ -93,6 +103,7 @@ func _initialize():
      if a.size()>3:
       for k in a[3]:key(k)
      if g.panel!="":key(KEY_E)
+    if step==189:print("VERDICT ",g.time)
     if step==126:print("CORONATION ",g.time)
     print(step," ",a," ",g.state.stage,"/",g.state.charter," t ",g.time)
     step+=1
@@ -100,5 +111,6 @@ func _initialize():
    await physics_frame
   await physics_frame
  var ok=g.story.crowned() and g.state.get("hearing")=="bread" and g.state.charter==9 and g.state.rescue==3 and g.state.witch==3 and g.state.verdict=="pardon"
+ if "deliveries" in args:ok=ok and g.state.parcel==7
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)

@@ -248,6 +248,7 @@ func sail():
  sound("scrape-2",-17)
  write_save()
 func goal():
+ if story.markets.tracking() and you.body.position.x<250:return story.markets.goal()
  if state.stage>=3 or you.body.position.x>525:return story.goal()
  if state.witch==1:return ["Marsh toad",toad.position]
  if state.witch==2:return ["Sela",Vector3(2.4,0,15.3)]
