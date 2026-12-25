@@ -80,6 +80,9 @@ func _initialize():
   route=[];g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":6,"brine":11,"shelter":"Saffron Ford","water":"mill","verdict":"pardon","supply":8,"water_law":"care"},true)
   g.story.sync();g.story.shift(Vector3(-120,.07,120))
  if "vigil" in args or "realm" in args:night_route()
+ if "wax" in args:
+  route=[];royal_start();g.story.shift(Vector3(317,.06,-4))
+ if "wax" in args or "realm" in args:wax_route()
  while step<route.size():
   var a=route[step]
   var limit=g.time+45
@@ -90,6 +93,16 @@ func _initialize():
   while true:
    var at=g.you.body.position
    var dir=Vector3(a[0]-at.x,0,a[1]-at.z)
+   if g.state.levy==6:
+    var courier=g.story.embers.ground(g.state.trail)
+    if courier.distance_to(at)>15.:
+     dir=courier-at;dir.y=0.
+   var ambush=false
+   if g.state.levy==7 and g.state.alert and a.size()>2 and a[2]=="Edda • levy courier":
+    for hunter in g.story.embers.hunters:
+     if hunter.hp>0:
+      ambush=true;dir=hunter.body.position-at;dir.y=0.
+      break
    if a.size()>2 and a[2] in ["Jori • scribe","Wren • lamplighter","Daro"]:
     if a[2]!="Daro" and ((g.climate.hour<6. or g.climate.hour>=19.)!=(a[2]=="Wren • lamplighter")):key(KEY_T)
     var dst=g.society.roll[a[2]].body.position
@@ -125,7 +138,8 @@ func _initialize():
    if g.time<avoid and not danger:g.touch_move=g.touch_move.rotated(Vector3.UP,side*1.28)
    if g.panel!="":key(KEY_E)
    var together=not ("realm" in args and step>=305 and step<=309) or g.state.leg>step-304
-   if together and not danger and not g.state.duel and ((a.size()==2 and dir.length()<.85) or (a.size()>2 and g.target==a[2])):
+   if g.state.levy==6 and a[0]==-25:together=false
+   if together and not ambush and not danger and not g.state.duel and ((a.size()==2 and dir.length()<.85) or (a.size()>2 and g.target==a[2])):
     g.touch_move=Vector3.ZERO
     if a.size()>2:
      key(KEY_E)
@@ -134,6 +148,7 @@ func _initialize():
      if g.panel!="":key(KEY_E)
     if step==189:print("VERDICT ",g.time)
     if step==126:print("CORONATION ",g.time)
+    if "wax" in args:print("trail ",g.state.levy," ",g.state.rescued," ",g.state.alert," ",g.state.testimony)
     print(step," ",a," ",g.state.stage,"/",g.state.charter," salt ",g.state.brine," t ",g.time)
     step+=1
     break
@@ -148,6 +163,8 @@ func _initialize():
  if "cups" in args or "realm" in args:ok=ok and g.state.supply==8 and g.state.water_law=="care" and g.story.reign.vault.boss.hp<=0
  if "vigil" in args:ok=true
  if "vigil" in args or "realm" in args:ok=ok and g.state.vigil==8 and g.state.names_law=="sealed"
+ if "wax" in args:ok=true
+ if "wax" in args or "realm" in args:ok=ok and g.state.levy==10 and g.state.testimony=="mercy" and g.state.rescued.size()==3
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 
@@ -190,3 +207,18 @@ func night_route():
  [-748,85],[-644,116],[-573,46],[-471,88],[-396,122],[-300,104],[-249,58],[-193,81],[-133,63],[-120,92],[-120,120],
  [-120,129,"Archive of Thoth"],[451,0,"Nefra • keeper of ink",[KEY_2]],[450,5,"Leave the archive"],[-120,120],
  [-102,113],[-34,113],[-10,105],[-10,18],[0,18],[0,-25,"Palace doors"],[300,-4],[317,-4,"Dame Orra"]])
+
+func royal_start():
+ g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":8,"brine":11,"shelter":"Saffron Ford","water":"mill","verdict":"pardon","supply":8,"water_law":"care","vigil":8,"names_law":"sealed"},true)
+ g.story.sync()
+
+func wax_route():
+ route.append_array([
+ [300,-4],[300,21,"Leave the palace"],[1,-15,"Iven • Crimson King"],[0,18],[-10,18],[-10,105],[-13,104,"Ada • beekeeper"],
+ [-10,105],[4,107,"A split skep"],[55,105],[56,103,"A wax boot print"],[93,87],[94,89,"A burnt wick"],
+ [127,62],[127,18],[120,18],[116,19,"The orchard smith"],
+ [120,16,"Fill the bucket"],[115,14,"The winter store"],[120,16,"Fill the bucket"],[125,14,"The levy papers"],
+ [120,16,"Fill the bucket"],[125,23,"The grafting bench"],[116,19,"The orchard smith"],
+ [119,8],[100,-55],[83,-92],[-25,-92],[-25,-92,"Edda • levy courier",[KEY_2]],
+ [-80,-91],[-112,-75],[-125,-58],[-120,-27],[-129,6],[-155,10],[-159,8,"The hollow plinth"],[-155,40],[-133,63],
+ [-193,81],[-249,58],[-300,104],[-334,40],[-422,6],[-434,8,"Moth • prompter"]])
