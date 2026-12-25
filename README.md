@@ -76,3 +76,7 @@ The terrain spans 1,010 × 360 metres including boundary ridges. The palace, inn
 [Art, font and sound credits](Credits.md) · [Weather field recordings](Atmos-Credits.md) · [Font license](Font-License.txt) · [Godot license](Godot-License.txt) · [Third-party notices](Godot-Copyright.txt)
 
 The repository contains runtime models and game source. Upstream assets, sounds and the font retain their stated terms. The original game code and artwork are licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+
+### The short measure
+
+Choose 4 in Watch to follow a missing lamp-oil shipment. Nox works the market after dusk. Follow the ledger from Rose Market through all three guild towns, then decide who gets the oil. Lamplighters take testimony between 19:00 and 06:00. Choose 4 again before completing the investigation to return the compass to your previous objective.

@@ -38,7 +38,7 @@ func init(campaign):
   c.actor(["Citizen","Witch","Guard"][i],SPEAKERS[i],x+1,-1,-.4)
   var b=West.BELLS[i]
   c.points[BELLS[i]]=c.pt(b.x,b.y,West.grade(b.x)+.05)
-  var post=[Vector2(-300,-36),Vector2(-573,43),Vector2(-660,-114)][i]
+  var post=[Vector2(-300,-36),Vector2(-573,43),Vector2(-658.5,-115)][i]
   c.points[POSTS[i]]=c.pt(post.x,post.y,West.grade(post.x)+.05)
   var p=c.pt(v.x-4,v.y+4,West.grade(v.x)+.05)
   g.patrol("Citizen",TOWNS[i]+" porter",p,p+Vector3(8,0,0))

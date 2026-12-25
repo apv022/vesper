@@ -50,7 +50,7 @@ static func build(k):
   var p=Vector3(v.x,grade(v.x),v.y)
   k.cottage(p+Vector3(0,0,10),0,i,true)
   for signum in [-1,1]:
-   k.cottage(p+Vector3(9*signum,0,5),signum*PI/2,i)
+   k.cottage(p+Vector3(9*signum,0,8.25),signum*PI/2,i)
    for n in 3:c.barrel(p+Vector3(signum*(6+n*.78),.46,7+.45*(n%2)))
   # Offset watch spires leave the three approaches clear.
   spire(c,p+Vector3(16,0,-13),12+4*i,["clay","wall","lime"][i])
@@ -66,7 +66,7 @@ static func build(k):
   c.arch(foot,PI/2,3.75,8)
   c.arch(foot+Vector3.UP*8,PI/2,3.75,8)
   c.b(foot+Vector3.UP*16.5,Vector3(4,1,9),"sandstone")
- for v in [Vector2(-300,-36),Vector2(-573,43),Vector2(-660,-114)]:
+ for v in [Vector2(-300,-36),Vector2(-573,43),Vector2(-658.5,-115)]:
   var p=Vector3(v.x,grade(v.x),v.y)
   c.post(p+Vector3.UP*.62,.81,1.24,"sandstone",.72)
   c.post(p+Vector3.UP*1.3,.91,.16,"hBrass")

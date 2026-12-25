@@ -36,7 +36,7 @@ func post(p,r,h,c,ratio=1.0,sides=12,rot=Vector3.ZERO):
  var key=str(ratio)+"/"+str(sides)
  if not shapes.has(key):
   var m=CylinderMesh.new()
-  m.height=1;m.bottom_radius=1;m.top_radius=ratio;m.radial_segments=sides;m.rings=1
+  m.height=1;m.bottom_radius=1;m.top_radius=ratio;m.radial_segments=sides;m.rings=0
   shapes[key]=m
  put(key,p,Vector3(r,h,r),c,rot)
 func solid(p,d,c=""):

@@ -41,6 +41,8 @@ func _initialize():
  c.use(c.inquiry.READER);tap("opt2")
  check(s.bow==5 and s.safe_passage,"shutter and counterseal")
  tap("continue")
+ tap("more");tap("watch");tap("opt4");tap("continue")
+ check(g.society.night.tracking(),"watch inquiry")
  tap("more");tap("watch");tap("opt1")
  check(g.society.armed,"deliberate attack mode")
  tap("more");tap("watch");tap("opt3")

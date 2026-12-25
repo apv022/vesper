@@ -17,6 +17,7 @@ const LINES=[
  "“I enter a name for every bed they fill at the infirmary.”",
  "“Follow the banners uphill. The road bends before the bell.”"]
 var g
+var night=preload("res://night_book.gd").new()
 var roll={}
 var armed=false
 var selected=""
@@ -49,6 +50,7 @@ func register(f,w,job):
  roll[f.title]=f
 
 func sync():
+ night.setup(self)
  armed=false;selected=""
  for k in ["charges","standing","beds"]:
   if not s.has(k):s[k]={}
@@ -120,14 +122,14 @@ func tick(dt):
    continue
   if f.job==3 and not f.angry and d<11 and s.charges.has(WARDS[f.ward]) and clear_line(f.body.position,g.you.body.position):f.angry=true
   if not f.has("route"):continue
-  var night=g.climate.hour<6. or g.climate.hour>=19.
-  var working=f.job==3 or night==(f.job==1)
+  var night_shift=g.climate.hour<6. or g.climate.hour>=19.
+  var working=f.job==3 or night_shift==(f.job==1)
   var goal=f.route[f.turn] if working else f.home
   if goal.distance_to(f.body.position)<.53:
    f.turn=3-f.turn
    f.wait=.5 if f.job==3 else 1.6+f.job*.56
   f.to=goal
-  f.duty=("Lighting the street" if night and f.job==1 else "On patrol" if f.job==3 else "Market shift") if working else "Off duty"
+  f.duty=("Lighting the street" if night_shift and f.job==1 else "On patrol" if f.job==3 else "Market shift") if working else "Off duty"
 
 func direction(f):
  var pos=f.body.position
@@ -149,6 +151,7 @@ func talk(t):
   g.say("Give them time   ·   "+g.instruction("G","More → Watch")+" for amends")
   return true
  if not f.has("route"):return false
+ if night.talk(t):return true
  g.story.page(t,f.duty+"   ·   "+WARDS[f.ward]+"\n"+LINES[f.job]+"\n"+g.instruction("G","More → Watch")+"   •   Conduct and restitution")
  return true
 
@@ -160,9 +163,10 @@ func bill():
 func open():
  var lines=[]
  for district in WARDS:lines.append(district+" %d"%s.standing.get(district,0))
- g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in 6 h\n1   "%[bill(),s.beds.size()]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins,"watch")
+ g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in 6 h\n1   "%[bill(),s.beds.size()]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins+"\n"+("4   " if s.oil<5 else "")+night.label(),"watch")
 
 func choice(key):
+ if night.choice(key):return true
  if g.menu!="watch" or key not in [KEY_1,KEY_2,KEY_3]:return false
  if key==KEY_1:
   armed=not armed;selected="";g.screen("")
@@ -177,7 +181,8 @@ func choice(key):
  if key==KEY_2:s.coins-=bill()
  else:
   g.climate.set_conditions(fmod(g.climate.hour+6.,24.),g.climate.weather)
-  for district in s.charges:s.standing[district]=mini(0,s.standing.get(district,0)+1)
+  if s.oil_law=="Bedside lamps":g.you.hp=100
+  for district in s.charges:s.standing[district]=s.standing.get(district,0)+1
  for f in roll.values():
   if f.angry:f.attack=-1.;f.angry=false;f.wait=1.
   if key==KEY_3 and (f.hp<100 or f.fear>0 or f.duty=="Fleeing"):revive(f)

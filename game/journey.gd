@@ -125,6 +125,10 @@ func quality():
  get_viewport().scaling_3d_scale=.68 if low else 1.
  for node in get_children():
   if node is DirectionalLight3D:node.shadow_enabled=not low
+ for f in cast:
+  if f!=you:
+   for part in f.body.find_children("*","MeshInstance3D",true,false):
+    part.lod_bias=.32 if low else 1.
  for m in city.mats.values():
   if m is StandardMaterial3D and m.normal_texture:
    m.normal_enabled=not low
@@ -263,6 +267,7 @@ func sail():
  sound("scrape-2",-17)
  write_save()
 func goal():
+ if society.night.tracking() and you.body.position.x<250:return society.night.goal()
  if story.markets.tracking() and you.body.position.x<250:return story.markets.goal()
  if state.stage>=3 or you.body.position.x>525:return story.goal()
  if state.witch==1:return ["Marsh toad",toad.position]
@@ -469,6 +474,8 @@ func motion(f,dt):
   var distance=body.position.distance_squared_to(you.body.position)
   f.rig.visible=distance<1024
   if distance>1600:return
+  # Keep collisions live. Distant animation only needs a new pose every
+  # other tick on economy settings. The visible camera remains at full rate.
  f.wait=max(0.,f.wait-dt);f.hurt=max(0.,f.hurt-3*dt)
  if f==you:
   f.guard=(touch_guard or down(KEY_Q)>0 or (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))) and f.dodge<0 and f.attack<0
@@ -537,6 +544,9 @@ func motion(f,dt):
    laststep=int(f.stride/PI)
    sound("0%d-footstep"%(1+laststep%3),-12)
   if body.position.y< -4.:respawn()
+ if low and f!=you and body.position.distance_squared_to(you.body.position)>144:
+  if Engine.get_physics_frames()%2:return
+  dt*=2.
  if f.has("plate") and f.rig==f.plate.model:
   if f.rig.visible:f.plate.update(f,dt,actual)
   return

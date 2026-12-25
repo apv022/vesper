@@ -35,3 +35,5 @@ With a disposable XDG_DATA_HOME as above, use `godot --headless --path game --fi
 ## Watch
 
 Run `tests/run.sh sandbox` with the same GODOT setting. It boots the configured scene twice, stages the player near Sela, checks collision-timed strikes, a witness response, pursuit, an injured resident and warrant across a reload, restitution, a restored quest, shift changes and an isolated incident. The injury and solitary tests set health and stage positions. Touch covers the Watch panel and service. No user save is read.
+
+Run `tests/run.sh lamps` to stage the player near all four mobile witnesses, test the daylight refusal and both outcomes, and check for duplicate payment. For a street benchmark, substitute tests/crowd.gd for tests/views.gd in the graphics commands above and add `--fixed-fps 24`. The script times 20 rendered frames in Rose Market before staging a witnessed attack and a guard response.
