@@ -277,6 +277,7 @@ func sail():
  sound("scrape-2",-17)
  write_save()
 func goal():
+ if society.silver.tracking() and you.body.position.x<250:return society.silver.goal()
  if society.night.tracking() and you.body.position.x<250:return society.night.goal()
  if story.markets.tracking() and you.body.position.x<250:return story.markets.goal()
  if state.stage>=3 or you.body.position.x>525:return story.goal()

@@ -19,6 +19,7 @@ const LINES=[
 var g
 var school=preload("res://watch_school.gd").new()
 var night=preload("res://night_book.gd").new()
+var silver=preload("res://false_weight.gd").new()
 var roll={}
 var armed=false
 var selected=""
@@ -81,6 +82,7 @@ func register(f,w,job):
 
 func sync():
  night.setup(self)
+ silver.setup(self)
  school.setup(self)
  armed=false;selected=""
  for k in ["charges","standing","beds"]:
@@ -201,6 +203,7 @@ func talk(t):
  if g.story.vigil.resident(t):return true
  if not f.has("route"):return false
  if f.job==3:school.invite(f);return true
+ if silver.talk(t):return true
  if night.talk(t):return true
  g.story.page(t,f.duty+"   ·   "+WARDS[f.ward]+"\n"+LINES[f.job]+"\n"+g.instruction("G","More → Watch")+"   •   Conduct and restitution")
  return true
@@ -213,10 +216,11 @@ func bill():
 func open():
  var lines=[]
  for district in WARDS:lines.append(district+" %d"%s.standing.get(district,0))
- g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in %d h\n1   "%[bill(),s.beds.size(),3 if s.get("water_law","")=="care" else 6]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins+"\n"+("4   " if s.oil<5 else "")+night.label(),"watch")
+ g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in %d h\n1   "%[bill(),s.beds.size(),3 if s.get("water_law","")=="care" else 6]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins+"\n"+("4   " if s.oil<5 else "")+night.label()+"    "+(("5   " if s.oil<5 else "4   ") if s.mint<7 else "")+silver.label(),"watch")
 
 func choice(key):
  if school.choice(key):return true
+ if silver.choice(key):return true
  if night.choice(key):return true
  if g.menu!="watch" or key not in [KEY_1,KEY_2,KEY_3]:return false
  school.stop("Practice ended")

@@ -86,6 +86,16 @@ func _initialize():
  if "muster" in args:
   route=[];royal_start();g.state.levy=10;g.state.rescued=[0,1,2];g.state.testimony="mercy";g.story.shift(Vector3(-434,24.06,8))
  if "realm" in args or "muster" in args:last_route()
+ if "silver" in args:
+  royal_start();g.story.shift(Vector3(0,.07,14));g.state.levy=10
+  key(KEY_G);key(KEY_5);key(KEY_E)
+  var names=g.society.silver.NAMES
+  var ford=[[-10,18],[-10,105],[-34,113],[-102,113],[-120,120],[-120,92],[-133,63],[-193,81],[-249,58],[-300,104]]
+  var quay=[[-348,235],[-456,252],[-532,292],[-614,324],[-680,237]]
+  var highway=[[-396,122],[-471,88],[-573,46],[-644,116],[-748,85]]
+  route=[[0,8,names[0]],[0,18]]+ford+[[-300,104,names[1]],[-300,104],[-396,122],[-415,173],[-348,235,names[2]]]+quay+[[-680,237,names[3],[KEY_1]]]
+  quay.reverse();ford.reverse();highway.reverse()
+  route+=quay+[[-348,235,names[4]],[-348,235],[-415,173],[-396,122],[-471,88],[-573,46],[-644,116],[-748,85,names[5],[KEY_1]]]+highway+ford+[[0,18],[0,8,names[6]]]
  while step<route.size():
   var a=route[step]
   var limit=g.time+45
@@ -110,6 +120,11 @@ func _initialize():
     if a[2]!="Daro" and ((g.climate.hour<6. or g.climate.hour>=19.)!=(a[2]=="Wren • lamplighter")):key(KEY_T)
     var dst=g.society.roll[a[2]].body.position
     dir=Vector3(dst.x-at.x,0,dst.z-at.z)
+   if "silver" in args and a.size()>2:
+    var n=g.state.mint
+    if n in [1,3,4] and (g.climate.hour<6. or g.climate.hour>=19.)!=(n==4):key(KEY_T)
+    var body=g.society.roll[a[2]].body
+    dir=body.position-at;dir.y=0
    if "realm" in args and step>=305 and g.state.leg<6 and g.state.leg==step-304:
     var escort=g.story.convoy
     var crew=escort.ground(g.state.column)
@@ -147,6 +162,9 @@ func _initialize():
     g.touch_move=Vector3.ZERO
     if a.size()>2:
      key(KEY_E)
+     if "silver" in args and g.menu=="balance":
+      key(KEY_1);key(KEY_2);key(KEY_3)
+      key(KEY_1+int(g.state.die/3));key(KEY_1+g.state.die%3)
      if a.size()>3:
       for k in a[3]:key(k)
      if g.panel!="":key(KEY_E)
@@ -171,6 +189,7 @@ func _initialize():
  if "wax" in args or "realm" in args:ok=ok and g.state.levy==10 and g.state.testimony=="mercy" and g.state.rescued.size()==3
  if "muster" in args:ok=true
  if "realm" in args or "muster" in args:ok=ok and g.state.muster==8 and g.state.constitution=="assembly" and g.state.reward_day>0
+ if "silver" in args:ok=g.state.mint==7 and g.state.mint_law=="Refunds"
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 

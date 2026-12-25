@@ -515,6 +515,7 @@ func clock_text():
  var h=g.climate.hour
  return "%02d:%02d   ·   "%[int(h),int(fmod(h,1.)*60)]+["Clear","Rain","Thunderstorm"][g.climate.weather]
 func journal():
+ if g.society.silver.tracking():g.society.silver.journal();return
  if g.society.night.tracking():g.society.night.journal();return
  if markets.tracking():
   page("The winter light",markets.journal()+"\nCarry the parcel to the striped stall.\n"+g.instruction("I   Open your pack after closing to change the compass.","Use Pack to change the compass."))

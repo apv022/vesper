@@ -46,10 +46,10 @@ func choice(k):
  var g=world.g
  if g.menu=="watch" and k==KEY_4 and s.oil<5:
   s.oil_track=not tracking()
-  if tracking():journal()
+  if tracking():s.mint_pin=false;journal()
   else:g.screen("")
  elif g.menu=="oil" and k in [KEY_1,KEY_2]:
-  if k==KEY_1:s.oil=1;s.oil_track=true;journal()
+  if k==KEY_1:s.oil=1;s.mint_pin=false;s.oil_track=true;journal()
   else:g.screen("")
  elif g.menu=="lamps" and k in [KEY_1,KEY_2] and s.oil==4:
   s.oil=5;s.oil_track=false
