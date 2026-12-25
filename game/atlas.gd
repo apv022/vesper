@@ -9,9 +9,9 @@ const TEAL=Color("6ce7d4")
 const WATER=Color("26647a")
 const BRASS=Color("a17a47")
 const STREET=Color("bc955e")
-const DOORS=[Vector2(0,-26),Vector2(-10,115),Vector2(-120,130),Vector2(120,28)]
-const ROOMS=["Crimson Palace","Hart’s Rest inn","Archive of Thoth","Orchard workshop"]
-const CENTERS=[300,400,450,500]
+const DOORS=[Vector2(0,-26),Vector2(-10,115),Vector2(-120,130),Vector2(120,28),Vector2(-300,114),Vector2(-522,-98),Vector2(-748,95)]
+const ROOMS=["Crimson Palace","Hart’s Rest inn","Archive of Thoth","Orchard workshop","The Measure","Choir loft","Council of Ash"]
+const CENTERS=[300,400,450,500,550,600,650]
 var g
 var base=Vector2.ZERO
 var scale_map=1.0
@@ -108,7 +108,10 @@ func city_layout():
  for z in [-18,0,18]:
   box(16,z-2.7,20,5.4,Color("d6b17a"))
 func world(area,here,goal):
- space(area,Vector2(-14,0),396.,338.)
+ if pin(here).x< -185 or pin(goal).x< -185:
+  marches(area,here,goal)
+  return
+ space(area,Vector2(-14,0),422.,338.)
  var p=PackedVector2Array()
  for v in [Vector2(-192,-55),Vector2(-120,-37),Vector2(-89,19),Vector2(-142,73),Vector2(-192,48)]:
   p.append(uv(v))
@@ -126,7 +129,7 @@ func world(area,here,goal):
  draw_set_transform(uv(Vector2(-70,113)),0,Vector2(1,1.28))
  draw_circle(Vector2.ZERO,21*scale_map,WATER)
  draw_set_transform(Vector2.ZERO)
- for route in g.kingdom.routes:
+ for route in g.kingdom.routes.slice(0,8):
   var points=PackedVector2Array()
   for v in route:points.append(uv(v))
   draw_polyline(points,Color("32231b"),4.3,true)
@@ -137,7 +140,7 @@ func world(area,here,goal):
  for i in 3:
   inkline(uv(g.kingdom.villages[i]),uv(DOORS[i+1]),STREET,2.)
  inkline(uv(Vector2(-25,-100)),uv(Vector2(-25,-116)),STREET,2.)
- for q in DOORS:icon(uv(q))
+ for q in DOORS.slice(0,4):icon(uv(q))
  for title in g.story.shrines:
   if g.story.points.has(title):
    var loc=uv(close(g.story.points[title]))
@@ -179,6 +182,17 @@ func local(area,here,goal):
   text(uv(exit_at)+Vector2(0,19),"Exit",font_px)
   target(uv(goal if room(goal)==inside else exit_at))
   player(uv(here))
+ elif here.x< -185:
+  space(area,Vector2(-460,0),655,410)
+  text(area.get_center()-Vector2(0,area.size.y*.42),"B E L L   R O A D S",font_px,GOLD)
+  for route in g.kingdom.West.ROUTES:
+   var poly=PackedVector2Array()
+   for q in route:poly.append(uv(q))
+   draw_polyline(poly,STREET,2,true)
+  for q in g.kingdom.West.BELLS:
+   diamond(uv(q),6,TEAL)
+   text(uv(q)+Vector2(0,-18),"Bell",font_px)
+  player(uv(here))
  else:
   space(area,Vector2(26,0),115,114)
   text(area.get_center()-Vector2(0,area.size.y*.446),"T H E   C A P I T A L",font_px,GOLD,area.size.x-25)
@@ -215,3 +229,20 @@ func _draw():
   metric="  ·  "+str(roundi(here.distance_to(goal)))+" m" if room(here)==room(goal) else "  ·  via doorway"
  text(Vector2(s.x*.5,s.y-48),str(objective[0])+metric,font_px+3,GOLD,width-16)
  text(Vector2(s.x*.5,s.y-20),g.instruction("M   Close     •     ","")+"Teal arrow   You     •     Gold diamond   Objective      Copper ring   Shrine",font_px,TEAL,width-12)
+
+func marches(area,here,goal):
+ space(area,Vector2(-315,0),1050,465)
+ for v in [[-509,-30],[-458,-116],[-591,-125],[-479,128],[-679,40],[-248,-50]]:
+  scatter(v[0],v[1],24,v[0]> -600)
+ for route in g.kingdom.routes:
+  var poly=PackedVector2Array()
+  for q in route:poly.append(uv(q))
+  draw_polyline(poly,STREET,2,true)
+ inkline(uv(Vector2(-10,32)),uv(Vector2(0,-26)),GOLD,2)
+ for v in [[-300,104,"Saffron Ford"],[-522,-108,"High Choir"],[-748,85,"Ash Weir"],[-120,120,"Archive"],[0,0,"Capital"],[-300,-36,"Kiln"],[-660,-114,"Watch"],[-573,43,"Sluice"]]:
+  var p=uv(Vector2(v[0],v[1]))
+  icon(p)
+  text(p+Vector2(0,23 if v[1]>0 else -23),v[2],font_px,LIGHT,110)
+ for q in g.kingdom.West.BELLS:diamond(uv(q),5,TEAL)
+ target(uv(pin(goal)))
+ player(uv(pin(here)))

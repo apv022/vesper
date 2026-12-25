@@ -35,6 +35,9 @@ func build(city):
  for i in 3:
   batch("village"+str(i))
   village(i)
+ for i in 3:
+  batch("march"+str(i))
+  assize(i)
  batch("")
  c.piles=saved_piles
  set_process(true)
@@ -535,3 +538,42 @@ func village(i):
    col(5.55,1.421,.62+j*.23,.115,.18,"hMint" if j%2 else "hAmber")
   for j in range(4):vessel(3.68+j*.56,1.327,.65,j)
   lamp(-3.92,2.7,2.62,5.83,1.53)
+
+func assize(i):
+ var x=550+i*50
+ var hue=["hVerdant","hBlue","hVelvet"][i]
+ var stone=["sandstone","hSable","lime"][i]
+ at(x,0)
+ block(0,-.21,0,16,.42,14,"hStone")
+ block(0,7,0,16,.34,14,"beam")
+ for k in [-1,1]:
+  block(k*8,3.5,0,.44,7,14,stone)
+  block(0,3.5,k*7,16,7,.44,stone)
+  for z in [-5,0,5]:
+   block(5*k,3.2,z,.84,6.4,.84)
+   col(5*k,3.2,z,.51,6.4,"hIvory",.76)
+   for y in [.3,5.96,6.27]:col(5*k,y,z,.65,.24,"hBrass")
+   beam(Vector3(5*k,4.73,z),Vector3(2*k,6.67,z),.29,.28,"oak")
+   box(0,6.61,z,15.9,.37,.42,"oak")
+  lancet(k*3,1.1,-6.67,1.72,4.57,["hAmber","hDay","hRose"][i])
+  shelf(6*k,-6.3,3,i)
+  lamp(3*k,3,-4,7,1.6,["ffc37e","a7ddff","ff795a"][i])
+ rug(0,.4,4,10,hue)
+ crown_light(0,1,4.5,1.3)
+ banner(0,5.6,-6.58,2.5,3,hue)
+ table(0,-3,4.3,1.33)
+ candle(-1.65,.93,-3)
+ candle(1.65,.93,-3)
+ match i:
+  0:
+   for j in 6:vessel(-1+j*.4,.93,-3,j)
+   for j in 4:c.barrel(pt(-7,.46,1+j))
+  1:
+   for j in 3:parchment(j-1,.93,-3)
+   for j in 5:
+    col(-2+j,1.6,-5.6,.12,3.-absf(2-j)*.6,"hBrass")
+  2:
+   for j in 9:col(0,1+j*.12,-3,1.-j*.09,.13,"hBrass" if j%2 else "hSable")
+   for k in [-1,1]:throne(3.5*k,-5,hue)
+ at(x,6.68,PI)
+ exit_door(0,0,2.4,3)
