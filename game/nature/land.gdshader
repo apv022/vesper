@@ -12,6 +12,7 @@ uniform sampler2D roads : filter_linear, repeat_disable;
 uniform sampler2D silt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D silt_n : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D moss : source_color, filter_linear_mipmap, repeat_enable;
+uniform bool wreck_bay = false;
 uniform bool economy = false;
 uniform float wetness = 0.;
 varying vec3 world;
@@ -88,5 +89,14 @@ void fragment(){
   ROUGHNESS=mix(ROUGHNESS,.21,pan*flats);
   ALBEDO*=.82+grit*.35;
   SPECULAR+=pan*flats*.22;
+  if(wreck_bay){
+   float inlet=1.-smoothstep(33.,46.,length((world.xz+vec2(728.,-226.))*vec2(1.,1.24)));
+   vec3 shingle=texture(moss,world.xz*.32).rgb;
+   float wrack=smoothstep(1.94,2.78,world.y+.37*(wash-.5));
+   vec3 beach=mix(shingle*vec3(.62,.64,.58),mix(fines,shingle,.64)*vec3(1.29,1.12,.87),wrack);
+   ALBEDO=mix(ALBEDO,mix(beach,rock*vec3(.79,.75,.66),cliff),inlet);
+   ROUGHNESS=mix(ROUGHNESS,mix(.43,.89,wrack),inlet);
+   SPECULAR=mix(SPECULAR,.22,inlet);
+  }
  }
 }

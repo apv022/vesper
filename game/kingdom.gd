@@ -20,6 +20,7 @@ var ground=ShaderMaterial.new()
 var grid=PackedFloat32Array()
 var margins=PackedFloat32Array()
 const South=preload("res://saltreach.gd")
+var cove=load("res://headland/cove.gd") if "--coast-pilot" in OS.get_cmdline_user_args() else null
 const WIDTH=506
 const DEPTH=361
 var rng=RandomNumberGenerator.new()
@@ -91,6 +92,7 @@ func terrain():
    var dist=path_dist(Vector2(x,z))
    var d=margin(x,z,dist)
    var h=rise(x,z,d)
+   if cove and x< -694 and z>178 and z<266:h=cove.bed(x,z,h,dist)
    var shore=basin(x,z)
    var sand=desert(x,z)
    var grass=Color("40472e").lerp(Color("72703c"),.5+.23*sin(x*.25+cos(.1*z))+.19*sin(z*.24))
@@ -326,6 +328,7 @@ func dress():
    plant("oak",x,z,.84,true)
  West.dress(self)
  South.dress(self)
+ if cove:cove.build(self)
  var saved=rng.state
  Verge.seed(self)
  rng.state=saved
