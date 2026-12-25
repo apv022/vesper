@@ -90,6 +90,8 @@ func _ready():
   hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
  story=preload("res://campaign.gd").new()
  story.init(self)
+ var works=preload("res://waterworks.gd").new()
+ add_child(works);works.build(self)
  preload("res://shrines.gd").new().build(self)
  city.flush()
  restore()
