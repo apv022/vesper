@@ -199,7 +199,7 @@ func update_cam(dt=0.):
  var pivot=you.body.position+Vector3.UP*1.52
  var rot=Basis.from_euler(Vector3(tilt,yaw,0))
  var want=pivot+rot.z*zoom+rot.x*min(shoulder,zoom*.3)
- var h=get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pivot,want,1))
+ var h=get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pivot,want,5))
  var limit=maxf(.14,pivot.distance_to(h.get("position",want))-.21)
  # Retract immediately at obstacles. Ease back out when a doorway clears.
  boom=limit if dt==0 or boom>limit else lerpf(boom,limit,1.-exp(-9.*dt))
@@ -576,7 +576,9 @@ func motion(f,dt):
   if Engine.get_physics_frames()%2:return
   dt*=2.
  if f.has("ward"):
-  if f.rig.visible:f.rig.animate(f,dt,actual,target==f.title)
+  if f.rig.visible:
+   f.rig.animate(f,dt,actual,target==f.title)
+   if f.has("lantern"):f.lantern.sway(f,dt,time,state.oil_law=="Full measure")
   return
  if f.has("plate") and f.rig==f.plate.model:
   if f.rig.visible:f.plate.update(f,dt,actual)

@@ -41,3 +41,7 @@ Run `tests/run.sh lamps` to stage the player near all four mobile witnesses, tes
 The resident suite checks skin combinations, active recoil, the flee cycle, weapon swing, shield catch, retreat, injury and recovery on the actual gameplay actors. It stages the guard at two metres for the final two counters. Use `-- capture` after tests/crowd.gd to save every frame. The recording is a fixed-step motion check, independent of GPU throughput.
 
 Run `tests/run.sh school` for the watch school. It stages an approach to each patrol and uses game controls for the actual bouts, then checks a repeat, a retreat and a loss. No health or fines should change.
+
+Run `tests/run.sh dusk` to check the night shift, the brighter full-measure lamp and the morning transition. Use tests/dusk.gd in the graphics command with `--fixed-fps 24` for three player-camera samples.
+
+Pass `-- awning` after the dusk script to reproduce the stall angle and assert that the camera retracts. The fabric’s collision volume only participates in the camera ray.

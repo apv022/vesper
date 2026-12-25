@@ -269,6 +269,9 @@ func barrel(p):
 func stall(x,z):
  var p=Vector3(x,0,z)
  solid(p+Vector3.UP*.465,Vector3(2.58,.93,3.46),"oak")
+ # Camera-only volume under the fabric and around the upright posts.
+ var shade=solid(p+Vector3.UP*1.83,Vector3(3.44,2.12,4.04))
+ shade.collision_layer=4;shade.collision_mask=0
  for k in [-1,1]:
   for l in [-1,1]:b(p+Vector3(k*1.21,1.19,l*1.63),Vector3(.1,2.38,.1),"beam")
   for i in 7:

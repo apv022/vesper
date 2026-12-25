@@ -21,7 +21,7 @@ func dress(f):
  if f.job==3:face=["Guard","Mason","Scholar","Priest"][shift%4]
  if f.title=="Sela":face="Noble"
  var gear=suit
- if f.job==0:gear="None"
+ if f.job in [0,1]:gear="None"
  if f.job==5:gear="Traveler"
  setup(suit,face,gear,SCALE[ROLES.find(suit)]*(.975+.007*shift))
  player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
