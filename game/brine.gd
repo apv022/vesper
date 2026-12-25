@@ -33,6 +33,7 @@ var s:
 var sites={}
 var foes={}
 var cages=[]
+var lines=[]
 var crews=[]
 var vanes=[]
 var marker
@@ -67,6 +68,8 @@ func build(game):
  spot(SPINDLE,at(4,3,-2));spot(SEAL,at(2,0,7));spot(COURT,at(0,-3,3))
  for i in 3:
   spot(LOCKS[i],at(3,(i-1)*8,10))
+  var line=piece(at(3,(i-1)*8,13)+Vector3.UP*4.8,Vector3(.14,4.5,.14),"iron")
+  lines.append(line)
   var root=Node3D.new();g.add_child(root)
   for j in 9:
    var a=TAU*j/9.
@@ -115,6 +118,7 @@ func sync():
  plaque.visible=s.brine==11
  plaque.material_override=g.city.mats.gold if s.salt_law=="wages" else g.city.mats.sea
  for i in 3:
+  lines[i].visible=i not in s.unlocked
   cages[i].position.y=at(3,0,0).y+(4.5 if i in s.unlocked else 0.)
   for j in 2:crews[2*i+j].visible=i not in s.unlocked
   vanes[i].rotation.z=.8 if i<s.signal else -.8

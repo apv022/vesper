@@ -77,10 +77,27 @@ static func build(k):
     kit.place("wine_jar",p+Vector3(side*11.31,0,-5.55))
     c.b(p+Vector3(10*side,3.16,-3.9),Vector3(5,.12,3.78),"wine" if i==0 else "sea",Vector3(.13,0,0))
     for n in [-1,1]:c.post(p+Vector3(10*side+n*2.3,1.46,-2.17),.09,2.92,"beam")
+    # Shutters, lintels and a shaded loggia on the approach.
+    var front=p+Vector3(side*10,0,-9.91)
+    for n in [-1,1]:
+     var sill=front+Vector3(1.03*n,1.35,0)
+     c.b(sill,Vector3(.72,1.17,.2),"beam")
+     for l in 5:
+      c.b(sill+Vector3(0,l*.19-.38,-.12),Vector3(.63,.115,.09),"oak",Vector3(.3,0,0))
+     c.b(sill+Vector3(0,-.61,0),Vector3(.95,.17,.49),"cut")
+    c.b(front+Vector3(0,2.68,-.39),Vector3(4.4,.13,1.3),"wine" if i==0 else "sea",Vector3(-.21,0,0))
+    for j in 7:c.b(front+Vector3(j*.66-2,2.51,-.53),Vector3(.11,.13,1.41),"oak",Vector3(-.21,0,0))
+    for j in 4:kit.place("wine_jar",front+Vector3(side*(.1+j*.46),0,-.62-.36*(j%2)),.45*j,.8+.12*(j%3))
+    kit.place("incense_cypress",p+Vector3(side*7.3,0,-10.2),side,.88)
+    kit.place("scree",p+Vector3(side*15,0,1),side)
    if i==0:
     var oven=p+Vector3(13*side,0,6)
     for n in 8:c.post(oven+Vector3.UP*(.42+n*.76),2.48-.18*n,.83,"clay" if n%2 else "lime",.91,16)
     c.solid(oven+Vector3.UP*2,Vector3(3.2,4,3.2))
+    for n in 3:
+     var mouth=oven+Vector3(-2.12*side,.74,(n-1)*1.08)
+     c.b(mouth,Vector3(.39,1.41,.97),"iron")
+     c.b(mouth+Vector3(-.22*side,-.16,0),Vector3(.14,.92,.77),"flame")
     for n in 7:
      var at=p+Vector3(side*(5+n*1.3),0,11)
      c.post(at+Vector3.UP*.45,1.,.9,"lime",.05,9)
@@ -91,8 +108,15 @@ static func build(k):
      var beam=hull+Vector3(0,0,n*.78)
      for arm in [-1,1]:
       c.b(beam+Vector3(arm*(1.41-.044*n*n),1.22,.0),Vector3(.24,2.9,.3),"beam",Vector3(0,0,-.48*arm))
+      for l in 4:
+       if n>2 and arm==side and l>0:continue
+       var width=maxf(.15,.92-.044*n*n+.21*l)
+       c.b(beam+Vector3(arm*width,.61+.39*l,0),Vector3(.14,.36,.86),"oak",Vector3(0,-arm*.11*n,-.47*arm))
      c.b(beam+Vector3.UP*.4,Vector3(2.1-.055*n*n,.37,.79),"oak")
     c.post(hull+Vector3.UP*4,.19,8,"beam",.47,10,Vector3(.23,0,.1))
+    for j in 6:
+     var cloth=Vector3(.61*(j-2.5),4.04+.21*sin(j),1.06)
+     c.b(hull+cloth,Vector3(.62,1.77-.4*sin(j),.09),"sea" if j%3 else "lime",Vector3(.16,0,0))
     c.b(hull+Vector3(0,5,1),Vector3(5.7,.19,.17),"beam")
    if i==2:
     c.post(p+Vector3(side*13,8,9),3.7,16,"cut",.78,16)
@@ -115,7 +139,10 @@ static func build(k):
      c.post(q+Vector3.UP*4.63,.57,.19,"gold",.84,7)
   if i==2:kit.place("court_gate",p+Vector3(0,0,10),PI)
   if i==3:
+   for j in [-8,0,8]:
+    c.b(p+Vector3(j,9.67,9.52),Vector3(.44,.57,7.77),"oak")
+    c.post(p+Vector3(j,8.32,13),.09,2.73,"iron",1.,7)
    c.b(p+Vector3(0,9.78,6),Vector3(19,.85,.68),"beam")
    for side in [-1,1]:
-    for j in 13:c.post(p+Vector3(2*side,9-j*.52,6),.12,.58,"iron",1.,6)
-   c.b(p+Vector3(0,2.23,6),Vector3(5.8,.22,2.3),"oak")
+    for j in 9:c.post(p+Vector3(2*side,9.27-j*.52,6),.12,.58,"iron",1.,6)
+   c.b(p+Vector3(0,4.84,6),Vector3(5.8,.22,2.3),"oak")

@@ -12,7 +12,8 @@ func _initialize():
  g.story.sync()
  g.time=10
  var t=g.story.brine
- for a in [[0,"kilns",0,15,0.],[1,"bay",0,-17,PI],[3,"lift",1,-10,PI],[4,"stair",0,-17,PI],[5,"sleep",0,-17,PI],[2,"storm",-1,-8,PI],[4,"atlas",0,-4,PI]]:
+ for a in [[0,"kilns",0,15,0.],[1,"bay",0,-17,PI],[3,"lift",1,-10,PI],[4,"stair",0,-17,PI],[5,"sleep",0,-17,PI],[2,"storm",-1,-8,PI],[1,"hull",9,1,PI],[3,"cage",0,9,PI],[0,"oven",-8,5,1.57],[4,"atlas",0,-4,PI]]:
+  if a[1]=="cage":g.state.brine=5
   g.climate.set_conditions(16.25,0)
   g.story.shift(t.at(a[0],a[2],a[3]),a[4])
   g.tilt=-.07

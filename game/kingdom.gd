@@ -106,6 +106,7 @@ func terrain():
    pos.append(Vector3(x,h,z));uv.append(Vector2(x,z)/6.0)
    var meadow=(1.-sand)*smoothstep(1.8,5.,dist)
    if x< -220:meadow*=smoothstep(520,675,-x)
+   if z>178:meadow=smoothstep(1.,4.5,dist)
    layers.append(Vector2(meadow,smoothstep(39,56,h+3*sin(x*.18))))
    col.append(tint*(rng.randf_range(.92,1.06) if j<=180 else 1.+.055*sin(x*.36+z*.61)))
    if i>0 and j>0:

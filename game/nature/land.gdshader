@@ -43,4 +43,19 @@ void fragment(){
  AO=arm.r;
  ROUGHNESS=mix(clamp(arm.g,.48,.98),.34,wetness*(1.-cliff));
  SPECULAR=.23+wetness*.2;
+ // Salt crystallises around shallow brine in the western flats.
+ // Reuse soil detail for the broken edge on both graphics presets.
+ if(world.z>178.){
+  float basin=smoothstep(178.,205.,world.z);
+  float flats=basin*(1.-smoothstep(.02,.14,slope))*grass;
+  float coast=smoothstep(510.,678.,-world.x)*(1.-smoothstep(255.,316.,world.z));
+  float veins=clamp(soil.r*1.6+rock.r*.42,0.,1.);
+  vec3 chalk=mix(vec3(.25,.22,.18),vec3(.86,.82,.68),veins);
+  float band=sin(world.x*.86+world.z*.33)+sin(world.z*.91);
+  float pan=coast*(1.-smoothstep(3.,6.,world.y))*smoothstep(.38,.87,veins+band*.32);
+  vec3 brine=mix(vec3(.075,.21,.19),vec3(.21,.41,.38),veins);
+  ALBEDO=mix(ALBEDO,mix(chalk,brine,pan),flats*.88);
+  ROUGHNESS=mix(ROUGHNESS,.21,pan*flats);
+  SPECULAR+=pan*flats*.22;
+ }
 }

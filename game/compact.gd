@@ -84,7 +84,7 @@ func tick():
 
 func goal():
  var n=s.charter
- var hall=[-1,0,-1,1,-1,2,-1,0,-1][n]
+ var hall=[-1,0,-1,1,-1,2,-1,0,-1,-1][n]
  if c.pos.x>525:
   var i=clampi(roundi((c.pos.x-550)/50),0,2)
   if i==hall:return [SPEAKERS[i].split(" •")[0],c.people[SPEAKERS[i]].body.position]
