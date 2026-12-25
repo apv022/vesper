@@ -138,7 +138,7 @@ func incident(f):
  if f.hp<=0:
   f.hp=0.;f.angry=false;f.fear=0.;f.attack=-1.
   f.body.collision_layer=0;f.body.collision_mask=1
-  s.beds[f.title]=now()+6.
+  s.beds[f.title]=now()+(3. if s.get("water_law","")=="care" else 6.)
  g.write_save()
 
 func tick(dt):
@@ -212,7 +212,7 @@ func bill():
 func open():
  var lines=[]
  for district in WARDS:lines.append(district+" %d"%s.standing.get(district,0))
- g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in 6 h\n1   "%[bill(),s.beds.size()]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins+"\n"+("4   " if s.oil<5 else "")+night.label(),"watch")
+ g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in %d h\n1   "%[bill(),s.beds.size(),3 if s.get("water_law","")=="care" else 6]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins+"\n"+("4   " if s.oil<5 else "")+night.label(),"watch")
 
 func choice(key):
  if school.choice(key):return true

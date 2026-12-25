@@ -69,3 +69,7 @@ Substitute tests/profile.gd in the graphics command with `--fixed-fps 24`. The f
 ## Saltreach field captures
 
 Use the graphics command above with tests/salt_views.gd for southern landmarks, tests/escort_views.gd for the storm counter and moving crew, or tests/ground_views.gd for seven terrain samples. Set a 1280 × 720 window or use 960 × 540 and pass `-- --touch`. Use 24 fixed frames per second for the storm samples. These tests stage positions in the main scene and save unedited PNG frames under the disposable data directory.
+
+## The bitter cups
+
+Run `tests/run.sh cups` to play through Sen’s case from a staged post-escort state. The route visits three wells and three burial slates, identifies the samples, opens the underworks, defeats the Keeper and supplies the fever ward. Run `tests/run.sh water` for a complementary state test with the reversed gauge, an interrupted save, a truce, grain prices and a second-phase flood. Use tests/vault_views.gd with the disposable graphics command for the underworks.

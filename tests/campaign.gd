@@ -72,6 +72,10 @@ func _initialize():
  if "realm" in args or "tide" in args:salt_route()
  if "realm" in args:
   route.append_array([[-348,235],[-456,252],[-532,292],[-535,294,"The book in the shroud",[KEY_1]],[-532,292],[-456,252],[-348,235],[-415,173],[-396,122],[-300,104],[-305,100,"The mill register"]])
+ if "cups" in args:
+  route=[];g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":6,"brine":11,"shelter":"Saffron Ford","water":"mill","verdict":"pardon"},true)
+  g.story.sync();g.story.shift(Vector3(-300,.07,104))
+ if "cups" in args or "realm" in args:water_route()
  while step<route.size():
   var a=route[step]
   var limit=g.time+45
@@ -132,6 +136,8 @@ func _initialize():
  if "tide" in args:ok=true
  if "realm" in args or "tide" in args:ok=ok and g.state.brine==11 and g.state.floats.size()==3 and g.state.salt_law=="shares"
  if "realm" in args:ok=ok and g.state.shelter=="Saffron Ford"
+ if "cups" in args:ok=true
+ if "cups" in args or "realm" in args:ok=ok and g.state.supply==8 and g.state.water_law=="care" and g.story.reign.vault.boss.hp<=0
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 
@@ -145,3 +151,19 @@ func salt_route():
  [-321,401],[-409,487],[-519,449],[-519,456,"The drowned seal"],[-519,449],[-631,478],[-614,324],[-680,237],[-616,186],[-644,116],[-748,85],
  [-748,94,"Council of Ash"],[650,0,"Oss • lock keeper",[KEY_2]],[650,5,"Leave Council of Ash"],[-748,85],[-644,116],[-573,46],
  [-471,88],[-396,122],[-415,173],[-348,235],[-304,302],[-302,303,"A red float"],[-348,235],[-351,238,"The open bench"]])
+
+func water_route():
+ route.append_array([
+ [-300,104],[-249,58],[-193,81],[-133,63],[-132,66,"The doctor's slate"],[-120,92],[-120,120],[-117,121,"Sen • reed cutter"],
+ [-120,92],[-133,63],[-193,81],[-249,58],[-300,104],[-296,108,"The mill cup"],[-300,104],[-396,122],
+ [-415,173],[-416,175,"A child's slate"],[-348,235],[-344,239,"The kiln cup"],[-348,235],[-456,252],[-532,292],[-614,324],
+ [-680,237],[-616,186],[-615,188,"The payman's slate"],[-644,116],[-748,85],[-744,89,"The reed cup"],
+ [-748,85],[-644,116],[-573,46],[-471,88],[-396,122],[-300,104],[-249,58],[-193,81],[-133,63],[-120,92],[-120,120],
+ [-102,113],[-34,113],[-10,105],[55,105],[93,87],[127,62],[127,18],[120,18],[120,27,"Orchard workshop"],
+ [501,0,"Teren • glassblower",[KEY_2,KEY_3,KEY_1]],[500,5,"Leave the workshop"],[120,18],[70,18],[47,18],[15,18],[-10,18],[-10,105],
+ [-34,113],[-102,113],[-120,120],[-120,92],[-133,63],[-193,81],[-249,58],[-300,104],[-334,40],[-300,-34],[-404,-65],[-522,-108],
+ [-522,-99,"Choir loft"],[600,0,"Nim • bell founder"],[600,5,"Leave Choir loft"],[-522,-108],[-522,-116,"The underworks"],
+ [780,17,"Read the gauge",[KEY_2]],[780,21],[761,21],[761,10,"Ochre wheel"],[761,10,"Ochre wheel"],[761,3],[799,3],
+ [799,10,"Verdigris wheel"],[799,10,"Verdigris wheel"],[799,10,"Verdigris wheel"],[799,3],[780,3],[780,-15],[780,-22,"The heart pipe"],
+ [780,25,"Leave the underworks"],[-522,-108],[-404,-65],[-300,-34],[-334,40],[-300,104],[-249,58],[-193,81],[-133,63],
+ [-120,92],[-120,120],[-117,121,"Sen • reed cutter",[KEY_2]]])

@@ -469,7 +469,7 @@ func contact(f):
     other.hp-=story.power();other.hurt=1.
     other.pose.impact(other.body.to_local(f.body.position).x,false)
     hit_confirm=.19
-    if other.role!="Queen" and other.title!=story.compact.WARDEN and other.title not in [story.brine.GALE,story.brine.TITHE]:
+    if other.role!="Queen" and other.title!=story.compact.WARDEN and other.title not in [story.brine.GALE,story.brine.TITHE,story.reign.NAME]:
      other.attack=-1.;other.wait=.47
     sound("bfh1_metal_hit_04")
     if other.has("ward"):
