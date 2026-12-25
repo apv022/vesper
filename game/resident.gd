@@ -45,7 +45,7 @@ func animate(f,dt,speed,near):
  if f.hp<=0:action="Knockdown"
  elif f.dodge>=0:action="Dodge"
  elif f.guard:action="Guard"
- elif f.attack>=0:action="Attack";rate=1./1.35
+ elif f.attack>=0:action="Attack";rate=1./f.get("swing_time",1.35)
  elif startle>0.:action="Flinch"
  elif f.fear>0.:action="Flee" if speed>.3 else "Look";rate=maxf(.8,speed/3.46)
  elif speed>1.72:action="Run";rate=speed/(2.966*visual.scale.y)

@@ -425,6 +425,7 @@ func strike():
  else:society.selected=defender
  you.body.rotation.y=atan2(dir.x,dir.z);sound("scrape-2",-19)
 func respawn(heal=true):
+ society.school.stop("Practice ended")
  you.body.position=state.get("camp",START);story.recover(heal);you.body.velocity=Vector3.ZERO;yaw=0.;tilt=-.017
  you.attack=-1.;you.dodge=-1.;buffered_strike=0.;you.pose.reset_motion()
  if you.has("plate"):you.plate.reset()
@@ -441,6 +442,10 @@ func contact(f):
    # hostile during this loop must never be struck by the same blow.
    if other.has("ward") and other.title!=society.selected:continue
    if (story.hostile(other) or other.title==society.selected) and other.hp>0 and can_hit(f,other):
+    if other.title==society.school.rival:
+     other.hurt=.68;hit_confirm=.19;sound("bfh1_metal_hit_02")
+     society.school.score("Strike")
+     continue
     if other.has("ward") and other.angry:
      if other.dodge>=0:
       say(other.title+"   ·   Evaded")
@@ -464,6 +469,15 @@ func contact(f):
      other.attack=-1.
      other.body.collision_layer=0;other.body.collision_mask=1;state.dead.append(other.title)
      state.coins+=4;say(other.title+" defeated   ·   4 copper");write_save()
+ elif f.title==society.school.rival:
+  if you.dodge>=0 and f.body.position.distance_to(you.body.position)<4.4:
+   society.school.score("Roll")
+  elif can_hit(f,you):
+   var parry=you.guard and you.energy>=8
+   if parry:you.energy-=8
+   you.pose.impact(you.body.to_local(f.body.position).x,parry)
+   sound("bfh1_metal_hit_02");hit_confirm=.15
+   society.school.score("Block" if parry else "Touch")
  elif story.hostile(f) and can_hit(f,you) and you.dodge<0:
   var cost=6 if story.blessing()=="Watch" else 13
   var blocked=you.guard and you.energy>=cost
@@ -526,7 +540,10 @@ func motion(f,dt):
  if f.attack>=0:
   var prev=f.attack
   var period=.64 if f==you else 1.35
+  if f.title==society.school.rival:
+   period=[1.66,1.43,1.18,1.05 if society.school.mark>0 else 1.72][f.ward] if prev==0. else f.swing_time
   if f.title==story.compact.WARDEN:period=1.79 if f.hp>180 else 1.13
+  f.swing_time=period
   f.attack+=dt/period
   if prev<.43 and f.attack>=.43:contact(f)
   if f.attack>=1:f.attack=-1.;f.wait=maxf(f.wait,.52 if f.title==story.compact.WARDEN else .77)
@@ -606,6 +623,7 @@ func focus():
    if f.attack>=0 and f.attack<.43:windup=f.attack/.43
    danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Shield up" if f.guard else "Evade!" if windup>=0 else "Recovering" if f.attack>.54 or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
    break
+ if society.school.rival!="":danger=society.school.hint()
  if society.armed and danger=="":danger="Residents at risk   ·   "+instruction("G","More → Watch")
  if mobile:
   # Touch draws and hit-tests the same interaction plate.

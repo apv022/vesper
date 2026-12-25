@@ -18,6 +18,10 @@ Press G or tap More → Watch. Residents are protected at the start of each sess
 
 Choose 2 to pay every outstanding fine. Choose 3 to serve six hours in the infirmary, clear the watch and help the injured. Service restores one point of standing per affected district. Injured residents return to their posts after six game hours, even if you leave. You can use service while penniless to recover a missing contact. Main duelists and protected court witnesses keep their story rules.
 
+### Watch school
+
+Speak to Ren, Ira, Fara or Zin on patrol in Rose Market, Saffron Ford, High Choir or Ash Weir. Each guard teaches one sequence with blunted weapons. Block a real blow or roll as it lands, then time the reply. You have 45 seconds and three touches. Win eight copper, a seal and local standing on each first victory. Retreat or reload to forfeit a bout. No one gets hurt.
+
 ### The short measure
 
 Choose 4 in Watch to follow a missing lamp-oil shipment. Nox works the market after dusk. Follow the ledger from Rose Market through all three guild towns, then decide who gets the oil. Lamplighters take testimony between 19:00 and 06:00. Choose 4 again before completing the investigation to return the compass to your previous objective.
@@ -72,7 +76,7 @@ Exports require matching Godot templates. For Android configure JDK 17 and Andro
 
 For Linux, keep Vesper.pck beside the executable and launch `./Linux/Vesper.x86_64`. To try it without touching your normal slot use `XDG_DATA_HOME="$(mktemp -d)" ./Linux/Vesper.x86_64`. For a local Android build, align the unsigned package with `zipalign -P 16 -f 4 Android/Vesper-unsigned.apk Android/Vesper-aligned.apk`, then sign with your own development key, verify with `apksigner verify` and install the signed APK using Android’s package installer. Use a separate test device or profile if your existing installation uses another key. Uninstalling can erase saves.
 
-[Automated playthrough and rendering tests](tests/README.md)
+[Automated playthrough and rendering tests](tests/README.md) · [Gameplay clips and campaign evidence](art/playtests/README.md)
 
 ## Alpha limitations and credits
 

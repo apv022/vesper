@@ -142,7 +142,7 @@ func init(game):
   if p.x>69 and p.z==18:sun.rotation.y=PI/2
   g.add_child(sun)
 func hostile(f):
- if f.has("ward"):return f.angry
+ if f.has("ward"):return f.angry or f.title==g.society.school.rival
  if f.title in inquiry.HOUNDS:return inquiry.hostile(f)
  if f.title in compact.guards:return compact.hostile(f)
  if f.role=="Queen":return s.duel and s.stage==10

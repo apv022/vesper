@@ -17,6 +17,7 @@ const LINES=[
  "“I enter a name for every bed they fill at the infirmary.”",
  "“Follow the banners uphill. The road bends before the bell.”"]
 var g
+var school=preload("res://watch_school.gd").new()
 var night=preload("res://night_book.gd").new()
 var roll={}
 var armed=false
@@ -57,6 +58,7 @@ func register(f,w,job):
 
 func sync():
  night.setup(self)
+ school.setup(self)
  armed=false;selected=""
  for k in ["charges","standing","beds"]:
   if not s.has(k):s[k]={}
@@ -114,6 +116,7 @@ func incident(f):
  g.write_save()
 
 func tick(dt):
+ school.tick()
  pulse-=dt
  if pulse>0:return
  pulse=.3
@@ -158,6 +161,7 @@ func talk(t):
   g.say("Give them time   ·   "+g.instruction("G","More → Watch")+" for amends")
   return true
  if not f.has("route"):return false
+ if f.job==3:school.invite(f);return true
  if night.talk(t):return true
  g.story.page(t,f.duty+"   ·   "+WARDS[f.ward]+"\n"+LINES[f.job]+"\n"+g.instruction("G","More → Watch")+"   •   Conduct and restitution")
  return true
@@ -173,8 +177,10 @@ func open():
  g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in 6 h\n1   "%[bill(),s.beds.size()]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins+"\n"+("4   " if s.oil<5 else "")+night.label(),"watch")
 
 func choice(key):
+ if school.choice(key):return true
  if night.choice(key):return true
  if g.menu!="watch" or key not in [KEY_1,KEY_2,KEY_3]:return false
+ school.stop("Practice ended")
  if key==KEY_1:
   armed=not armed;selected="";g.screen("")
   g.say("Residents at risk   ·   Aim before striking" if armed else "Residents protected")
@@ -208,6 +214,7 @@ func defend(f,dist,dt):
  if f.guard:
   if f.counter<1.62:f.guard=false
   return
+ if f.title==school.rival:return
  if f.counter>0 or f.attack>=0 or f.wait>0 or dist>2.36:return
  if g.you.attack<.04 or g.you.attack>.2 or selected!=f.title:return
  if f.body.basis.z.dot(f.body.position.direction_to(g.you.body.position))<.45:return

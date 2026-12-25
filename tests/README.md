@@ -39,3 +39,5 @@ Run `tests/run.sh sandbox` with the same GODOT setting. It boots the configured 
 Run `tests/run.sh lamps` to stage the player near all four mobile witnesses, test the daylight refusal and both outcomes, and check for duplicate payment. For a street benchmark, substitute tests/crowd.gd for tests/views.gd in the graphics commands above and add `--fixed-fps 24`. The script times 20 rendered frames in Rose Market before staging a witnessed attack and a guard response.
 
 The resident suite checks skin combinations, active recoil, the flee cycle, weapon swing, shield catch, retreat, injury and recovery on the actual gameplay actors. It stages the guard at two metres for the final two counters. Use `-- capture` after tests/crowd.gd to save every frame. The recording is a fixed-step motion check, independent of GPU throughput.
+
+Run `tests/run.sh school` for the watch school. It stages an approach to each patrol and uses game controls for the actual bouts, then checks a repeat, a retreat and a loss. No health or fines should change.
