@@ -8,6 +8,7 @@ var pos:Vector3:
 var points={}
 var people={}
 var portals={}
+var compact=preload("res://compact.gd").new()
 var queen
 var temple
 var stone
@@ -60,6 +61,7 @@ func doorway(key,x,z,to,leave,back):
  portals[tag]=[back,PI]
 func init(game):
  g=game
+ compact.init(self)
  s.merge({"camp":g.START,"ink":false,"pledge":"","mirror":[0,0,0],"hearth":0,"ritual":0,"hush":false,"hark":false,"secret":false,"omen":false,"spared":false,"letters":0,"smith":false,"archive":false,"seal":false,"lake":false,"relief":false,"hp_table":{},"sky":false,"forge":false,"duel":false,"ledger":false,"stone":false,"rescue":0})
  doorway("Hart’s Rest inn",-10,115,pt(400,4),"the inn",pt(-10,112.65))
  doorway("Archive of Thoth",-120,130,pt(450,4),"the archive",pt(-120,127.65))
@@ -136,6 +138,7 @@ func init(game):
   if p.x>69 and p.z==18:sun.rotation.y=PI/2
   g.add_child(sun)
 func hostile(f):
+ if f.title in compact.guards:return compact.hostile(f)
  if f.role=="Queen":return s.duel and s.stage==10
  return f.role=="Homunculus" and s.stage<12
 func power():return g.climate.solar.bonus()+advanced_attack()+37+int(s.smith)*15+int(s.stage>=7)*8+int(s.stage>=10)*11
@@ -146,6 +149,7 @@ func stash():
  s.hp_table=table
  s.endurance=g.you.energy
 func sync():
+ compact.sync()
  if s.duel:qtimer=2.2
  for f in g.cast:
   if s.hp_table.has(f.title):
@@ -193,7 +197,7 @@ func retire_queen():
  qmark.hide()
 func liberate():
  for f in g.cast:
-  if f.role=="Homunculus":
+  if f.role=="Homunculus" and f.title not in compact.guards:
    f.attack=-1.;f.body.velocity=Vector3.ZERO
    if f.hp>0:
     var blade=f.rig.find_child("Blade",true,false)
@@ -214,6 +218,7 @@ func focus_at(p,current,r):
 
 
 func use(t):
+ if compact.use(t):return true
  if shrines.has(t):pray(t);return true
  if portals.has(t):
   if t=="Palace doors" and s.stage<3:
@@ -354,11 +359,12 @@ func use(t):
 func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
+ if compact.choice(k):return true
  if g.menu=="coronation" and k in [KEY_E,KEY_ENTER] and not crowned():
   s.realm="Heliopolis"
   transfer_crown()
   g.sound("sign",-5)
-  page("King of Heliopolis","You lift the crown. The square falls quiet.\n“I give this land back the name it bore before the conquest.\nFrom this day, our kingdom shall be called Heliopolis.”\n\nAn old woman by the ovens says it first.\nBy the time the echo reaches the river, everyone is saying it.\n\n"+g.instruction("E   ","Tap Continue   ·   ")+("Return to the square" if s.has("hearing") else "Issue your first decree"),"proclaimed")
+  page("Crimson King of Heliopolis","You lift the crown. The square falls quiet.\n“I give this land back the name it bore before the conquest.\nFrom this day, our kingdom shall be called Heliopolis.”\n\nAn old woman by the ovens says it first.\nBy the time the echo reaches the river, everyone is saying it.\n\n"+g.instruction("E   ","Tap Continue   ·   ")+("Return to the square" if s.has("hearing") else "Issue your first decree"),"proclaimed")
   g.write_save();return true
  if g.menu=="proclaimed" and k in [KEY_E,KEY_ENTER]:
   if s.has("hearing"):g.screen("")
@@ -397,6 +403,7 @@ func choice(k):
 
 func goal():
  var stage=s.stage
+ if pos.x>525 or (compact.active() and pos.x<250):return compact.goal()
  if stage==13 and pos.x<250 and (not crowned() or not s.has("hearing")):return ["First decree" if crowned() else "Meet Iven",people["Iven • Crimson King"].body.position]
  var destination=["","","","Hart’s Rest inn","Archive of Thoth","Read the conquest stele","Draw the sun","Orchard workshop","Palace doors","The furnace","Ysabet • Black Queen","Iven • Crimson King","Leave the palace","Lieutenant Vey"][stage]
  if pos.x>250:
@@ -429,6 +436,7 @@ func clock_text():
  var h=g.climate.hour
  return "%02d:%02d   ·   "%[int(h),int(fmod(h,1.)*60)]+["Clear","Rain","Thunderstorm"][g.climate.weather]
 func journal():
+ if compact.active():compact.journal();return
  var hint={0:g.instruction("H   Controls      M   Roads      T   Wait six hours","More for controls and rest   ·   Map for roads"),1:"The south bridge has no lock. The north bridge has a winch.",2:"Bring the cloth back to Rose Market.",3:"Look for a sun over the door on the south side of the village.",4:"The lake bridge runs west from Hart’s Rest.",5:"Keep west at the bend above the reeds.",6:"Dawn I   ·   Zenith II   ·   Dusk III. "+g.instruction("Turn each mirror with E","Tap Use at each mirror")+".",7:"Take the high road east to the orchards, then turn south.",8:"Pass the two jesters, then turn left.",9:"Black ink, white water, yellow sun, red flame.",10:"A ledger and playbill in the east may spare blood. Ask both jesters.",11:"The Stone draws out the wax.",12:"Take the southern doors.",13:"Hush and Hark still leave the third bow empty."}
  var task=steps[s.stage]
  if s.stage==13:
@@ -448,6 +456,7 @@ func wait_hours():
  g.climate.set_conditions(fmod(g.climate.hour+6.,24.),g.climate.weather)
  g.say(clock_text());g.write_save()
 func tick(dt):
+ compact.tick()
  if blessing()=="Tide" and pos.x<250 and g.climate.weather>0 and not combat_near:
   g.you.hp=minf(100.,g.you.hp+dt*1.8)
  temple.visible=pos.distance_squared_to(temple.position)<13225
