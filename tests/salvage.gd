@@ -63,10 +63,15 @@ func _initialize():
  c.shift(t.at(2,0,0))
  t.charge=.1;t.tick(.02)
  check(t.marker.visible,"storm warning")
+ check(t.countdown.scale.x<.2,"closing warning")
+ s.mute_flash=true
  g.you.dodge=.2;t.tick(.1)
+ check(not t.bolt.visible,"no flash setting")
+ s.mute_flash=false
  check(g.you.hp==100,"dodge storm")
  g.you.dodge=-1.;g.you.hp=10
  t.charge=.1;t.tick(.11)
+ check(t.bolt.visible,"strike visible")
  check(g.you.hp==100 and c.pos.distance_to(s.camp)<.1 and s.brine==8,"storm death and refuge")
  t.foes[t.GALE].hp=0
  c.use(t.SEAL)

@@ -37,6 +37,9 @@ var lines=[]
 var crews=[]
 var vanes=[]
 var marker
+var countdown
+var bolt
+var afterglow=0.
 var charge=0.
 var warning=false
 var last=-1
@@ -110,6 +113,26 @@ func build(game):
  marker.mesh.inner_radius=2.7;marker.mesh.outer_radius=2.89;marker.mesh.rings=36;marker.mesh.ring_segments=6
  marker.material_override=g.city.mats.flame;marker.cast_shadow=0;g.add_child(marker)
  marker.hide()
+ countdown=MeshInstance3D.new()
+ countdown.mesh=marker.mesh
+ countdown.material_override=g.city.mats.lit
+ countdown.cast_shadow=0
+ marker.add_child(countdown)
+ # Single static broken stroke. No light source, flicker or screen pulse.
+ bolt=MeshInstance3D.new()
+ var shape=SurfaceTool.new()
+ shape.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var trail=[Vector3.ZERO,Vector3(.16,1,.09),Vector3(-.21,2,.12),Vector3(.39,3.3,-.27),Vector3(.01,4.6,.1),Vector3(1.1,7,.2),Vector3(.75,8.2,-.46),Vector3(2.1,13,.2)]
+ for j in range(1,trail.size()):
+  for axis in [Vector3.RIGHT,Vector3.FORWARD]:
+   var edge=axis*.048
+   for idx in [0,1,2,2,1,3,2,1,0,3,1,2]:
+    shape.add_vertex(trail[j-1+int(idx/2)]+(edge if idx%2 else -edge))
+ shape.generate_normals()
+ bolt.mesh=shape.commit()
+ bolt.material_override=g.city.mats.lit
+ bolt.cast_shadow=0
+ g.add_child(bolt);bolt.hide()
 
 func sync():
  s.merge({"brine":0,"floats":[],"unlocked":[],"signal":0,"cargo":"","salt_law":"","ransom":false,"crew":""})
@@ -159,6 +182,9 @@ func tick(dt):
  if c.pos.distance_squared_to(at(3,0,12))<900:
   for person in crews:
    if person.visible:person.player.advance(dt)
+ if bolt.visible:
+  afterglow-=dt
+  if afterglow<=0.:bolt.hide()
  var boss=foes[GALE]
  if not hostile(boss) or boss.hp<=0 or c.pos.distance_to(boss.body.position)>14.:
   marker.hide();warning=false;charge=2.45
@@ -168,10 +194,15 @@ func tick(dt):
   warning=true;marker.position=c.pos+Vector3.UP*.09;marker.show();g.sound("scrape-2",-10)
   g.say("Lightning   ·   Leave the ring")
  if warning:
-  marker.scale.y=1.+3.*(1.-charge/1.21)
+  var fraction=clampf(charge/1.21,.035,1.)
+  countdown.scale=Vector3(fraction,1.,fraction)
+  marker.scale.y=1.+1.7*(1.-fraction)
  if charge<=0.:
   marker.hide();warning=false;charge=2.83 if boss.hp<300 else 4.1
   boss.wait=1.06;boss.attack=-1.
+  g.say("Lightning passed   ·   Gale is recovering");g.ttl=1.05
+  if not s.get("mute_flash",false):
+   bolt.position=marker.position;bolt.show();afterglow=.18
   g.sound("bfh1_metal_hit_04",-8)
   if marker.position.distance_to(c.pos)<2.86 and g.you.dodge<0:
    g.you.hp-=26;g.you.hurt=1.
