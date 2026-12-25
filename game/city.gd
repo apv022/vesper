@@ -28,7 +28,8 @@ func paint(key,col,file="",size=3.0,shine=0.0):
  mats[key]=m
 
 func put(key,p,d,c,rot=Vector3.ZERO):
- var tag=key+"|"+c+"|"+str(floori((p.x+18)/36))+"|"+str(floori((p.z+18)/36))
+ var cell=12 if key=="cask" else 36
+ var tag=key+"|"+c+"|"+str(floori(p.x/cell+.5))+"|"+str(floori(p.z/cell+.5))
  if not piles.has(tag): piles[tag]=[]
  piles[tag].append(Transform3D(Basis.from_euler(rot).scaled_local(d),p))
 func b(p,d,c,rot=Vector3.ZERO):put("box",p,d,c,rot)
@@ -181,6 +182,11 @@ func build():
  water.position=Vector3(26,-1.7,0);water.material_override=ShaderMaterial.new()
  water.material_override.shader=load("res://water.gdshader")
  add_child(water)
+var fine=[]
+func detail(economy):
+ for pair in fine:
+  pair[0].visibility_range_end=pair[1] if economy else 67.
+  pair[0].visibility_range_end_margin=1. if economy else 5.
 func flush():
  for tag in piles:
   var mm=MultiMesh.new()
@@ -192,6 +198,12 @@ func flush():
   if tag.split("|")[1] in ["black","lit","gold","leaf","berry","linen","sea","flame"]:ob.cast_shadow=0
   ob.visibility_range_end=115. if tag.split("|")[1] in ["wall","roof","cut","road"] else 67.
   ob.visibility_range_end_margin=5.
+  var material=tag.split("|")[1]
+  if material=="cask":fine.append([ob,23.])
+  if material in ["berry","leaf","flame","iron","gold","black","oak"]:fine.append([ob,39.])
+  var bounds=piles[tag][0]*mm.mesh.get_aabb()
+  for tr in piles[tag]:bounds=bounds.merge(tr*mm.mesh.get_aabb())
+  mm.custom_aabb=bounds
   add_child(ob)
  piles.clear()
 

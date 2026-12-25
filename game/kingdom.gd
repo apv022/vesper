@@ -308,6 +308,9 @@ func dress():
   var mm=MultiMesh.new()
   mm.mesh=wood[key];mm.transform_format=MultiMesh.TRANSFORM_3D;mm.instance_count=groups[tile].size()
   for i in mm.instance_count:mm.set_instance_transform(i,groups[tile][i])
+  var bounds=groups[tile][0]*mm.mesh.get_aabb()
+  for tr in groups[tile]:bounds=bounds.merge(tr*mm.mesh.get_aabb())
+  mm.custom_aabb=bounds.grow(.42)
   ob.multimesh=mm
   ob.visibility_range_end=43 if key=="grass" else 74 if key=="stone" else 126
   if key in ["stone","grass"]:ob.cast_shadow=0

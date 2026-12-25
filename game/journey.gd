@@ -125,6 +125,7 @@ func _ready():
 func quality():
  kingdom.ground.set_shader_parameter("economy",low)
  get_viewport().scaling_3d_scale=.68 if low else 1.
+ city.detail(low)
  for node in get_children():
   if node is DirectionalLight3D:node.shadow_enabled=not low
  for f in cast:
@@ -208,6 +209,12 @@ func update_cam(dt=0.):
  boom=limit if dt==0 or boom>limit else lerpf(boom,limit,1.-exp(-9.*dt))
  cam.position=pivot.direction_to(want)*boom+pivot
  cam.rotation=Vector3(tilt,yaw,0)
+ # The palace and city blocks close the northern sightline. Ease out to
+ # the landscape range before a view opens across the water or a gate.
+ if low:
+  var street=(1.-smoothstep(4.,13.,absf(pivot.x)))*(1.-smoothstep(19.,29.,absf(pivot.z)))
+  var north=smoothstep(.68,.99,rot.z.z)
+  cam.far=lerpf(93.,clampf(pivot.z+42.,36.,72.),street*north)
  you.rig.visible=cam.position.distance_to(pivot)>.68
 func say(text):
  toast=text;ttl=4.
@@ -499,8 +506,14 @@ func motion(f,dt):
  var speed=0.
  if f!=you:
   var distance=body.position.distance_squared_to(you.body.position)
-  f.rig.visible=distance<1024
+  var visible_here=distance<1024
+  if f.rig.visible!=visible_here:f.rig.visible=visible_here
   if distance>1600:return
+  # Dormant residents have no active contact or scheduled travel. They
+  # wake on approach, a threat, a shift change or displacement.
+  if distance>100 and f.has("ward") and not f.angry and f.fear<=0. and f.hp>0 and body.is_on_floor() and body.velocity.length_squared()<.0001 and f.attack<0 and f.wait<=0 and f.hurt<=0 and f.dodge<0 and f.start==f.end and body.position.distance_squared_to(f.to)<.15 and not f.has("lantern"):
+   if Engine.get_physics_frames()%4:return
+   dt*=4.
  f.wait=max(0.,f.wait-dt);f.hurt=max(0.,f.hurt-3*dt)
  if f==you:
   f.guard=(touch_guard or down(KEY_Q)>0 or (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))) and f.dodge<0 and f.attack<0
@@ -576,7 +589,8 @@ func motion(f,dt):
    laststep=int(f.stride/PI)
    sound("0%d-footstep"%(1+laststep%3),-12)
   if body.position.y< -4.:respawn()
- if low and f!=you and body.position.distance_squared_to(you.body.position)>144:
+ if f!=you and not f.rig.visible:return
+ if low and f!=you and dt<.03 and body.position.distance_squared_to(you.body.position)>100:
   if Engine.get_physics_frames()%2:return
   dt*=2.
  if f.has("ward"):
