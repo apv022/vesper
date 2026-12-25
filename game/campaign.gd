@@ -185,6 +185,7 @@ func camp(p):
  s.camp=p
  g.you.hp=100;g.you.energy=100
 func shift(p,facing=0.):
+ g.buffered_strike=0.;g.you.pose.reset_motion()
  g.you.body.position=p;g.you.body.velocity=Vector3.ZERO;g.yaw=facing;g.tilt=-.1;g.you.body.rotation.y=facing+PI
  g.you.attack=-1.;g.you.dodge=-1.;g.update_cam()
 func recover(heal):

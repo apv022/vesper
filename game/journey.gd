@@ -34,6 +34,7 @@ var state={"coins":4,"witch":0,"fare":false,"bread":1,"stage":0,"pass":false,"si
 var toad
 var gate
 var ray
+var buffered_strike=0.
 var roll_dir=Vector3.ZERO
 var laststep=0
 var paused_capture=false
@@ -379,11 +380,16 @@ func movement():
 func roll():
  var cost=12 if story.blessing()=="Feather" else 22
  if you.dodge>=0 or you.energy<cost or you.attack>=0 or not you.body.is_on_floor():return
- you.dodge=0.;you.energy-=cost;roll_dir=movement()
+ buffered_strike=0.
+ you.dodge=0.;you.energy-=cost;roll_dir=movement().normalized()
  if roll_dir==Vector3.ZERO:roll_dir=you.body.basis.z
  you.body.rotation.y=atan2(roll_dir.x,roll_dir.z)
 func strike():
+ if you.attack>=.79 or you.dodge>=.82:
+  buffered_strike=.155
+  return
  if you.attack>=0 or you.dodge>=0 or you.energy<15:return
+ buffered_strike=0.
  you.energy-=15;you.attack=0.
  var dir=Vector3.FORWARD.rotated(Vector3.UP,yaw)
  var nearest=3.05
@@ -395,7 +401,7 @@ func strike():
  you.body.rotation.y=atan2(dir.x,dir.z);sound("scrape-2",-19)
 func respawn(heal=true):
  you.body.position=state.get("camp",START);story.recover(heal);you.body.velocity=Vector3.ZERO;yaw=0.;tilt=-.017
- you.attack=-1.;you.dodge=-1.
+ you.attack=-1.;you.dodge=-1.;buffered_strike=0.;you.pose.reset_motion()
  if heal:you.hp=100;you.energy=100;say("You wake at the last refuge.")
 func can_hit(a,b):
  var d=b.body.position-a.body.position
@@ -406,6 +412,7 @@ func contact(f):
   for other in cast:
    if story.hostile(other) and other.hp>0 and can_hit(f,other):
     other.hp-=story.power();other.hurt=1.
+    other.pose.impact(other.body.to_local(f.body.position).x,false)
     hit_confirm=.19
     if other.role!="Queen" and other.title!=story.compact.WARDEN:
      other.attack=-1.;other.wait=.47
@@ -417,7 +424,9 @@ func contact(f):
      state.coins+=4;say(other.title+" defeated   ·   4 copper");write_save()
  elif story.hostile(f) and can_hit(f,you) and you.dodge<0:
   var cost=6 if story.blessing()=="Watch" else 13
-  if you.guard and you.energy>=cost:
+  var blocked=you.guard and you.energy>=cost
+  you.pose.impact(you.body.to_local(f.body.position).x,blocked)
+  if blocked:
    you.energy-=cost;sound("bfh1_metal_hit_02");f.wait=1.8;hit_confirm=.24
   else:
    you.hp-=32 if f.role=="Queen" or f.title==story.compact.WARDEN else 24;you.hurt=1.;sound("bfh1_wood_hit_01")
@@ -435,6 +444,9 @@ func motion(f,dt):
  f.wait=max(0.,f.wait-dt);f.hurt=max(0.,f.hurt-3*dt)
  if f==you:
   f.guard=(touch_guard or down(KEY_Q)>0 or (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))) and f.dodge<0 and f.attack<0
+  if buffered_strike>0:
+   buffered_strike=maxf(0.,buffered_strike-dt)
+   if f.attack<0 and f.dodge<0 and not f.guard:strike()
   dir=movement()
   var run=(touch_run or down(KEY_SHIFT)>0) and f.energy>2 and dir.length()>.2 and not f.guard
   speed=(8. if story.blessing()=="Wings" and not story.combat_near else 6.55) if run else (2.22 if f.guard else 3.83)
@@ -469,7 +481,15 @@ func motion(f,dt):
   if prev<.43 and f.attack>=.43:contact(f)
   if f.attack>=1:f.attack=-1.;f.wait=maxf(f.wait,.52 if f.title==story.compact.WARDEN else .77)
  var vel=body.velocity
- vel.x=move_toward(vel.x,dir.x*speed,dt*38);vel.z=move_toward(vel.z,dir.z*speed,dt*38)
+ var horizontal=Vector2(vel.x,vel.z)
+ var wanted=Vector2(dir.x,dir.z)*speed
+ var rate=27. if f==you else 19.
+ if horizontal.dot(wanted)<0.:rate=43.
+ elif wanted.length_squared()<horizontal.length_squared():rate=36.
+ if f.dodge>=0:rate=65.
+ elif not body.is_on_floor():rate*=.53
+ horizontal=horizontal.move_toward(wanted,dt*rate)
+ vel.x=horizontal.x;vel.z=horizontal.y
  vel.y=max(vel.y-15*dt,-19)
  body.velocity=vel;body.move_and_slide()
  f.shadow.visible=body.is_on_floor()
@@ -485,7 +505,9 @@ func motion(f,dt):
    laststep=int(f.stride/PI)
    sound("0%d-footstep"%(1+laststep%3),-12)
   if body.position.y< -4.:respawn()
- if f.pose and f.rig.visible:f.pose.apply(f.rig,time,f.stride,actual,f.attack,f.guard,f.dodge,f.hurt,not body.is_on_floor(),f.hp<=0)
+ if f.pose and f.rig.visible:
+  f.pose.drive(body,dt)
+  f.pose.apply(f.rig,time,f.stride,actual,f.attack,f.guard,f.dodge,f.hurt,not body.is_on_floor(),f.hp<=0)
  if f.get("cloak"):
   var tuck=sin(PI*maxf(0.,f.dodge))
   f.cloak.rotation.x=lerpf(f.cloak.rotation.x,.073+.038*actual+.036*sin(time*3)+.026*sin(f.stride),1-exp(-8*dt))

@@ -14,6 +14,69 @@ var _fall := 0.0
 var _flight := 0.0
 var _pace := 0.0
 var _motion := 0.0
+var _drive := Vector2(0,1)
+var _inertia := Vector2.ZERO
+var _last_velocity := Vector3.ZERO
+var _land := 0.0
+var _impact := 0.0
+var _impact_speed := 0.0
+var _side := 1.0
+var _parry := 0.0
+var _incline := 0.0
+
+func reset_motion() -> void:
+	_last_velocity = Vector3.ZERO
+	_inertia = Vector2.ZERO
+	_land = 0.0
+	_flight = 0.0
+	_impact = 0.0
+	_impact_speed = 0.0
+	_parry = 0.0
+	_pace = 0.0
+	_motion = 0.0
+
+func impact(local_x: float, blocked: bool) -> void:
+	_side = -1. if local_x < 0 else 1.
+	if blocked:
+		_parry = 1.
+	else:
+		_impact_speed = 39.
+
+func drive(body: CharacterBody3D, dt: float) -> void:
+	var inverse := body.basis.transposed()
+	var velocity := body.get_real_velocity()
+	var local := inverse * velocity
+	var travel := Vector2(local.x, local.z)
+	var delta := inverse * (velocity - _last_velocity)
+	var accel := Vector2(delta.x,delta.z)/maxf(.001,dt)
+	_inertia = _inertia.lerp(accel.limit_length(36.) / 36.,1.-exp(-12.*dt))
+	if travel.length() > .1:
+		_drive = _drive.lerp(travel.normalized(),1.-exp(-22.*dt))
+	var slope := 0.
+	if body.is_on_floor():
+		slope = -(inverse * body.get_floor_normal()).z
+		if _last_velocity.y < -3.:
+			_land = minf(1.,-_last_velocity.y*.14)
+	_incline = lerpf(_incline,slope,1.-exp(-12.*dt))
+	_last_velocity = velocity
+	_land *= exp(-9.*dt)
+	_parry *= exp(-8.*dt)
+	# Analytic critically damped response. A contact adds velocity, not
+	# an instantaneous rotation of the shoulders or the head.
+	var rate := 15.
+	var b := _impact_speed+rate*_impact
+	var decay := exp(-rate*dt)
+	_impact = (_impact+b*dt)*decay
+	_impact_speed = (_impact_speed-rate*b*dt)*decay
+
+func _plant(angle: float, run: float) -> float:
+	# A planted boot travels backward at ground speed. Use a smooth return
+	# through swing and a short blend at each change of support.
+	var t := fposmod(angle,TAU)/PI
+	var linear := 1.-2.*t if t<=1. else 2.*smoothstep(1.,2.,t)-1.
+	var travel := lerpf(.458,.578,run)*linear
+	return lerpf(cos(angle)*lerpf(.4,.71,run),asin(travel/.94),.78)
+
 
 func _bind(model: Node3D) -> void:
 	_bound = model
@@ -63,13 +126,14 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 	var walk := gait * (1.0 - .52 * action - .33 * block)
 	var phase := cos(stride)
 	var breath := sin(clock * 2.45) * (1.0 - gait) * (1.0 - collapse)
-	var recoil := smoothstep(0, 1, hit) * (1.0 - collapse)
+	var recoil := maxf(.21*hit, _impact) * (1.0 - collapse)
 	var catch := _window(attack, .645, .76, .795, 1.0)
 	var lean := .036 + .16 * run * walk + .14 * block + .24 * blow + .18 * after - .073 * catch - .18 * recoil + .42 * tuck
-	var twist := -.116 * phase * walk - .63 * wind + .27 * blow + .58 * after + .23 * block + .18 * recoil
-	var bank := .052 * sin(stride) * walk + .10 * wind - .13 * after + .17 * recoil
+	lean += (.16*_inertia.y + .21*_incline + .19*_land - .14*_parry)*(1.-tuck)*(1.-collapse)
+	var twist := -.116 * phase * walk - .63 * wind + .27 * blow + .58 * after + .23 * block + .26 * recoil * _side + .12*_parry
+	var bank := .052 * sin(stride) * walk + .10 * wind - .13 * after + .16 * recoil * _side - .22*_inertia.x*(1.-tuck)
 	var bob := .005 * breath - .059 * block - .065 * wind - .033 * after - .07 * recoil
-	bob += (.038 * sin(2 * stride) + .021 * run) * gait
+	bob += (-.027 * cos(2 * stride) + .031 * run) * gait - .087*_land - .052*_parry
 	# Rotate around the pelvis. Ground travel belongs to the game controller.
 	var centre := Vector3(0, .92, 0)
 	var rotation := Basis.from_euler(Vector3(lean + spin - 1.60 * collapse, twist * (1.0 - tuck), bank))
@@ -84,7 +148,9 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 		var step: float = i * phase
 		var swing: float = maxf(0.0, -sin(stride) * i)
 		var knee := (.43 + .95 * run) * swing * gait + .14 * gait + (.12 - .11 * step) * gait * run + .38 * block
-		var thigh := -step * (.40 + .31 * run) * walk - .59 * knee - lean
+		var contact := _plant(stride + (0. if left else PI),run)
+		knee += .32*_land + .17*_parry + .21*maxf(0.,-_inertia.y)
+		var thigh := -contact * _drive.y * walk - .59 * knee - lean
 		thigh += (.26 if left else -.3) * (wind + block) + (-.28 if left else .27) * (blow + after)
 		thigh += (-.83 if left else .34) * _flight
 		knee += (.57 if left else 1.09) * _flight
@@ -97,6 +163,7 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 		if not _jointed:
 			thigh -= .07 * swing * gait
 		var spread: float = i * (.024 + .105 * block + .097 * action + .13 * collapse)
+		spread += .72*contact*_drive.x*walk
 		_set_pose("Leg" + side, Vector3(thigh, -.89 * twist, spread - bank))
 		_set_pose("Shin" + side, Vector3(knee, 0, 0))
 		var curl := -.07 - .99 * run * walk - .14 * walk - .49 * _flight
@@ -115,8 +182,8 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 			curl = lerpf(curl, -.96, wind)
 			curl = lerpf(curl, -.11, blow + after)
 			curl = lerpf(curl, -1.41, block)
-		arm.x += .36 * recoil
-		arm.z += i * .26 * recoil
+		arm.x += .36 * recoil + .29*_parry
+		arm.z += i * (.26 * recoil + .16*_parry)
 		if not _jointed:
 			arm.x += curl * .39
 		arm = arm.lerp(Vector3(-1.53, .15 * i, i * .32), tuck)
@@ -143,6 +210,7 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 		aim = aim.lerp(Vector3(.07, -.045, 1), blow)
 		aim = aim.lerp(Vector3(.93, -.39, .36), after)
 		aim = aim.lerp(Vector3(.53, .89, .18), block)
+		aim = aim.lerp(Vector3(-.18, .88, .39), _parry)
 		aim = aim.lerp(Vector3(-1, .04, .07), tuck)
 		aim = aim.lerp(Vector3(-.93, 0, .35), collapse)
 		var target := hand.transposed() * aim.normalized()
