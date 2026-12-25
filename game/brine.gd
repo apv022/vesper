@@ -102,12 +102,7 @@ func build(game):
   var f=g.actor("Homunculus",row[1],row[0],PI)
   f.hp=row[2];f.brine=true
   if f.title in [TITHE,GALE]:
-   g.armour(f,false);f.rig.scale*=1.13 if f.title==TITHE else 1.22
-   if f.title==GALE:
-    var crest=BoneAttachment3D.new();crest.bone_name="Head";f.plate.bones.add_child(crest)
-    for j in range(-3,4):
-     var fin=piece(Vector3(.045*j,.34-.01*j*j,0),Vector3(.028,.19,.036),"gold")
-     fin.reparent(crest,false);fin.rotation.z=-j*.19
+   preload("res://duelist.gd").new().equip(f,"Tide" if f.title==TITHE else "Beacon")
   foes[f.title]=f;c.people[f.title]=f
  marker=MeshInstance3D.new();marker.mesh=TorusMesh.new()
  marker.mesh.inner_radius=2.7;marker.mesh.outer_radius=2.89;marker.mesh.rings=36;marker.mesh.ring_segments=6
@@ -199,7 +194,7 @@ func tick(dt):
   marker.scale.y=1.+1.7*(1.-fraction)
  if charge<=0.:
   marker.hide();warning=false;charge=2.83 if boss.hp<300 else 4.1
-  boss.wait=1.06;boss.attack=-1.
+  boss.wait=1.06;boss.rig.stagger(boss,false)
   g.say("Lightning passed   ·   Gale is recovering");g.ttl=1.05
   if not s.get("mute_flash",false):
    bolt.position=marker.position;bolt.show();afterglow=.18

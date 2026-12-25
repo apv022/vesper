@@ -5,7 +5,7 @@ export XDG_DATA_HOME="$(mktemp -d "${TMPDIR:-/tmp}/vesper-test-XXXXXXXX")"
 echo "Disposable saves in $XDG_DATA_HOME"
 suite=${1:-roads}
 case "$suite" in
-  campaign|lamplight|water|salvage|roads|branches|sandbox|lamps|school|dusk) set -- ;;
+  campaign|lamplight|weapons|water|salvage|roads|branches|sandbox|lamps|school|dusk) set -- ;;
   capes) exec "${GODOT:-godot}" --headless --path game --fixed-fps 24 --script "$PWD/tests/capes.gd" ;;
   east|west) set -- "$suite"; suite=convoy ;;
   south) suite=roads; set -- south ;;

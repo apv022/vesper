@@ -489,12 +489,13 @@ func contact(f):
    you.pose.impact(you.body.to_local(f.body.position).x,parry)
    sound("bfh1_metal_hit_02");hit_confirm=.15
    society.school.score("Block" if parry else "Touch")
- elif story.hostile(f) and can_hit(f,you) and you.dodge<0:
+ elif story.hostile(f) and (f.rig.crosses(you) if f.has("duelist") else can_hit(f,you)) and you.dodge<0:
   var cost=6 if story.blessing()=="Watch" else 13
   var blocked=you.guard and you.energy>=cost
   you.pose.impact(you.body.to_local(f.body.position).x,blocked)
   if blocked:
    you.energy-=cost;sound("bfh1_metal_hit_02");f.wait=1.8;hit_confirm=.24
+   if f.has("duelist"):f.rig.stagger(f,true)
   else:
    you.hp-=32 if f.role=="Queen" or f.title==story.compact.WARDEN else 24;you.hurt=1.;sound("bfh1_wood_hit_01")
    if you.hp<=0:respawn()
@@ -564,7 +565,10 @@ func motion(f,dt):
   if f.title==story.brine.GALE:period=1.34 if f.hp>300 else 1.02
   f.swing_time=period
   f.attack+=dt/period
-  if prev<.43 and f.attack>=.43:contact(f)
+  if f.has("duelist"):
+   f.rig.swing(f,prev,dt)
+   if f.attack>=f.rig.cue and not f.rig.spent:contact(f)
+  elif prev<.43 and f.attack>=.43:contact(f)
   if f.attack>=1:f.attack=-1.;f.wait=maxf(f.wait,.52 if f.title==story.compact.WARDEN else .77)
  var vel=body.velocity
  var horizontal=Vector2(vel.x,vel.z)
@@ -599,6 +603,9 @@ func motion(f,dt):
   if f.rig.visible:
    f.rig.animate(f,dt,actual,target==f.title)
    if f.has("lantern"):f.lantern.sway(f,dt,time,state.oil_law=="Full measure")
+  return
+ if f.has("duelist"):
+  f.rig.animate(f,dt,actual)
   return
  if f.has("plate") and f.rig==f.plate.model:
   if f.rig.visible:f.plate.update(f,dt,actual)
@@ -639,8 +646,9 @@ func focus():
  var danger=""
  for f in cast:
   if story.hostile(f) and f.hp>0 and p.distance_to(f.body.position)<5.8:
-   if f.attack>=0 and f.attack<.43:windup=f.attack/.43
-   danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Shield up" if f.guard else "Evade!" if windup>=0 else "Recovering" if f.attack>.54 or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
+   var cue=f.rig.cue if f.has("duelist") else .43
+   if f.attack>=0 and f.attack<cue:windup=f.attack/float(cue)
+   danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Shield up" if f.guard else "Evade!" if windup>=0 else "Recovering" if f.attack>=cue or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
    break
  if society.school.rival!="":danger=society.school.hint()
  if society.armed and danger=="":danger="Residents at risk   ·   "+instruction("G","More → Watch")

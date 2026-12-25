@@ -51,3 +51,7 @@ Marketfolk adult wardrobe, original skinned outfits, movements and props from th
 The [dry mud field](https://polyhaven.com/a/dry_mud_field_001) by Rob Tuytel and Rico Cilliers supplies 1K diffuse and OpenGL normal maps. The [rocky coast](https://polyhaven.com/a/coast_sand_rocks_02) by Rob Tuytel supplies a 1K diffuse layer. Both are [Poly Haven CC0](https://polyhaven.com/license) scans. See art-sources.tsv for the original URLs and verified MD5 digests. The economy cask reuses James Ray Cock's credited Wine Barrel 01 maps. Its 660 triangles were derived from the existing reduced model in Blender 4.3.2 with a 0.05 mm weld, a 0.25 collapse ratio and mesh validation.
 
 Road distance fields, gravel, grass geometry, salt crust shading, wreckage, chain hoists, storm signals and lift mechanisms are original Vesper work. The freed crews and ward residents use the Marketfolk wardrobe and its baked animation. No music was added.
+
+## Breakwater and the royal inquiries
+
+The Collector and Gale use the original Vesper Breakwater armor, Tide and Beacon equipment, and baked motion clips. See art/breakwater/README.md for the artist, rig and texture notes, editable Blender source and timings. The campaign clock, collision, underworks, counting house and environmental effects are original Vesper code. No additional sound recordings or music are used.
