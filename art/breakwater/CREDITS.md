@@ -1,0 +1,8 @@
+# Breakwater credits and animation studies
+
+Original boss designs, geometry, motion, gallery, capture and scripts follow Vesper's [GNU AGPL v3.0](../../LICENSE). This addition uses the project's Ash Court surface maps and Warden and Marketfolk's bind transforms, geometry helpers and movement tracks. The gallery uses the existing Cormorant Garamond [font license](../../Font-License.txt) and [Godot](../../Godot-License.txt). No third-party characters, animations, music or footage were imported.
+
+- [Riot Games, Clarity in League](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/) and [the Project L character design study](https://www.riotgames.com/en/news/dev-illaoi-in-project-l) informed the silhouette test. Compare the one-sided shoulder mass and round grille against the twin vanes and broken sun circle at the same distance.
+- [Itay Keren, Boss Up, GDC 2018](https://media.gdcvault.com/gdc2018/presentations/Keren_Itay_BossUp.pdf) discusses clear hits, timing and movement space during encounters. Here the high hook and drawn-back spear signal different attack lanes. The trial shows their windups against a player silhouette.
+- [GDC Animation Bootcamp on anticipation and restricted timing](https://www.gdcvault.com/play/1020575/Animation-Bootcamp-Fluid-and-Powerful) informed the separation of the tell, contact, follow-through and recovery. The verification script checks for discontinuities at all three boundaries.
+- [Blender weight painting](https://docs.blender.org/manual/en/latest/sculpt_paint/weight_paint/introduction.html) describes vertex-group influence and normalization. The Blender helper checks normalized weights on every bound vertex. Inspect the layered skirt and elbows during deep bends before changing the gradients.
