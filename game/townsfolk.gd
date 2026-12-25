@@ -44,6 +44,26 @@ func build(game):
    var f=g.actor(["Citizen","Witch","Citizen","Guard","Witch","Citizen"][j],a,PEOPLE[w][j]+" • "+JOBS[j],PI if side>0 else 0.)
    f.route=[a,b,mid+Vector3(lane,0,-5.4*side)]
    register(f,w,j)
+ var coast=g.story.brine
+ for row in [[coast.COURIER,1],[coast.FIRE,1],[coast.BOAT,3]]:
+  register(g.story.people[row[0]],row[1],-1)
+ for town in 2:
+  var names=[["Hest","Isla","Dam","Vo","Ona","Perrin"],["Nim","Val","Enid","Ila","Jan","Orla"]][town]
+  for j in 6:
+   var side=1 if (j+town)%2 else -1
+   var x=side*(4.2+.7*(j/2))
+   var a=coast.at(town,x,-4.7+1.75*j)
+   var person=g.actor(["Citizen","Witch","Citizen","Guard","Witch","Citizen"][j],a,names[j]+" • "+JOBS[j],PI if side>0 else 0.)
+   person.route=[a,coast.at(town,x,-6.),coast.at(town,x,2.3)]
+   register(person,1+2*town,j)
+
+func stash():
+ var routines={}
+ for f in roll.values():
+  if f.has("route") or f.fear>0.:
+   routines[f.title]=[f.turn,f.wait,f.fear]
+ s.routines=routines
+
 func register(f,w,job):
  f.counter=0.;f.responses=0
  f.ward=w;f.job=job;f.angry=false;f.fear=0.;f.turn=1;f.duty=""
@@ -68,6 +88,9 @@ func sync():
  for f in roll.values():
   if f.hp<=0 and not s.beds.has(f.title):revive(f)
   f.angry=false;f.fear=0.
+  if s.get("routines",{}).has(f.title):
+   var data=s.routines[f.title]
+   f.turn=data[0];f.wait=data[1];f.fear=data[2]
 
 func now():
  return g.climate.solar.day*24.+g.climate.hour
@@ -134,15 +157,27 @@ func tick(dt):
     f.angry=false;f.guard=false;f.dodge=-1.;f.fear=0.;f.attack=-1.;f.body.position=f.home;f.duty=""
    continue
   if f.job==3 and not f.angry and d<11 and s.charges.has(WARDS[f.ward]) and clear_line(f.body.position,g.you.body.position):f.angry=true
-  if not f.has("route"):continue
+  if f.fear>0.:
+   var away=f.body.position-g.you.body.position
+   away.y=0.
+   f.escape=Vector3.ZERO
+   for angle in [0.,.79,-.79,1.57,-1.57]:
+    var dir=away.normalized().rotated(Vector3.UP,angle)
+    if clear_line(f.body.position,f.body.position+dir*1.78):
+     f.escape=dir
+     break
+   continue
+  if not f.has("route") or f.angry:continue
   var night_shift=g.climate.hour<6. or g.climate.hour>=19.
   var working=f.job==3 or night_shift==(f.job==1)
-  var goal=f.route[f.turn] if working else f.home
-  if goal.distance_to(f.body.position)<.53:
+  var break_hour=11+(f.rig.shift%3)
+  var resting=working and f.job not in [1,3] and floori(g.climate.hour)==break_hour
+  var goal=f.route[f.turn] if working and not resting else f.home
+  if working and not resting and goal.distance_to(f.body.position)<.53:
    f.turn=3-f.turn
    f.wait=.5 if f.job==3 else 1.6+f.job*.56
   f.to=goal
-  f.duty=("Lighting the street" if night_shift and f.job==1 else "On patrol" if f.job==3 else "Market shift") if working else "Off duty"
+  f.duty="Meal break" if resting else ("Lighting the street" if night_shift and f.job==1 else "On patrol" if f.job==3 else "Market shift") if working else "Off duty"
 
 func direction(f):
  var pos=f.body.position
@@ -151,7 +186,7 @@ func direction(f):
   var away=pos-g.you.body.position
   if away.length()>8 or pos.distance_to(f.home)>11:return Vector3.ZERO
   away.y=0.
-  return away.normalized()*4.1
+  return f.get("escape",away.normalized())*4.1
  if f.wait>0:return Vector3.ZERO
  var dest=f.to if f.has("route") else f.home
  if pos.distance_to(dest)<.39:return Vector3.ZERO

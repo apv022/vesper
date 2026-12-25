@@ -39,9 +39,20 @@ func _initialize():
  c.use(t.CRANK);c.use(t.LOCKS[0])
  check(s.unlocked.is_empty(),"invalid load")
  c.use(t.LOCKS[1]);c.use(t.LOCKS[0])
+ var porter=g.society.roll["Nim • porter"]
+ c.shift(t.at(1,0,0))
+ porter.turn=2;porter.fear=6.
  g.write_save()
  await boot()
  c=g.story;t=c.brine;s=g.state
+ porter=g.society.roll["Nim • porter"]
+ check(porter.turn==2 and porter.fear>0. and porter.duty=="Fleeing","flight interrupts route across reload")
+ check(t.crews[4].visible and not t.crews[0].visible,"rescued cages clear")
+ var ari=g.society.roll[t.BOAT]
+ ari.hp=0;g.society.incident(ari)
+ check(s.beds.has(ari.title) and g.society.talk(t.BOAT),"injured captain unavailable")
+ g.society.open();g.society.choice(KEY_3)
+ check(ari.hp==100 and not g.society.talk(t.BOAT) and porter.fear==0,"service restores captain and routes")
  check(s.brine==5 and s.unlocked==[1,0] and s.floats.size()==3,"reload rescue")
  c.use(t.LOCKS[2]);c.use(t.BOAT);c.choice(KEY_2)
  check(s.cargo=="safe" and not c.hostile(t.foes[t.BAILIFFS[0]]),"safe conduct")

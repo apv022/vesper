@@ -33,6 +33,7 @@ var s:
 var sites={}
 var foes={}
 var cages=[]
+var crews=[]
 var vanes=[]
 var marker
 var charge=0.
@@ -75,6 +76,16 @@ func build(game):
    var frame=piece(Vector3(0,h,0),Vector3(2.17,.16,2.17),"oak")
    frame.reparent(root,false)
   root.position=at(3,(i-1)*8,13);cages.append(root)
+  for side in [-1,1]:
+   var person=preload("res://marketfolk/citizen.gd").new()
+   root.add_child(person)
+   person.setup(["Traveler","Merchant","Mason"][i],person.ROLES[2*i+(1 if side>0 else 0)],"None")
+   person.position=Vector3(side*.37,.23,.15*side)
+   person.rotation.y=PI+side*.22
+   person.play_clip("Rest" if side<0 else "Look")
+   person.player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+   person.player.advance(.17*i)
+   crews.append(person)
   var vane=piece(at(4,6,5-i*4)+Vector3.UP*3.7,Vector3(2.9,.27,.32),"gold")
   vanes.append(vane)
   var q=[Vector2(-304,302),Vector2(-767,313),Vector2(-417,353)][i]
@@ -105,6 +116,7 @@ func sync():
  plaque.material_override=g.city.mats.gold if s.salt_law=="wages" else g.city.mats.sea
  for i in 3:
   cages[i].position.y=at(3,0,0).y+(4.5 if i in s.unlocked else 0.)
+  for j in 2:crews[2*i+j].visible=i not in s.unlocked
   vanes[i].rotation.z=.8 if i<s.signal else -.8
 
 func active():
@@ -140,6 +152,9 @@ func tick(dt):
    if p.distance_squared_to(c.pos)<19*19 and last!=i:
     last=i;c.caption=Basin.LABELS[i];c.until=g.time+3.
     if i in [0,1,5] and not c.combat_near:s.camp=at(i,0,-4)
+ if c.pos.distance_squared_to(at(3,0,12))<900:
+  for person in crews:
+   if person.visible:person.player.advance(dt)
  var boss=foes[GALE]
  if not hostile(boss) or boss.hp<=0 or c.pos.distance_to(boss.body.position)>14.:
   marker.hide();warning=false;charge=2.45

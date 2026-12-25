@@ -37,7 +37,7 @@ func _initialize():
      if part.begins_with("Gear") and part!="GearNoble":check(false,"closed cap over full hair")
    costumes[str(kit)]=true
  print("Residents ",w.roll.size()," distinct mesh sets ",costumes.size())
- check(w.roll.size()==44 and costumes.size()>13,"wardrobe diversity")
+ check(w.roll.size()==59 and costumes.size()>13,"wardrobe diversity")
  g.story.shift(t.home+Vector3(0,0,1.26))
  await frames(4)
  key(KEY_Z);await frames(41)

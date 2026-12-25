@@ -152,6 +152,7 @@ func hostile(f):
  return f.role=="Homunculus" and s.stage<12
 func power():return g.climate.solar.bonus()+advanced_attack()+37+int(s.smith)*15+int(s.stage>=7)*8+int(s.stage>=10)*11
 func stash():
+ g.society.stash()
  var table={}
  for f in g.cast:
   if f!=g.you:table[f.title]=[f.hp,f.body.position,f.to,f.body.rotation.y]

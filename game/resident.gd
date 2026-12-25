@@ -6,7 +6,7 @@ const WEAR=[
  ["Mason","Scholar","Noble","Guard","Merchant","Traveler"],
  ["Merchant","Traveler","Priest","Guard","Scholar","Mason"],
  ["Traveler","Noble","Merchant","Guard","Priest","Mason"]]
-const LOCAL={"Sela":"Noble","Bram":"Mason","Tavi":"Merchant","Daro":"Merchant","Giles":"Scholar","Pilot":"Traveler","Olin":"Priest","Miller":"Mason","Porter":"Traveler"}
+const LOCAL={"Leda • salt courier":"Traveler","Ner • kiln tender":"Mason","Ari • salvage captain":"Bandit","Sela":"Noble","Bram":"Mason","Tavi":"Merchant","Daro":"Merchant","Giles":"Scholar","Pilot":"Traveler","Olin":"Priest","Miller":"Mason","Porter":"Traveler"}
 var state=""
 var startle=0.
 var last_hit=0.
@@ -67,7 +67,7 @@ func animate(f,dt,speed,near):
   return
  elif f.angry:action="Idle"
  elif near:action="Talk" if f.job!=3 else "Look"
- elif f.duty=="Off duty":action="Rest"
+ elif f.duty in ["Off duty","Meal break"]:action="Rest"
  elif f.job==0:action="Carry"
  elif f.job==5 and role=="Mason":action="Work"
  elif f.job==2:action="Talk"
