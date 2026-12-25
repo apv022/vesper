@@ -45,7 +45,9 @@ func init(campaign):
  for row in [["Cinder",-287,-5],["Tithe",-404,-65],["Flood",-600,74],[WARDEN,-655,-110]]:
   var f=g.actor("Homunculus",c.pt(row[1],row[2],West.grade(row[1])+.05),row[0],1.57)
   f.hp=360 if row[0]==WARDEN else 162
-  if row[0]==WARDEN:f.rig.scale*=1.19
+  if row[0]==WARDEN:
+   f.rig.scale*=1.19
+   preload("res://regalia.gd").sentinel(f)
   guards.append(row[0])
   c.people[row[0]]=f
  # The two carved channels visibly record the player's water judgment.

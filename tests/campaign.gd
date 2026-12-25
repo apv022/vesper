@@ -28,7 +28,16 @@ var route=[
  [650,0,"Oss • lock keeper"],[650,5,"Leave Council of Ash"],[-748,85],[-644,116],[-574,44,"The brass sluice",[KEY_1]],
  [-471,88],[-396,122],[-300,104],[-300,113,"The Measure"],[550,0,"Tala • miller"],[550,5,"Leave The Measure"],
  [-300,104],[-249,58],[-193,81],[-133,63],[-120,92],[-120,120],[-102,113],[-34,113],[-10,105],[-10,18],[0,18],
- [1,-16,"Iven • Crimson King",[KEY_E,KEY_E,KEY_2]]
+ [1,-16,"Iven • Crimson King",[KEY_E,KEY_E,KEY_2]],
+ [-2,-7,"The Purple Piper"],[0,18],[47,18],[47,13,"Daro"],[70,18],[120,18],[120,27,"Orchard workshop"],
+ [501,0,"Teren • glassblower"],[500,5,"Leave the workshop"],[120,18],[127,18],[127,62],[93,87],[55,105],[-10,105],
+ [-34,113],[-102,113],[-120,120],[-120,129,"Archive of Thoth"],[451,0,"Nefra • keeper of ink"],[450,5,"Leave the archive"],
+ [-120,120],[-120,92],[-133,63],[-155,40],[-155,10],[-129,6],[-120,-27],[-125,-58],[-112,-75],
+ [-117,-80,"The mountain shutter",[KEY_2]],[-112,-75],[-125,-58],[-120,-27],[-129,6],
+ [-151,7,"The buried negative",[KEY_1]],[-155,40],[-133,63],[-193,81],[-249,58],[-300,104],[-334,40],
+ [-422,6],[-445,6],[-434,8,"Moth • prompter"],[-334,40],[-300,104],[-249,58],[-193,81],[-133,63],
+ [-120,92],[-120,120],[-102,113],[-34,113],[-10,105],[-10,18],[0,18],[0,-25,"Palace doors"],
+ [300,-4],[317,-4,"Dame Orra"],[300,-4],[300,21,"Leave the palace"],[-2,-7,"The Purple Piper",[KEY_2]]
 ]
 func key(k):
  var e=InputEventKey.new()
@@ -84,11 +93,12 @@ func _initialize():
      if a.size()>3:
       for k in a[3]:key(k)
      if g.panel!="":key(KEY_E)
+    if step==126:print("CORONATION ",g.time)
     print(step," ",a," ",g.state.stage,"/",g.state.charter," t ",g.time)
     step+=1
     break
    await physics_frame
   await physics_frame
- var ok=g.story.crowned() and g.state.get("hearing")=="bread" and g.state.charter==9 and g.state.rescue==3 and g.state.witch==3
+ var ok=g.story.crowned() and g.state.get("hearing")=="bread" and g.state.charter==9 and g.state.rescue==3 and g.state.witch==3 and g.state.verdict=="pardon"
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)

@@ -158,6 +158,7 @@ func patrol(role,title,p,q):
  var f=actor(role,p,title,0)
  f.end=q;f.to=q
 func sound(key,db=-8,loop=false):
+ if DisplayServer.get_name()=="headless":return
  var a=AudioStreamPlayer.new();a.stream=load("res://audio/"+key+".ogg")
  a.volume_db=db
  if loop:a.stream.loop=true

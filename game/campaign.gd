@@ -8,6 +8,7 @@ var pos:Vector3:
 var points={}
 var people={}
 var portals={}
+var inquiry=preload("res://third_bow.gd").new()
 var compact=preload("res://compact.gd").new()
 var queen
 var temple
@@ -62,6 +63,7 @@ func doorway(key,x,z,to,leave,back):
 func init(game):
  g=game
  compact.init(self)
+ inquiry.build(g)
  s.merge({"camp":g.START,"ink":false,"pledge":"","mirror":[0,0,0],"hearth":0,"ritual":0,"hush":false,"hark":false,"secret":false,"omen":false,"spared":false,"letters":0,"smith":false,"archive":false,"seal":false,"lake":false,"relief":false,"hp_table":{},"sky":false,"forge":false,"duel":false,"ledger":false,"stone":false,"rescue":0})
  doorway("Hart’s Rest inn",-10,115,pt(400,4),"the inn",pt(-10,112.65))
  doorway("Archive of Thoth",-120,130,pt(450,4),"the archive",pt(-120,127.65))
@@ -138,6 +140,7 @@ func init(game):
   if p.x>69 and p.z==18:sun.rotation.y=PI/2
   g.add_child(sun)
 func hostile(f):
+ if f.title in inquiry.HOUNDS:return inquiry.hostile(f)
  if f.title in compact.guards:return compact.hostile(f)
  if f.role=="Queen":return s.duel and s.stage==10
  return f.role=="Homunculus" and s.stage<12
@@ -150,6 +153,7 @@ func stash():
  s.endurance=g.you.energy
 func sync():
  compact.sync()
+ inquiry.sync()
  if s.duel:qtimer=2.2
  for f in g.cast:
   if s.hp_table.has(f.title):
@@ -197,7 +201,7 @@ func retire_queen():
  qmark.hide()
 func liberate():
  for f in g.cast:
-  if f.role=="Homunculus" and f.title not in compact.guards:
+  if f.role=="Homunculus" and f.title not in compact.guards and f.title not in inquiry.HOUNDS:
    f.attack=-1.;f.body.velocity=Vector3.ZERO
    if f.hp>0:
     var blade=f.rig.find_child("Blade",true,false)
@@ -218,6 +222,7 @@ func focus_at(p,current,r):
 
 
 func use(t):
+ if inquiry.use(t):return true
  if compact.use(t):return true
  if shrines.has(t):pray(t);return true
  if portals.has(t):
@@ -359,6 +364,7 @@ func use(t):
 func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
+ if inquiry.choice(k):return true
  if compact.choice(k):return true
  if g.menu=="coronation" and k in [KEY_E,KEY_ENTER] and not crowned():
   s.realm="Heliopolis"
@@ -402,6 +408,7 @@ func choice(k):
  g.write_save();return true
 
 func goal():
+ if inquiry.active():return inquiry.goal()
  var stage=s.stage
  if pos.x>525 or (compact.active() and pos.x<250):return compact.goal()
  if stage==13 and pos.x<250 and (not crowned() or not s.has("hearing")):return ["First decree" if crowned() else "Meet Iven",people["Iven • Crimson King"].body.position]
@@ -436,6 +443,7 @@ func clock_text():
  var h=g.climate.hour
  return "%02d:%02d   ·   "%[int(h),int(fmod(h,1.)*60)]+["Clear","Rain","Thunderstorm"][g.climate.weather]
 func journal():
+ if inquiry.active():inquiry.journal();return
  if compact.active():compact.journal();return
  var hint={0:g.instruction("H   Controls      M   Roads      T   Wait six hours","More for controls and rest   ·   Map for roads"),1:"The south bridge has no lock. The north bridge has a winch.",2:"Bring the cloth back to Rose Market.",3:"Look for a sun over the door on the south side of the village.",4:"The lake bridge runs west from Hart’s Rest.",5:"Keep west at the bend above the reeds.",6:"Dawn I   ·   Zenith II   ·   Dusk III. "+g.instruction("Turn each mirror with E","Tap Use at each mirror")+".",7:"Take the high road east to the orchards, then turn south.",8:"Pass the two jesters, then turn left.",9:"Black ink, white water, yellow sun, red flame.",10:"A ledger and playbill in the east may spare blood. Ask both jesters.",11:"The Stone draws out the wax.",12:"Take the southern doors.",13:"Hush and Hark still leave the third bow empty."}
  var task=steps[s.stage]
@@ -444,7 +452,8 @@ func journal():
   if crowned():
    task="You rule Heliopolis. Meet Iven to issue your first decree."
    if s.has("hearing"):task="King of Heliopolis   ·   "+("Free ferries" if s.hearing=="boats" else "Bread for one copper")
-  hint[13]="Iven struck the name Heliopolis from the map after his conquest."
+  if s.bow==8:hint[13]="The third bow   ·   "+("Public record" if s.verdict=="publish" else "Royal pardon")
+  else:hint[13]="Iven struck the name Heliopolis from the map after his conquest."
  var text=task+"\n"+hint[s.stage]+"\n\n"+["Sela needs a courier near Vey.","Bring a live toad from the west quay to Sela.","Return to Sela at Rose Market.","Sela has her toad."][s.witch]+"\n"+["Ada keeps bees near the inn.","Ask Sen by the archive about Ada’s bees.","Carry Sen’s news back to Ada.","Ada’s bees are safe."][s.rescue]
  if s.stage>=8:text+="\nLedger "+("found" if s.ledger else "missing")+"   ·   Third bow "+("witnessed" if s.secret else "unknown")
  page("Day "+str(g.climate.solar.day)+"   ·   "+clock_text()+"   "+g.climate.solar.title(),text)
@@ -526,4 +535,5 @@ func transfer_crown():
  crown.name="RoyalCrown";crown.mesh=gold
  crown.scale=Vector3(1.13,1.,1.12);crown.position=Vector3(0,.028,0)
  heir.add_child(crown)
+ preload("res://regalia.gd").mantle(g.you)
  caption="Heliopolis";until=g.time+4.

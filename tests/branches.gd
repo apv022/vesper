@@ -37,6 +37,16 @@ func _initialize():
  c.use(w.SPEAKERS[2]);c.use(w.POSTS[1]);c.choice(KEY_2)
  c.use(w.SPEAKERS[2]);c.use(w.SPEAKERS[0]);c.use(w.IVEN)
  check(s.water=="reed" and s.draught and w.streams[1].visible and s.charter==9 and s.hearing=="boats","reed judgment and original decree")
+ var b=c.inquiry
+ c.use(b.PIPER);c.use(b.DARO)
+ c.use(b.ARCHIVE);c.use(b.ARCHIVE)
+ check(s.bow==2 and s.ink_lens and not s.glass_lens,"either lens first without duplicate credit")
+ c.use(b.GLASS);c.use(b.SHUTTER);c.choice(KEY_3)
+ check(s.bow==3,"wrong shutter hour")
+ c.use(b.SHUTTER);c.choice(KEY_2);c.use(b.READER);c.choice(KEY_2)
+ check(s.safe_passage and not c.hostile(c.people[b.HOUNDS[0]]),"counterseal")
+ c.use(b.MOTH);c.use(b.ORRA);c.use(b.PIPER);c.choice(KEY_1)
+ check(s.verdict=="publish" and s.smith and b.chair.visible,"publish testimony")
  var f=c.people["Flood"]
  s.charter=5
  c.camp(Vector3(-300,.05,104))
@@ -48,4 +58,5 @@ func _initialize():
  s.stage=10;s.ledger=true;s.secret=true
  c.use("Ysabet • Black Queen");c.choice(KEY_2)
  check(s.spared and s.stage==11,"court evidence")
+ for i in 5:await process_frame
  quit(failures)

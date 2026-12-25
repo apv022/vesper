@@ -121,8 +121,8 @@ func _layout():
   if g.shop:count=2
   elif g.menu in ["brew","solar"]:count=4
   elif g.menu=="trial":count=2 if g.state.secret and g.state.ledger else 1
-  elif g.menu=="tune":count=3
-  elif g.menu in ["names","prayer","hearing","sluice"]:count=2
+  elif g.menu in ["tune","shutter"]:count=3
+  elif g.menu in ["names","prayer","hearing","sluice","negative","verdict"]:count=2
   elif g.menu in ["fare","smith"]:count=1
   if g.menu in ["coronation","proclaimed"]:
    _tile("cancel","Cancel",Vector2(mid.x-117,y),Vector2(216,80),KEY_ESCAPE)
