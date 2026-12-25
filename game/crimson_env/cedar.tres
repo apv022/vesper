@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://crimson_env/cedar.png" id="1_p66hy"]
+[ext_resource type="Texture2D" path="res://crimson_env/cedar_n.png" id="2_gi84h"]
+[ext_resource type="Texture2D" path="res://crimson_env/cedar_r.png" id="3_dj8pf"]
+
+[resource]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+albedo_texture = ExtResource("1_p66hy")
+roughness_texture = ExtResource("3_dj8pf")
+normal_enabled = true
+normal_scale = 0.83
+normal_texture = ExtResource("2_gi84h")
+texture_filter = 5
