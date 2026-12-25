@@ -469,7 +469,7 @@ func contact(f):
     other.hp-=story.power();other.hurt=1.
     other.pose.impact(other.body.to_local(f.body.position).x,false)
     hit_confirm=.19
-    if other.role!="Queen" and other.title!=story.compact.WARDEN:
+    if other.role!="Queen" and other.title!=story.compact.WARDEN and other.title not in [story.brine.GALE,story.brine.TITHE]:
      other.attack=-1.;other.wait=.47
     sound("bfh1_metal_hit_04")
     if other.has("ward"):
@@ -538,9 +538,9 @@ func motion(f,dt):
    if f.dodge>=0:
     dir=-body.basis.z;speed=2.44*sin(PI*f.dodge)
    elif f.guard:dir=body.position.direction_to(you.body.position)
-   elif dist<(20 if f.has("ward") else 17 if f.role=="Queen" else 8) and f.wait<=0:
+   elif dist<(20 if f.has("ward") else 17 if f.role=="Queen" or f.has("brine") else 8) and f.wait<=0:
     dir=body.position.direction_to(you.body.position);dir.y=0
-    speed=(4.3 if f.has("ward") else 3.55 if f.role=="Queen" else 2.35) if dist>1.54 and f.attack<0 else 0.
+    speed=(4.3 if f.has("ward") else 3.55 if f.role=="Queen" or f.has("brine") else 2.35) if dist>1.54 and f.attack<0 else 0.
     if dist<1.77 and f.attack<0:f.attack=0.;sound("scrape-2",-15)
    elif body.position.distance_to(f.home)>.42 and f.attack<0 and f.wait<=0:
     dir=body.position.direction_to(f.home);speed=1.55
@@ -560,6 +560,8 @@ func motion(f,dt):
   if f.title==society.school.rival:
    period=[1.66,1.43,1.18,1.05 if society.school.mark>0 else 1.72][f.ward] if prev==0. else f.swing_time
   if f.title==story.compact.WARDEN:period=1.79 if f.hp>180 else 1.13
+  if f.title==story.brine.TITHE:period=1.68 if f.hp>190 else 1.08
+  if f.title==story.brine.GALE:period=1.34 if f.hp>300 else 1.02
   f.swing_time=period
   f.attack+=dt/period
   if prev<.43 and f.attack>=.43:contact(f)

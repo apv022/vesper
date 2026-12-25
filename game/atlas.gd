@@ -183,7 +183,7 @@ func local(area,here,goal):
   target(uv(goal if room(goal)==inside else exit_at))
   player(uv(here))
  elif here.x< -185:
-  if here.z>155:
+  if here.y>155:
    space(area,Vector2(-530,313),620,530)
    for line in g.kingdom.South.ROAD:
     var trail=PackedVector2Array()

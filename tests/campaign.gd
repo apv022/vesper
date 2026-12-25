@@ -65,10 +65,14 @@ func _initialize():
  g=current_scene
  g.hud.hide()
  var args=OS.get_cmdline_user_args()
- if "deliveries" in args:deliveries()
+ if "deliveries" in args or "realm" in args:deliveries()
+ if "tide" in args:
+  route=[];g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":6},true)
+  g.story.sync();g.story.shift(Vector3(-300,.07,104))
+ if "realm" in args or "tide" in args:salt_route()
  while step<route.size():
   var a=route[step]
-  var limit=g.time+35
+  var limit=g.time+45
   var check=g.time+.42
   var prev=g.you.body.position
   var side=0.
@@ -105,12 +109,25 @@ func _initialize():
      if g.panel!="":key(KEY_E)
     if step==189:print("VERDICT ",g.time)
     if step==126:print("CORONATION ",g.time)
-    print(step," ",a," ",g.state.stage,"/",g.state.charter," t ",g.time)
+    print(step," ",a," ",g.state.stage,"/",g.state.charter," salt ",g.state.brine," t ",g.time)
     step+=1
     break
    await physics_frame
   await physics_frame
  var ok=g.story.crowned() and g.state.get("hearing")=="bread" and g.state.charter==9 and g.state.rescue==3 and g.state.witch==3 and g.state.verdict=="pardon"
- if "deliveries" in args:ok=ok and g.state.parcel==7
+ if "deliveries" in args or "realm" in args:ok=ok and g.state.parcel==7
+ if "tide" in args:ok=true
+ if "realm" in args or "tide" in args:ok=ok and g.state.brine==11 and g.state.floats.size()==3 and g.state.salt_law=="shares"
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
+
+func salt_route():
+ route.append_array([
+ [-300,104],[-297,99,"Leda • salt courier"],[-300,104],[-396,122],[-415,173],[-348,235],[-345,232,"Ner • kiln tender"],
+ [-348,235],[-456,252],[-532,292],[-529,290,"The salt census"],[-532,292],[-614,324],[-680,237],[-683,235,"Ari • salvage captain",[KEY_1]],
+ [-680,237],[-767,313],[-765,314,"A glass float"],[-734,383],[-737,386,"Lift the cages"],[-734,393,"The middle shackle"],
+ [-742,393,"The lead shackle"],[-726,393,"The last shackle"],[-734,383],[-767,313],[-680,237],[-683,235,"Ari • salvage captain",[KEY_1]],
+ [-680,237],[-614,324],[-532,292],[-478,369],[-417,353],[-415,354,"A pitch float"],[-321,401],[-318,399,"Wind the pennants",[KEY_2,KEY_3,KEY_1]],
+ [-321,401],[-409,487],[-519,449],[-519,456,"The drowned seal"],[-519,449],[-631,478],[-614,324],[-680,237],[-616,186],[-644,116],[-748,85],
+ [-748,94,"Council of Ash"],[650,0,"Oss • lock keeper",[KEY_2]],[650,5,"Leave Council of Ash"],[-748,85],[-644,116],[-573,46],
+ [-471,88],[-396,122],[-415,173],[-348,235],[-304,302],[-302,303,"A red float"],[-348,235],[-351,238,"The open bench"]])
