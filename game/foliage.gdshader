@@ -9,6 +9,8 @@ void vertex(){
  VERTEX.xz += (vec3(0.90, 0., .42)*mat3(MODEL_MATRIX)).xz*gust*flexibility*bend*bend;
 }
 void fragment(){
- ALBEDO = COLOR.rgb * COLOR.rgb * .54;
+ if(!FRONT_FACING){NORMAL=-NORMAL;}
+ ALBEDO = mix(COLOR.rgb*COLOR.rgb,COLOR.rgb,.38);
+ EMISSION = ALBEDO*.048;
  ROUGHNESS = 1.;
 }

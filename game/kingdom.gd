@@ -132,6 +132,10 @@ func terrain():
  for pair in [["track","dry_ground_rocks"],["loam","grass_path_3"],["crag","rock_face_03"]]:
   for channel in [["","Diffuse"],["_n","nor_gl"],["_arm","arm"]]:
    ground.set_shader_parameter(pair[0]+channel[0],load("res://nature/"+pair[1]+"_"+channel[1]+".jpg"))
+ ground.set_shader_parameter("roads",Verge.distances(routes))
+ ground.set_shader_parameter("silt",preload("res://nature/dry_mud_field_001_Diffuse.jpg"))
+ ground.set_shader_parameter("silt_n",preload("res://nature/dry_mud_field_001_nor_gl.jpg"))
+ ground.set_shader_parameter("moss",preload("res://nature/coast_sand_rocks_02_Diffuse.jpg"))
  # Share the edge samples (including normals) between adjacent draw tiles.
  for section in [[0,180,505],[180,360,288]]:
   for z in range(section[0],section[1],32):
@@ -244,6 +248,7 @@ func settlement(i):
   town.b(c+Vector3(s*.9,.38,0),Vector3(.92,.76,.89),"oak")
   town.solid(c+Vector3(s*.9,.38,0),Vector3(.92,.76,.89))
 
+const Verge=preload("res://nature/verge.gd")
 const Grove=preload("res://nature/grove.gd")
 func template(key):
  # Advance by the previous mesh generator's sample count so trees and
@@ -257,14 +262,17 @@ func template(key):
  if key=="grass":
   for i in 10:
    var a=i*2.4
-   var foot=Vector3(sin(a),0,cos(a))*.45
-   var width=Vector3(cos(a),0,-sin(a))*.034
-   var h=rng.randf_range(.31,.88)
-   var tip=foot*1.55+Vector3(.07,h,0)
-   var mid=foot*1.11+Vector3.UP*h*.52
-   for pt in [foot-width,foot+width,mid+width*.61,foot-width,mid+width*.61,mid-width*.61,mid-width*.61,mid+width*.61,tip]:
-    st.set_color(Color("3a482d").lerp(Color("bda856"),pt.y/h));st.add_vertex(pt)
- st.generate_normals()
+   var radial=Vector3(sin(a),0,cos(a))
+   var foot=radial*(.07+.025*i)-Vector3.UP*.06
+   var width=Vector3(cos(a),0,-sin(a))*(.022+.006*(i%3))
+   var h=rng.randf_range(.26,.66)*(1.-.04*i)
+   var tip=foot+radial*(.07+i*.025)+Vector3(.05,h,0)
+   var mid=foot+radial*(.018+.004*i)+Vector3.UP*h*.64
+   var tint=Color("94a354") if i%3 else Color("d3ad5e")
+   for pt in [foot-width,foot+width,mid+width*.72,foot-width,mid+width*.72,mid-width*.72,mid-width*.72,mid+width*.72,tip]:
+    st.set_normal((Vector3.UP+radial*.36).normalized())
+    st.set_color(Color("474d25").lerp(tint,clampf((pt.y+.06)/h,0,1)))
+    st.add_vertex(pt)
  st.index()
  var mesh=st.commit()
  var wind=ShaderMaterial.new()
@@ -276,9 +284,10 @@ func template(key):
 func plant(key,x,z,k,fruit=false):
  var h=height_at(x,z)
  var p=Vector3(x,h,z)
- if key=="grass":p.y-=.055
+ if key=="grass":p.y-=.015
  var tr=Transform3D(Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*k),p)
- var tile=key+"|"+str(floori(x/38))+"|"+str(floori(z/38))
+ var edge=14. if key in ["grit","grass","thrift"] else 23.
+ var tile=key+"|"+str(floori(x/edge))+"|"+str(floori(z/edge))
  if not groups.has(tile):groups[tile]=[]
  groups[tile].append(tr)
  if key in ["oak","fir"]:
@@ -317,6 +326,9 @@ func dress():
    plant("oak",x,z,.84,true)
  West.dress(self)
  South.dress(self)
+ var saved=rng.state
+ Verge.seed(self)
+ rng.state=saved
  for tile in groups:
   var key=tile.split("|")[0]
   var ob=MultiMeshInstance3D.new()
@@ -327,8 +339,8 @@ func dress():
   for tr in groups[tile]:bounds=bounds.merge(tr*mm.mesh.get_aabb())
   mm.custom_aabb=bounds.grow(.42)
   ob.multimesh=mm
-  ob.visibility_range_end=43 if key=="grass" else 74 if key=="stone" else 126
-  if key in ["stone","grass"]:ob.cast_shadow=0
+  ob.visibility_range_end=25 if key in ["grit","thrift"] else 43 if key=="grass" else 74 if key=="stone" else 126
+  if key in ["stone","grass","grit","thrift"]:ob.cast_shadow=0
   add_child(ob)
  groups.clear()
 func sanctuary():

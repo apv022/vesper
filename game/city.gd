@@ -52,6 +52,7 @@ func build():
  shapes.box=BoxMesh.new()
  shapes.cask=preload("res://nature/grove.gd").scan("wine_barrel_01")
  mats.cask=shapes.cask.surface_get_material(0)
+ shapes.budget=preload("res://nature/grove.gd").scan("cask_low")
  shapes.prism=PrismMesh.new()
  paint("wall","c0b2a2","medieval_blocks_05",3.8)
  paint("cut","716760","medieval_blocks_05",2.3)
@@ -182,8 +183,10 @@ func build():
  water.position=Vector3(26,-1.7,0);water.material_override=ShaderMaterial.new()
  water.material_override.shader=load("res://water.gdshader")
  add_child(water)
+var casks=[]
 var fine=[]
 func detail(economy):
+ for mm in casks:mm.mesh=shapes.budget if economy else shapes.cask
  for pair in fine:
   pair[0].visibility_range_end=pair[1] if economy else 67.
   pair[0].visibility_range_end_margin=1. if economy else 5.
@@ -199,7 +202,8 @@ func flush():
   ob.visibility_range_end=115. if tag.split("|")[1] in ["wall","roof","cut","road"] else 67.
   ob.visibility_range_end_margin=5.
   var material=tag.split("|")[1]
-  if material=="cask":fine.append([ob,23.])
+  if material=="cask":
+   fine.append([ob,23.]);casks.append(mm)
   if material in ["berry","leaf","flame","iron","gold","black","oak"]:fine.append([ob,39.])
   var bounds=piles[tag][0]*mm.mesh.get_aabb()
   for tr in piles[tag]:bounds=bounds.merge(tr*mm.mesh.get_aabb())
