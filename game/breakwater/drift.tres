@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://breakwater/drift.png" id="1_hrmms"]
+[ext_resource type="Texture2D" path="res://breakwater/drift_n.png" id="2_moi1u"]
+[ext_resource type="Texture2D" path="res://breakwater/drift_r.png" id="3_adtti"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_hrmms")
+roughness_texture = ExtResource("3_adtti")
+normal_enabled = true
+normal_scale = 0.81
+normal_texture = ExtResource("2_moi1u")
+texture_filter = 5

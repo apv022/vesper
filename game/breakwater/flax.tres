@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://breakwater/flax.png" id="1_v6dq2"]
+[ext_resource type="Texture2D" path="res://breakwater/flax_n.png" id="2_4ya7j"]
+[ext_resource type="Texture2D" path="res://breakwater/flax_r.png" id="3_rvtlt"]
+
+[resource]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_v6dq2")
+roughness_texture = ExtResource("3_rvtlt")
+normal_enabled = true
+normal_scale = 0.81
+normal_texture = ExtResource("2_4ya7j")
+texture_filter = 5

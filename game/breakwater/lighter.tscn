@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://breakwater/modules/prow.scn" id="prow"]
+[ext_resource type="PackedScene" path="res://breakwater/modules/waist.scn" id="waist"]
+[ext_resource type="PackedScene" path="res://breakwater/modules/transom.scn" id="transom"]
+[ext_resource type="PackedScene" path="res://breakwater/modules/gangway.scn" id="gangway"]
+[ext_resource type="PackedScene" path="res://breakwater/modules/shroud.scn" id="shroud"]
+
+[node name="Lighter" type="Node3D"]
+
+[node name="Prow" parent="." instance=ExtResource("prow")]
+
+[node name="Waist" parent="." instance=ExtResource("waist")]
+
+[node name="Transom" parent="." instance=ExtResource("transom")]
+
+[node name="Gangway" parent="." instance=ExtResource("gangway")]
+
+[node name="Shroud" parent="." instance=ExtResource("shroud")]
