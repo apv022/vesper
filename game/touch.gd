@@ -108,11 +108,12 @@ func _layout():
    var rows=[
     [["eat","Eat bread",KEY_F],["heal","Draught",KEY_P],["wait","Wait 6 h",KEY_T]],
     [["refuge","Return to refuge",KEY_R],["save","Save",KEY_F5],["quality","Graphics",KEY_F3]],
-    [["flashes","Storm flashes",KEY_F8],["keys","Touch guide",KEY_H],["close","Back",KEY_ESCAPE]]]
+    [["flashes","Storm flashes",KEY_F8],["keys","Touch guide",KEY_H],["watch","Watch",KEY_G]],
+    [["pack","Pack",KEY_I],["journal","Journal",KEY_J],["close","Back",KEY_ESCAPE]]]
    for j in rows.size():
     for i in 3:
      var entry=rows[j][i]
-     _tile(entry[0],entry[1],mid+Vector2((i-1)*248,13+j*92),Vector2(232,80),entry[2])
+     _tile(entry[0],entry[1],mid+Vector2((i-1)*248,-48+j*87),Vector2(232,80),entry[2])
    return
   if g.menu=="map":
    _tile("close","Close map",Vector2(r-125,y),Vector2(184,76),KEY_M)
@@ -121,7 +122,7 @@ func _layout():
   if g.shop:count=2
   elif g.menu in ["brew","solar"]:count=4
   elif g.menu=="trial":count=2 if g.state.secret and g.state.ledger else 1
-  elif g.menu in ["tune","shutter"]:count=3
+  elif g.menu in ["watch","tune","shutter"]:count=3
   elif g.menu in ["names","prayer","hearing","sluice","negative","verdict","delivery","both"]:count=2
   elif g.menu in ["fare","smith","dispatch","dress"]:count=1
   if g.menu in ["coronation","proclaimed"]:
@@ -368,7 +369,7 @@ func _draw():
   _word("Traveler’s tools",mid-Vector2(0,219),32,GOLD)
   _word("Move with the left stick. Reach the outer circle to run.",mid-Vector2(0,159),23,IVORY)
   _word("Swipe on the right to look. Pinch to zoom. Hold Guard to block.",mid-Vector2(0,119),23,IVORY)
-  _word("Tap the gold prompt or Use to speak, trade or enter.",mid-Vector2(0,79),23,IVORY)
+
  for item in buttons:
   var p:Vector2=item.at
   var active:bool=_taken(item.id) or (flash>0 and flash_id==item.id)

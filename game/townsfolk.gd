@@ -1,0 +1,186 @@
+extends RefCounted
+# Only adult residents on the roll are eligible. Story combatants keep
+# their original lethal/duel rules. Time in the infirmary uses the sun.
+const West=preload("res://marches.gd")
+const WARDS=["Rose Watch","Ford guild","Choir guild","Weir guild"]
+const JOBS=["porter","lamplighter","hawker","watch","scribe","carrier"]
+const PEOPLE=[
+ ["Ada","Nox","Erin","Ren","Bata","Ors"],
+ ["Kelm","Mera","Fenn","Ira","Jori","Ask"],
+ ["Pell","Wren","Yor","Fara","Aster","Lio"],
+ ["Ruth","Tern","Hale","Zin","Gale","Dun"]]
+const LINES=[
+ "“Count twice at the scales. A wet sack cheats both of us.”",
+ "“The night watch pays for oil by the inch of wick.”",
+ "“My sister keeps a stall under the blue lamps. Ask for seed.”",
+ "“Steel stays sheathed here. We remember faces.”",
+ "“I enter a name for every bed they fill at the infirmary.”",
+ "“Follow the banners uphill. The road bends before the bell.”"]
+var g
+var roll={}
+var armed=false
+var selected=""
+var pulse=0.
+var s:
+ get:return g.state
+
+func build(game):
+ g=game
+ for f in g.cast:
+  if f.title in ["Lieutenant Vey","Captain Rull","Watchman","Bridge guard","Palace sentry","Sela","Olin","Bram","Giles","Daro","Porter","Miller","Pilot","Tavi"]:
+   register(f,0,3 if f.role=="Guard" else -1)
+  for i in 3:
+   if f.title==g.story.markets.MERCHANTS[i] or f.title==g.story.compact.TOWNS[i]+" porter":register(f,i+1,-1)
+ for w in 4:
+  var v=Vector2(0,8) if w==0 else West.TOWNS[w-1]
+  var mid=Vector3(v.x,West.grade(v.x)+.05,v.y)
+  for j in 6:
+   var side=1 if j%2 else -1
+   var lane=(j/2+1)*(.65 if w==0 else 1.06)*side
+   var a=mid+Vector3(lane,0,-4.9+j*1.91)
+   var b=mid+Vector3(lane,0,5.8*side)
+   var f=g.actor(["Citizen","Witch","Citizen","Guard","Witch","Citizen"][j],a,PEOPLE[w][j]+" • "+JOBS[j],PI if side>0 else 0.)
+   f.route=[a,b,mid+Vector3(lane,0,-5.4*side)]
+   f.rig.scale*=.94+.022*j
+   if j==3:g.armour(f,false)
+   register(f,w,j)
+func register(f,w,job):
+ f.ward=w;f.job=job;f.angry=false;f.fear=0.;f.turn=1;f.duty=""
+ roll[f.title]=f
+
+func sync():
+ armed=false;selected=""
+ for k in ["charges","standing","beds"]:
+  if not s.has(k):s[k]={}
+ for f in roll.values():
+  if f.hp<=0 and not s.beds.has(f.title):revive(f)
+  f.angry=false;f.fear=0.
+
+func now():
+ return g.climate.solar.day*24.+g.climate.hour
+
+func revive(f):
+ f.hp=100.;f.hurt=0.;f.wait=0.;f.attack=-1.;f.fear=0.;f.angry=false
+ f.body.position=f.home;f.body.velocity=Vector3.ZERO
+ f.body.collision_layer=2;f.body.collision_mask=3
+ f.pose.reset_motion()
+ if f.has("plate"):f.plate.reset()
+ s.beds.erase(f.title)
+
+func clear_line(a,b):
+ var ray=PhysicsRayQueryParameters3D.create(a+Vector3.UP*1.45,b+Vector3.UP,1)
+ return g.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func aim():
+ selected=""
+ if not armed:return null
+ var front=Vector3.FORWARD.rotated(Vector3.UP,g.yaw)
+ var best=2.55
+ for f in roll.values():
+  var d=f.body.position-g.you.body.position
+  if f.hp>0 and d.length()<best and d.normalized().dot(front)>.48:
+   best=d.length();selected=f.title
+ return roll.get(selected)
+
+func incident(f):
+ var district=WARDS[f.ward]
+ var seen=0
+ for p in roll.values():
+  if p.ward!=f.ward or p.hp<=0 or p.body.position.distance_to(f.body.position)>13.:continue
+  if p!=f and not clear_line(p.body.position,f.body.position):continue
+  if p!=f:seen+=1
+  if p.job==3:p.angry=true
+  else:p.fear=8.
+ if seen>0:
+  s.charges[district]=s.charges.get(district,0)+4
+  s.standing[district]=maxi(-10,s.standing.get(district,0)-1)
+  for p in roll.values():
+   if p.ward==f.ward and p.job==3 and p.hp>0 and p.body.position.distance_to(g.you.body.position)<19.:p.angry=true
+  g.say("%d witnesses  ·  %s  ·  %d copper due"%[seen,district,s.charges[district]])
+ else:g.say("No witnesses   ·   "+f.title)
+ if f.hp<=0:
+  f.hp=0.;f.angry=false;f.fear=0.;f.attack=-1.
+  f.body.collision_layer=0;f.body.collision_mask=1
+  s.beds[f.title]=now()+6.
+ g.write_save()
+
+func tick(dt):
+ pulse-=dt
+ if pulse>0:return
+ pulse=.3
+ for name in s.beds.keys():
+  if now()>=s.beds[name] and roll.has(name):revive(roll[name])
+ for f in roll.values():
+  if f.hp<=0:continue
+  var d=f.body.position.distance_to(g.you.body.position)
+  f.fear=maxf(0.,f.fear-.3)
+  if d>25:
+   if f.angry or f.duty=="Fleeing":
+    f.angry=false;f.fear=0.;f.attack=-1.;f.body.position=f.home;f.duty=""
+   continue
+  if f.job==3 and not f.angry and d<11 and s.charges.has(WARDS[f.ward]) and clear_line(f.body.position,g.you.body.position):f.angry=true
+  if not f.has("route"):continue
+  var night=g.climate.hour<6. or g.climate.hour>=19.
+  var working=f.job==3 or night==(f.job==1)
+  var goal=f.route[f.turn] if working else f.home
+  if goal.distance_to(f.body.position)<.53:
+   f.turn=3-f.turn
+   f.wait=.5 if f.job==3 else 1.6+f.job*.56
+  f.to=goal
+  f.duty=("Lighting the street" if night and f.job==1 else "On patrol" if f.job==3 else "Market shift") if working else "Off duty"
+
+func direction(f):
+ var pos=f.body.position
+ if f.fear>0.:
+  f.duty="Fleeing"
+  var away=pos-g.you.body.position
+  if away.length()>8 or pos.distance_to(f.home)>11:return Vector3.ZERO
+  away.y=0.
+  return away.normalized()*4.1
+ if f.wait>0:return Vector3.ZERO
+ var dest=f.to if f.has("route") else f.home
+ if pos.distance_to(dest)<.39:return Vector3.ZERO
+ return pos.direction_to(dest)*1.29
+
+func talk(t):
+ if not roll.has(t):return false
+ var f=roll[t]
+ if f.fear>0 or f.hp<=0:
+  g.say("Give them time   ·   "+g.instruction("G","More → Watch")+" for amends")
+  return true
+ if not f.has("route"):return false
+ g.story.page(t,f.duty+"   ·   "+WARDS[f.ward]+"\n"+LINES[f.job]+"\n"+g.instruction("G","More → Watch")+"   •   Conduct and restitution")
+ return true
+
+func bill():
+ var total=0
+ for charge in s.charges.values():total+=charge
+ return total
+
+func open():
+ var lines=[]
+ for district in WARDS:lines.append(district+" %d"%s.standing.get(district,0))
+ g.story.page("Articles of the watch","   ·   ".join(lines.slice(0,2))+"\n"+"   ·   ".join(lines.slice(2))+"\n%d copper due   ·   %d in care   ·   Injuries heal in 6 h\n1   "%[bill(),s.beds.size()]+("Sheathe against residents" if armed else "Allow strikes on residents (witnesses call guards)")+"\n2   Pay all fines   ·   Purse %d\n3   Serve 6 h and tend the injured for free"%s.coins,"watch")
+
+func choice(key):
+ if g.menu!="watch" or key not in [KEY_1,KEY_2,KEY_3]:return false
+ if key==KEY_1:
+  armed=not armed;selected="";g.screen("")
+  g.say("Residents at risk   ·   Aim before striking" if armed else "Residents protected")
+  return true
+ if key==KEY_2 and s.coins<bill():
+  g.screen("");g.say("Short of copper   ·   Serve a shift instead")
+  return true
+ if key==KEY_3 and (g.state.duel or g.you.attack>=0):
+  g.screen("");g.say("Finish your strike or duel first")
+  return true
+ if key==KEY_2:s.coins-=bill()
+ else:
+  g.climate.set_conditions(fmod(g.climate.hour+6.,24.),g.climate.weather)
+  for district in s.charges:s.standing[district]=mini(0,s.standing.get(district,0)+1)
+ for f in roll.values():
+  if f.angry:f.attack=-1.;f.angry=false;f.wait=1.
+  if key==KEY_3 and (f.hp<100 or f.fear>0 or f.duty=="Fleeing"):revive(f)
+ armed=false;selected="";s.charges.clear()
+ g.screen("");g.say("Watch dismissed   ·   "+g.story.clock_text());g.write_save()
+ return true

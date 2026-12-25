@@ -10,8 +10,8 @@ func place(key,p,yaw=0.,size=1.):
 func build():
  # Watch wall straddling the graded approach to the ford. The model's
  # decorated face looks back at the lake road.
- var facing=atan2(49.,46.)
- var foot=Vector3(-265,0,58.+46.*16./49.)
+ var facing=atan2(51.,-46.)
+ var foot=Vector3(-265,0,58.+46.*16./51.)
  var frame=Transform3D(Basis(Vector3.UP,facing),foot)
  place("court_gate",foot,facing)
  for k in [-1,1]:
@@ -35,5 +35,5 @@ func build():
    for j in 3:
     place("fan_aloe",p+Vector3(side*(8.8+.81*j),0,-3.13+.2*sin(j)),j*.53,.69+.24*j)
    if i!=1:
-    place("escarpment",p+Vector3(side*17.72,0,6.38),side*PI*.5)
-    place("scree",p+Vector3(side*14.59,0,7.48),side)
+    place("escarpment",p+Vector3(side*19.72,0,14.38),side*PI*.5)
+    place("scree",p+Vector3(side*16.59,0,13.48),side)

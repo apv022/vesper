@@ -8,7 +8,15 @@ Build the current checkout for the expanded campaign. The downloads below still 
 
 After freeing Iven, speak to him beneath the arch. Follow the western fork beyond the reed beds. Carry the three towns’ terms back to the court, take the crown and issue a decree. The Purple Piper then opens a case concerning the missing third bow. If your save already has the crown, Iven offers the compact as a royal commission. Your existing decree stands.
 
-Look for teal bells on the western atlas. Rin offers a delivery circuit at the striped stall in Saffron Ford. While carrying a parcel, open the pack and choose 1 to switch the compass between the parcel and the main story. Lanterns in the three market squares mark a completed circuit.
+Look for teal bells on the western atlas. Rin offers a delivery circuit at the striped stall in Saffron Ford. While carrying a parcel, open the pack and choose 1 (2 after coronation) to switch the compass between the parcel and the main story. Lanterns in the three market squares mark a completed circuit.
+
+After coronation, choose 1 in the pack to change between crimson plate and the traveler’s cloak. The royal suit and the Unsworn share a skeletal animation set. See the two studio directories in art for source files.
+
+## Town watch
+
+Press G or tap More → Watch. Residents are protected at the start of each session. Choose 1 to permit aimed strikes against adults on the civic roll. Aim the camera at a nearby resident and strike. A stray blow can bring the watch if others see it. Each guild keeps its own record. Loss of standing with Rose Watch raises bread prices. Unpaid charges survive a reload and guards who recognise you will pursue.
+
+Choose 2 to pay every outstanding fine. Choose 3 to serve six hours in the infirmary, clear the watch and help the injured. Service restores one point of standing per affected district. Injured residents return to their posts after six game hours, even if you leave. You can use service while penniless to recover a missing contact. Main duelists and protected court witnesses keep their story rules.
 
 ## Earlier release v0.1.0-alpha.2
 

@@ -142,6 +142,7 @@ func init(game):
   if p.x>69 and p.z==18:sun.rotation.y=PI/2
   g.add_child(sun)
 func hostile(f):
+ if f.has("ward"):return f.angry
  if f.title in inquiry.HOUNDS:return inquiry.hostile(f)
  if f.title in compact.guards:return compact.hostile(f)
  if f.role=="Queen":return s.duel and s.stage==10
@@ -162,6 +163,7 @@ func sync():
   if s.hp_table.has(f.title):
    var t=s.hp_table[f.title];f.hp=t[0];f.body.position=t[1];f.to=t[2];f.body.rotation.y=t[3]
    if f.hp<=0:f.body.collision_layer=0;f.body.collision_mask=1
+ g.society.sync()
  g.you.energy=s.get("endurance",100.)
  if s.stage>=11:retire_queen()
  if s.stage>=12:liberate()
@@ -528,6 +530,7 @@ func advanced_attack():
  if blessing()=="Bolt" and g.climate.weather==2:return 20
  return 0
 func price():
+ if s.standing.get("Rose Watch",0)<0:return 4
  if s.get("hearing","")=="bread":return 1
  return 2 if blessing()=="Silver" else 3
 func procession():

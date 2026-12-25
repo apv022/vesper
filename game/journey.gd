@@ -3,6 +3,7 @@ const SAVE="user://court1.cfg"
 const START=Vector3(.25,.002,20.3)
 var city
 var story
+var society=preload("res://townsfolk.gd").new()
 var climate
 var atmos
 var atlas
@@ -97,6 +98,7 @@ func _ready():
   hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
  story=preload("res://campaign.gd").new()
  story.init(self)
+ society.build(self)
  var works=preload("res://waterworks.gd").new()
  add_child(works);works.build(self)
  preload("res://shrines.gd").new().build(self)
@@ -276,6 +278,7 @@ func goal():
  return ["Palace sentry",Vector3(-1.8,0,-19)]
 func interact():
  if target==null:return
+ if society.talk(target):return
  if story.use(target):write_save();return
  match target:
   "Sela":
@@ -337,7 +340,7 @@ func _input(ev):
   var key=ev.keycode
   if panel!="":
    if menu=="map" and key==KEY_M:screen("");return
-   if climate.solar.choice(key) or story.choice(key):return
+   if society.choice(key) or climate.solar.choice(key) or story.choice(key):return
    if menu=="fare" and key==KEY_1:
     state.coins-=10;state.fare=true;screen("");sail()
    elif shop and key in [KEY_1,KEY_2]:
@@ -352,9 +355,10 @@ func _input(ev):
    KEY_E:interact()
    KEY_H:
     if mobile:
-     screen("Touch guide\nMove with the left stick. Push to the rim to run.\nSwipe to look. Pinch to zoom.\nNear a person or object, tap the gold prompt or Use.\nTap Continue to advance. Tap a number to choose.\nStrike hits hostile enemies only. Hold Guard or tap Roll.\nOpen More for food, healing, saves and settings.")
-    else:screen("Year of the Fox\nW A S D   Move     Shift   Run     Space   Jump\nClick or L   Mouse look     Esc   Release     Arrows   Turn\nFree pointer   Hold right to look     Wheel   Zoom\nLeft or Z   Strike     Right or Q   Guard     Middle or X   Roll\nE   Speak or use     I   Pack     J   Journal     F   Eat     P   Potion\nB   Solar events     T   Wait 6 h     M   Roads     F3   Quality     F5   Save\nR   Last refuge     F8   Toggle lightning flashes     H   Close")
+     screen("Touch guide\nMove with the left stick. Push to the rim to run.\nSwipe to look. Pinch to zoom.\nNear a person or object, tap the gold prompt or Use.\nTap Continue to advance. Tap a number to choose.\nMore → Watch enables strikes on residents. Hold Guard or tap Roll.\nOpen More for food, healing, saves and settings.")
+    else:screen("Year of the Fox\nW A S D   Move     Shift   Run     Space   Jump\nClick or L   Mouse look     Esc   Release     Arrows   Turn\nFree pointer   Hold right to look     Wheel   Zoom\nLeft or Z   Strike     Right or Q   Guard     Middle or X   Roll\nE   Speak or use     I   Pack     J   Journal     F   Eat     P   Potion\nB   Solar events     T   Wait 6 h     M   Roads     F3   Quality     F5   Save\nG   Watch    R   Last refuge     F8   Toggle lightning flashes     H   Close")
    KEY_I:screen(("Travel pack\n%d copper    ·    %d loaves\n%s\n"+instruction("F   Eat after closing     I   Close","Open More to eat or drink after closing."))%[state.coins,state.bread,"Sealed cloth" if state.stage==2 else "Quarry tools"]+"\n"+("Ferry pass    " if state.fare else "")+(instruction("Healing draught   ·   P","Healing draught") if state.get("draught",false) else "")+story.items())
+   KEY_G:society.open()
    KEY_J:story.journal()
    KEY_P:
     if state.get("draught",false) and you.hp<100:
@@ -404,17 +408,22 @@ func strike():
  buffered_strike=0.
  you.energy-=15;you.attack=0.
  var dir=Vector3.FORWARD.rotated(Vector3.UP,yaw)
+ var defender=""
  var nearest=3.05
  for f in cast:
   if story.hostile(f) and f.hp>0:
    var delta=f.body.position-you.body.position
    if delta.length()<nearest:
-    nearest=delta.length();dir=delta
+    nearest=delta.length();dir=delta;defender=f.title if f.has("ward") else ""
+ var resident=society.aim()
+ if resident:dir=resident.body.position-you.body.position
+ else:society.selected=defender
  you.body.rotation.y=atan2(dir.x,dir.z);sound("scrape-2",-19)
 func respawn(heal=true):
  you.body.position=state.get("camp",START);story.recover(heal);you.body.velocity=Vector3.ZERO;yaw=0.;tilt=-.017
  you.attack=-1.;you.dodge=-1.;buffered_strike=0.;you.pose.reset_motion()
  if you.has("plate"):you.plate.reset()
+ society.armed=false;society.selected=""
  if heal:you.hp=100;you.energy=100;say("You wake at the last refuge.")
 func can_hit(a,b):
  var d=b.body.position-a.body.position
@@ -423,13 +432,19 @@ func can_hit(a,b):
 func contact(f):
  if f==you:
   for other in cast:
-   if story.hostile(other) and other.hp>0 and can_hit(f,other):
+   # A resident can only be the direct target. A witness becoming
+   # hostile during this loop must never be struck by the same blow.
+   if other.has("ward") and other.title!=society.selected:continue
+   if (story.hostile(other) or other.title==society.selected) and other.hp>0 and can_hit(f,other):
     other.hp-=story.power();other.hurt=1.
     other.pose.impact(other.body.to_local(f.body.position).x,false)
     hit_confirm=.19
     if other.role!="Queen" and other.title!=story.compact.WARDEN:
      other.attack=-1.;other.wait=.47
     sound("bfh1_metal_hit_04")
+    if other.has("ward"):
+     society.incident(other)
+     continue
     if other.hp<=0:
      if other.role=="Queen":story.subdue();return
      other.attack=-1.
@@ -474,12 +489,16 @@ func motion(f,dt):
  elif f.hp>0:
   if story.hostile(f):
    var dist=body.position.distance_to(you.body.position)
-   if dist<(17 if f.role=="Queen" else 8) and f.wait<=0:
+   if dist<(20 if f.has("ward") else 17 if f.role=="Queen" else 8) and f.wait<=0:
     dir=body.position.direction_to(you.body.position);dir.y=0
-    speed=(3.55 if f.role=="Queen" else 2.35) if dist>1.54 and f.attack<0 else 0.
+    speed=(4.3 if f.has("ward") else 3.55 if f.role=="Queen" else 2.35) if dist>1.54 and f.attack<0 else 0.
     if dist<1.77 and f.attack<0:f.attack=0.;sound("scrape-2",-15)
    elif body.position.distance_to(f.home)>.42 and f.attack<0 and f.wait<=0:
     dir=body.position.direction_to(f.home);speed=1.55
+  elif f.has("ward") and (f.fear>0 or f.has("route") or f.start==f.end):
+   var path=society.direction(f)
+   speed=path.length();dir=path.normalized()
+   if speed==0 and body.position.distance_to(you.body.position)<2.8:dir=body.position.direction_to(you.body.position)
   elif f.start!=f.end and f.wait<=0:
    if body.position.distance_to(f.to)<.47:
     f.to=f.end if f.to==f.start else f.start;f.wait=1.4
@@ -522,6 +541,9 @@ func motion(f,dt):
   if f.rig.visible:f.plate.update(f,dt,actual)
   return
  if f.pose and f.rig.visible:
+  if f.has("ward"):
+   var present=f.has("route") and f.job in [1,2,4] and f.duty!="Off duty" and f.wait>0
+   f.pose.social(dt,present,f.fear>0.)
   f.pose.drive(body,dt)
   f.pose.apply(f.rig,time,f.stride,actual,f.attack,f.guard,f.dodge,f.hurt,not body.is_on_floor(),f.hp<=0)
  if f.get("cloak"):
@@ -563,6 +585,7 @@ func focus():
    if f.attack>=0 and f.attack<.43:windup=f.attack/.43
    danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Evade!" if windup>=0 else "Recovering" if f.attack>.54 or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
    break
+ if society.armed and danger=="":danger="Residents at risk   ·   "+instruction("G","More → Watch")
  if mobile:
   # Touch draws and hit-tests the same interaction plate.
   if target or prompt.begins_with("H   "):prompt=""
@@ -579,6 +602,7 @@ func _physics_process(dt):
  time+=dt;ttl-=dt;hit_confirm=maxf(0.,hit_confirm-dt)
  yaw+=dt*2.4*(down(KEY_LEFT)-down(KEY_RIGHT))
  tilt=clamp(tilt+dt*1.55*(down(KEY_UP)-down(KEY_DOWN)),-.91,.76)
+ society.tick(dt)
  for f in cast:motion(f,dt)
  gate.position.y=move_toward(gate.position.y,6.6 if state["pass"] else 2.,dt*2.7)
  ray.position.y=.006*sin(time*3)
