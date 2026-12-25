@@ -13,6 +13,7 @@ var inquiry=preload("res://third_bow.gd").new()
 var brine=preload("res://brine.gd").new()
 var convoy=preload("res://returning.gd").new()
 var reign=preload("res://reign.gd").new()
+var vigil=preload("res://vigil.gd").new()
 var compact=preload("res://compact.gd").new()
 var queen
 var temple
@@ -72,6 +73,7 @@ func init(game):
  brine.build(g)
  convoy.build(g)
  reign.build(g)
+ vigil.build(g)
  s.merge({"camp":g.START,"ink":false,"pledge":"","mirror":[0,0,0],"hearth":0,"ritual":0,"hush":false,"hark":false,"secret":false,"omen":false,"spared":false,"letters":0,"smith":false,"archive":false,"seal":false,"lake":false,"relief":false,"hp_table":{},"sky":false,"forge":false,"duel":false,"ledger":false,"stone":false,"rescue":0})
  doorway("Hart’s Rest inn",-10,115,pt(400,4),"the inn",pt(-10,112.65))
  doorway("Archive of Thoth",-120,130,pt(450,4),"the archive",pt(-120,127.65))
@@ -148,6 +150,7 @@ func init(game):
   if p.x>69 and p.z==18:sun.rotation.y=PI/2
   g.add_child(sun)
 func hostile(f):
+ if f.has("printer"):return vigil.hostile()
  if f.has("deep"):return reign.vault.hostile()
  if f.has("tally"):return convoy.hostile(f)
  if f.has("brine"):return brine.hostile(f)
@@ -171,6 +174,7 @@ func sync():
  brine.sync()
  convoy.sync()
  reign.sync()
+ vigil.sync()
  if s.duel:qtimer=2.2
  for f in g.cast:
   if s.hp_table.has(f.title):
@@ -241,6 +245,7 @@ func focus_at(p,current,r):
 
 
 func use(t):
+ if vigil.use(t):return true
  if reign.use(t):return true
  if convoy.use(t):return true
  if brine.use(t):return true
@@ -387,6 +392,7 @@ func use(t):
 func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
+ if vigil.choice(k):return true
  if reign.choice(k):return true
  if convoy.choice(k):return true
  if brine.choice(k):return true
@@ -440,6 +446,8 @@ func choice(k):
  g.write_save();return true
 
 func goal():
+ if vigil.active():return vigil.goal()
+ if pos.x>843:return [vigil.EXIT,points[vigil.EXIT]]
  if reign.active():return reign.goal()
  if pos.x>735:return [reign.EXIT,points[reign.EXIT]]
  if convoy.active() and pos.x<250:return convoy.goal()
@@ -492,6 +500,7 @@ func journal():
  if markets.tracking():
   page("The winter light",markets.journal()+"\nCarry the parcel to the striped stall.\n"+g.instruction("I   Open your pack after closing to change the compass.","Use Pack to change the compass."))
   return
+ if vigil.active():vigil.journal();return
  if reign.active():reign.journal();return
  if convoy.active():convoy.journal();return
  if brine.active():brine.journal();return
@@ -520,6 +529,7 @@ func tick(dt):
  brine.tick(dt)
  convoy.tick(dt)
  reign.tick(dt)
+ vigil.tick(dt)
  markets.tick()
  compact.tick()
  if blessing()=="Tide" and pos.x<250 and g.climate.weather>0 and not combat_near:

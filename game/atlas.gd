@@ -9,9 +9,9 @@ const TEAL=Color("6ce7d4")
 const WATER=Color("26647a")
 const BRASS=Color("a17a47")
 const STREET=Color("bc955e")
-const DOORS=[Vector2(0,-26),Vector2(-10,115),Vector2(-120,130),Vector2(120,28),Vector2(-300,114),Vector2(-522,-98),Vector2(-748,95),Vector2(-522,-116)]
-const ROOMS=["Crimson Palace","Hart’s Rest inn","Archive of Thoth","Orchard workshop","The Measure","Choir loft","Council of Ash","Underworks"]
-const CENTERS=[300,400,450,500,550,600,650,780]
+const DOORS=[Vector2(0,-26),Vector2(-10,115),Vector2(-120,130),Vector2(120,28),Vector2(-300,114),Vector2(-522,-98),Vector2(-748,95),Vector2(-522,-116),Vector2(-748,77)]
+const ROOMS=["Crimson Palace","Hart’s Rest inn","Archive of Thoth","Orchard workshop","The Measure","Choir loft","Council of Ash","Underworks","Counting house"]
+const CENTERS=[300,400,450,500,550,600,650,780,880]
 var g
 var base=Vector2.ZERO
 var scale_map=1.0
@@ -172,12 +172,15 @@ func local(area,here,goal):
  var inside=room(here)
  if inside>=0:
   var cx=CENTERS[inside]
-  var exit_at=Vector2(cx,22 if inside==0 else 25 if inside==7 else 6)
-  space(area,Vector2(cx,0),68 if inside==7 else 54 if inside==0 else 33,72 if inside==7 else 60 if inside==0 else 27)
+  var exit_at=Vector2(cx,22 if inside==0 else 25 if inside>=7 else 6)
+  space(area,Vector2(cx,0),68 if inside>=7 else 54 if inside==0 else 33,72 if inside>=7 else 60 if inside==0 else 27)
   for i in range(-2,3):
    var extent=22 if inside==0 else 10
    inkline(uv(Vector2(cx+i*4,-extent)),uv(Vector2(cx+i*4,extent)),Color("3a4749"))
    inkline(uv(Vector2(cx-extent,i*4)),uv(Vector2(cx+extent,i*4)),Color("3a4749"))
+  if inside==8:
+   for side in [-1,1]:
+    for z in [-16,-5,5,16]:box(cx+14*side,z,10.4,1.5,BRASS)
   if inside==7:
    for side in [-1,1]:
     box(cx+15*side,0,24,1,BRASS)

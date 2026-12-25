@@ -198,6 +198,7 @@ func talk(t):
  if f.fear>0 or f.hp<=0:
   g.say("Give them time   ·   "+g.instruction("G","More → Watch")+" for amends")
   return true
+ if g.story.vigil.resident(t):return true
  if not f.has("route"):return false
  if f.job==3:school.invite(f);return true
  if night.talk(t):return true

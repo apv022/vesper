@@ -63,7 +63,10 @@ func active():
  return s.get("shelter","")!="" and s.supply<8
 
 func locate(t):
- var p=c.people[t].body.position if c.people.has(t) else c.points[t]
+ var p
+ if g.society.roll.has(t):p=g.society.roll[t].body.position
+ elif c.people.has(t):p=c.people[t].body.position
+ else:p=c.points[t]
  var room=0
  var entry=""
  var exit_name=""

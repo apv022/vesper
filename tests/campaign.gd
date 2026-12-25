@@ -76,6 +76,10 @@ func _initialize():
   route=[];g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":6,"brine":11,"shelter":"Saffron Ford","water":"mill","verdict":"pardon"},true)
   g.story.sync();g.story.shift(Vector3(-300,.07,104))
  if "cups" in args or "realm" in args:water_route()
+ if "vigil" in args:
+  route=[];g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":6,"brine":11,"shelter":"Saffron Ford","water":"mill","verdict":"pardon","supply":8,"water_law":"care"},true)
+  g.story.sync();g.story.shift(Vector3(-120,.07,120))
+ if "vigil" in args or "realm" in args:night_route()
  while step<route.size():
   var a=route[step]
   var limit=g.time+45
@@ -86,6 +90,10 @@ func _initialize():
   while true:
    var at=g.you.body.position
    var dir=Vector3(a[0]-at.x,0,a[1]-at.z)
+   if a.size()>2 and a[2] in ["Jori • scribe","Wren • lamplighter","Daro"]:
+    if a[2]!="Daro" and ((g.climate.hour<6. or g.climate.hour>=19.)!=(a[2]=="Wren • lamplighter")):key(KEY_T)
+    var dst=g.society.roll[a[2]].body.position
+    dir=Vector3(dst.x-at.x,0,dst.z-at.z)
    if "realm" in args and step>=305 and g.state.leg<6 and g.state.leg==step-304:
     var escort=g.story.convoy
     var crew=escort.ground(g.state.column)
@@ -138,6 +146,8 @@ func _initialize():
  if "realm" in args:ok=ok and g.state.shelter=="Saffron Ford"
  if "cups" in args:ok=true
  if "cups" in args or "realm" in args:ok=ok and g.state.supply==8 and g.state.water_law=="care" and g.story.reign.vault.boss.hp<=0
+ if "vigil" in args:ok=true
+ if "vigil" in args or "realm" in args:ok=ok and g.state.vigil==8 and g.state.names_law=="sealed"
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 
@@ -167,3 +177,16 @@ func water_route():
  [799,10,"Verdigris wheel"],[799,10,"Verdigris wheel"],[799,10,"Verdigris wheel"],[799,3],[780,3],[780,-15],[780,-22,"The heart pipe"],
  [780,25,"Leave the underworks"],[-522,-108],[-404,-65],[-300,-34],[-334,40],[-300,104],[-249,58],[-193,81],[-133,63],
  [-120,92],[-120,120],[-117,121,"Sen • reed cutter",[KEY_2]]])
+
+func night_route():
+ route.append_array([
+ [-120,120],[-120,129,"Archive of Thoth"],[451,0,"Nefra • keeper of ink"],[450,5,"Leave the archive"],[-120,120],
+ [-102,113],[-34,113],[-10,105],[-10,18],[15,18],[47,18],[47,13,"Daro",[KEY_2]],[47,18],[15,18],[-10,18],[-10,105],
+ [-34,113],[-102,113],[-120,120],[-120,92],[-133,63],[-193,81],[-249,58],[-300,104],[-300,104,"Jori • scribe"],
+ [-300,104],[-334,40],[-300,-34],[-404,-65],[-522,-108],[-522,-108,"Wren • lamplighter"],[-522,-108],
+ [-613,-70],[-660,-111],[-707,-25],[-748,85],[-748,77,"The counting house"],
+ [880,10],[862,10,"Empty beds"],[880,10],[880,0],[898,0,"Paid mourners"],[880,0],[880,-10],[862,-10,"False burials"],
+ [880,-10],[880,-15],[880,-21,"The proof press",[KEY_2,KEY_3,KEY_1]],[880,24,"Leave the counting house"],
+ [-748,85],[-644,116],[-573,46],[-471,88],[-396,122],[-300,104],[-249,58],[-193,81],[-133,63],[-120,92],[-120,120],
+ [-120,129,"Archive of Thoth"],[451,0,"Nefra • keeper of ink",[KEY_2]],[450,5,"Leave the archive"],[-120,120],
+ [-102,113],[-34,113],[-10,105],[-10,18],[0,18],[0,-25,"Palace doors"],[300,-4],[317,-4,"Dame Orra"]])
