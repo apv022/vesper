@@ -96,7 +96,7 @@ func build(game):
   vanes.append(vane)
   var q=[Vector2(-304,302),Vector2(-767,313),Vector2(-417,353)][i]
   spot(CACHE[i],Basin.foot(q)+Vector3(2.,.15,1.))
- mast=piece(at(1,13,8)+Vector3.UP*4.6,Vector3(4,.94,.14),"wine")
+ mast=g.kingdom.get_node("CargoPennant") if g.kingdom.cove else piece(at(1,13,8)+Vector3.UP*4.6,Vector3(4,.94,.14),"wine")
  plaque=piece(at(0,-3,3)+Vector3.UP*2.,Vector3(2.4,1.6,.22),"gold")
  for row in [[TITHE,at(3,2,3),386],[GALE,at(2,0,4),604],[BAILIFFS[0],at(4,1,5),170],[BAILIFFS[1],at(4,-3,-6),180]]:
   var f=g.actor("Homunculus",row[1],row[0],PI)

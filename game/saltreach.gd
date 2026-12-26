@@ -101,6 +101,9 @@ static func build(k):
     for n in 7:
      var at=p+Vector3(side*(5+n*1.3),0,11)
      c.post(at+Vector3.UP*.45,1.,.9,"lime",.05,9)
+   if i==1 and k.cove:
+    load("res://lighter/wreck.gd").place(k,p,side)
+    continue
    if i==1:
     # Scuttled lighters. Paired curved ribs and a snapped mast.
     var hull=p+Vector3(13*side,0,8)

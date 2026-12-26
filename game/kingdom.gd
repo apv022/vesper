@@ -382,6 +382,7 @@ func waymarkers():
    var direction=a.direction_to(b)
    for step in range(13,int(a.distance_to(b))-6,21):
     var q=a+direction*step+direction.orthogonal()*3.75
+    if cove and q.distance_to(South.FERRY+Vector2(-15,6.4))<5.:q-=direction*7.
     if basin(q.x,q.y)<3.5 or path_dist(q)<3.35:continue
     var skip=false
     for c in points:
