@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CAMERA (1280, 720) scale 0.68000000715256
+SAMPLE {"calls":301.0,"camera":"(0.685525, 1.568148, 24.01089)","frames_ms":[501.084,1113.697,737.917,379.732,540.091,625.385,396.507,464.864,399.365,699.266,472.168,336.596],"primitives":181645.0,"texture":187243692.0,"view":"opening"}
+SAMPLE {"calls":234.0,"camera":"(-2.952138, 1.024315, 18.87032)","frames_ms":[489.096,351.829,654.752,347.887,303.706,307.913,335.843,1003.276,671.555,680.243,983.815,635.114],"primitives":231968.0,"texture":187243692.0,"view":"weighhouse"}
+SAMPLE {"calls":411.0,"camera":"(2.659913, 1.023926, 14.74485)","frames_ms":[461.168,521.723,613.62,497.398,755.139,1249.273,811.709,1085.123,1071.619,1636.294,1311.169,960.48],"primitives":212688.0,"texture":187243692.0,"view":"street"}
+SAMPLE {"calls":192.0,"camera":"(0.445785, 0.840987, -5.364653)","frames_ms":[539.689,494.651,435.658,350.926,246.723,295.365,629.926,468.059,333.748,355.033,314.67,775.796],"primitives":132194.0,"texture":187243692.0,"view":"gate"}
