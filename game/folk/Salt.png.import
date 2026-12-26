@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yqcc6wk2iyuc"
-path="res://.godot/imported/Tavi_Mottle.png-d232169f5c5c97fe16bc51cceb231afc.ctex"
+uid="uid://bxmusm56bs2kt"
+path="res://.godot/imported/Salt.png-bafeb8c21c0fe5b5b5c442606846270e.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "16239f23aeebed076558817be09d4c06"
 }
 
 [deps]
 
-source_file="res://folk/Tavi_Mottle.png"
-dest_files=["res://.godot/imported/Tavi_Mottle.png-d232169f5c5c97fe16bc51cceb231afc.ctex"]
+source_file="res://folk/Salt.png"
+dest_files=["res://.godot/imported/Salt.png-bafeb8c21c0fe5b5b5c442606846270e.ctex"]
 
 [params]
 

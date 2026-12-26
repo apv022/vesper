@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbp8yiavbw2m7"
-path="res://.godot/imported/Tavi_Twill.png-3c1c2ebd3c2b2e74538acb59e9ccff3b.ctex"
+uid="uid://c5dgs4nmn76h0"
+path="res://.godot/imported/Twill.png-015662c7ecd03d0bbe5c01194041d616.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "c52ed97e0597fef908844dadd276b70a"
 }
 
 [deps]
 
-source_file="res://folk/Tavi_Twill.png"
-dest_files=["res://.godot/imported/Tavi_Twill.png-3c1c2ebd3c2b2e74538acb59e9ccff3b.ctex"]
+source_file="res://folk/Twill.png"
+dest_files=["res://.godot/imported/Twill.png-015662c7ecd03d0bbe5c01194041d616.ctex"]
 
 [params]
 

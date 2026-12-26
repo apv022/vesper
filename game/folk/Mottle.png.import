@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddqdqht5odbb4"
-path="res://.godot/imported/Watch_Twill.png-0244eab190731204c30d57e082b04b05.ctex"
+uid="uid://dedm3cpnq444e"
+path="res://.godot/imported/Mottle.png-3aae772b15a2ba92324494817a237a33.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "c52ed97e0597fef908844dadd276b70a"
 }
 
 [deps]
 
-source_file="res://folk/Watch_Twill.png"
-dest_files=["res://.godot/imported/Watch_Twill.png-0244eab190731204c30d57e082b04b05.ctex"]
+source_file="res://folk/Mottle.png"
+dest_files=["res://.godot/imported/Mottle.png-3aae772b15a2ba92324494817a237a33.ctex"]
 
 [params]
 

@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkxpaum8kg05n"
-path="res://.godot/imported/Sela_Mottle.png-b6f4d7e6e30154e861fdcde45dcbad9f.ctex"
+uid="uid://ssscdsmiad2b"
+path="res://.godot/imported/Sun.png-ba29165c5eab57f9e7f6031b20e4e577.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "16239f23aeebed076558817be09d4c06"
 }
 
 [deps]
 
-source_file="res://folk/Sela_Mottle.png"
-dest_files=["res://.godot/imported/Sela_Mottle.png-b6f4d7e6e30154e861fdcde45dcbad9f.ctex"]
+source_file="res://folk/Sun.png"
+dest_files=["res://.godot/imported/Sun.png-ba29165c5eab57f9e7f6031b20e4e577.ctex"]
 
 [params]
 
