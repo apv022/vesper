@@ -54,9 +54,16 @@ func build():
  mats.cask=shapes.cask.surface_get_material(0)
  shapes.budget=preload("res://nature/grove.gd").scan("cask_low")
  shapes.prism=PrismMesh.new()
+ shapes.sail=preload("res://rose/awning.gd").sail()
+ mats.sail=preload("res://rose/awning.gd").dye()
  paint("wall","c0b2a2","medieval_blocks_05",3.8)
  paint("cut","716760","medieval_blocks_05",2.3)
- paint("road","b5adaa","cobblestone_floor_04",3.5)
+ var paving=ShaderMaterial.new()
+ paving.shader=preload("res://rose/paving.gdshader")
+ paving.set_shader_parameter("stone",preload("res://maps/cobblestone_floor_04.jpg"))
+ paving.set_shader_parameter("relief",preload("res://maps/cobblestone_floor_04_n.jpg"))
+ paving.set_shader_parameter("tint",Color("b5adaa"))
+ mats.road=paving
  paint("plaster","dac5b2","rough_plaster_03",4)
  paint("grey","978c7f","rough_plaster_03",3)
  paint("roof","7d8295","roof_tiles_14",3.3)
@@ -157,17 +164,18 @@ func build():
   add_child(hull)
   hull.position=Vector3(x+(1.15 if x<26 else -1.15),-1.48,13)
   boat.append(hull)
+  var oak=[]
+  var rim=[]
   for j in range(-6,7):
    var r=1.0-.78*pow(j/6.,2)
-   var plank=MeshInstance3D.new();plank.mesh=BoxMesh.new();plank.mesh.size=Vector3(1.72*r,.22,.42)
-   plank.material_override=mats.oak;plank.position=Vector3(0,.19*(1-r),j*.39);hull.add_child(plank)
+   oak.append(Transform3D(Basis.from_scale(Vector3(1.72*r,.22,.42)),Vector3(0,.19*(1-r),j*.39)))
    for k in [-1,1]:
-    var rim=MeshInstance3D.new();rim.mesh=BoxMesh.new();rim.mesh.size=Vector3(.11,.55,.56)
-    rim.material_override=mats.beam;rim.position=Vector3(.85*r*k,.23+.28*(1-r),j*.39)
-    rim.rotation=Vector3(0,-.09*j*k,-.16*k);hull.add_child(rim)
+    var frame=Basis.from_euler(Vector3(0,-.09*j*k,-.16*k))
+    rim.append(Transform3D(frame.scaled_local(Vector3(.11,.55,.56)),Vector3(.85*r*k,.23+.28*(1-r),j*.39)))
    if j%3==0 and abs(j)<5:
-    var seat=MeshInstance3D.new();seat.mesh=BoxMesh.new();seat.mesh.size=Vector3(1.82*r,.101,.33)
-    seat.material_override=mats.oak;seat.position=Vector3(0,.42,j*.39);hull.add_child(seat)
+    oak.append(Transform3D(Basis.from_scale(Vector3(1.82*r,.101,.33)),Vector3(0,.42,j*.39)))
+  boat_parts(hull,oak,mats.oak)
+  boat_parts(hull,rim,mats.beam)
  for j in range(110):
   var n=rng.randf_range(-.44,.44)
   b(Vector3(17+n,.19,7.4+rng.randf_range(-1.3,1.3)),Vector3(.024,rng.randf_range(.35,.91),.029),"leaf" if j%4 else "gold",Vector3(n,0,rng.randf_range(-.62,.62)))
@@ -183,6 +191,18 @@ func build():
  water.position=Vector3(26,-1.7,0);water.material_override=ShaderMaterial.new()
  water.material_override.shader=load("res://water.gdshader")
  add_child(water)
+# Keep the two moving hulls independent of fixed city batches.
+func boat_parts(hull,parts,wood):
+ var mm=MultiMesh.new()
+ mm.transform_format=MultiMesh.TRANSFORM_3D
+ mm.mesh=shapes.box
+ mm.instance_count=parts.size()
+ for i in parts.size():mm.set_instance_transform(i,parts[i])
+ var ob=MultiMeshInstance3D.new()
+ ob.multimesh=mm
+ ob.material_override=wood
+ hull.add_child(ob)
+
 var casks=[]
 var fine=[]
 func detail(economy):
@@ -295,14 +315,12 @@ func stall(x,z):
  var p=Vector3(x,0,z)
  solid(p+Vector3.UP*.465,Vector3(2.58,.93,3.46),"oak")
  # Camera-only volume under the fabric and around the upright posts.
- var shade=solid(p+Vector3.UP*1.83,Vector3(3.44,2.12,4.04))
+ var shade=solid(p+Vector3.UP*1.83,Vector3(2.86,2.12,3.76))
  shade.collision_layer=4;shade.collision_mask=0
  for k in [-1,1]:
-  for l in [-1,1]:b(p+Vector3(k*1.21,1.19,l*1.63),Vector3(.1,2.38,.1),"beam")
-  for i in 7:
-   var c="linen" if i%2 else ("wine" if z>0 else "sea")
-   b(p+Vector3(k*.78,2.46,(i-3)*.57),Vector3(1.84,.06,.57),c,Vector3(0,0,-k*.53))
-   put("prism",p+Vector3(k*1.56,1.89,(i-3)*.57),Vector3(.57,.3,.05),c,Vector3(0,PI/2,PI))
+  for l in [-1,1]:b(p+Vector3(k*1.21,1.185,l*1.63),Vector3(.1,2.37,.1),"beam")
+  b(p+Vector3(k*1.21,2.105,0),Vector3(.08,.09,3.67),"beam",Vector3(.0,0,-k*.38))
+ put("sail",p,Vector3.ONE,"sail")
  for j in range(-1,2):
   var pos=p+Vector3(0,.96,j*1.03)
   for s in [-1,1]:

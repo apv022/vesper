@@ -21,7 +21,7 @@ var _seconds := 0.0
 var _last_draw := 0.0
 var _indoors := false
 var _low := false
-var _road: StandardMaterial3D
+var _road: ShaderMaterial
 var _dry: Color
 
 func setup(game) -> void:
@@ -35,8 +35,8 @@ func setup(game) -> void:
  dome.sky_material=_sky
  game.env.sky=dome
  game.env.background_mode=Environment.BG_SKY
- _road=game.city.mats.get("road") as StandardMaterial3D
- if _road: _dry=_road.albedo_color
+ _road=game.city.mats.get("road") as ShaderMaterial
+ if _road: _dry=_road.get_shader_parameter("tint")
  _streak.shader=preload("res://climate_rain.gdshader")
  var quad := QuadMesh.new()
  quad.size=Vector2(.032,.48)
@@ -208,6 +208,5 @@ func _paint() -> void:
   env.fog_density=.003
  _game.kingdom.ground.set_shader_parameter("wetness",_damp)
  if _road:
-  _road.albedo_color=_dry.lerp(_dry*Color(.68,.73,.8),_damp)
-  _road.roughness=lerpf(.88,.26,_damp)
-  _road.metallic_specular=lerpf(.16,.67,_damp)
+  _road.set_shader_parameter("tint",_dry.lerp(_dry*Color(.68,.73,.8),_damp))
+  _road.set_shader_parameter("wetness",_damp)

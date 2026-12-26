@@ -109,6 +109,7 @@ func _ready():
  add_child(works);works.build(self)
  preload("res://shrines.gd").new().build(self)
  city.flush()
+ if DisplayServer.get_name()!="headless":preload("res://market_occlusion.gd").new().build(city)
  restore()
  story.sync()
 
@@ -684,8 +685,10 @@ func focus():
  var event=climate.solar.title()
  if event!="" and ttl<=0 and not target and danger=="":prompt=event+("   ·   Solar" if mobile else "   ·   B   Almanac")
  if hud:
-  hud.state={"windup":windup,"impact":hit_confirm,"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"touch_target":mobile and target!=null,"prompt":danger if danger!="" else prompt,"message":threat_notice if threat_notice!="" else toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
-  hud.queue_redraw()
+  var next_hud={"windup":windup,"impact":hit_confirm,"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"touch_target":mobile and target!=null,"prompt":danger if danger!="" else prompt,"message":threat_notice if threat_notice!="" else toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
+  if hud.state!=next_hud:
+   hud.state=next_hud
+   hud.queue_redraw()
 func _physics_process(dt):
  if not story or panel!="":return
  time+=dt;ttl-=dt;hit_confirm=maxf(0.,hit_confirm-dt)
