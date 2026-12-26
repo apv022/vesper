@@ -1,5 +1,7 @@
 # Pathfinder · opening traveler study
 
+[See the updated hair, movement and camera comparisons](hair/README.md). The images, counts and test observations below document the initial 19-bone study at 3a7fee3.
+
 **2026-12-26 · Rose Market pilot.** Launch `godot --path game -- --pathfinder` to equip the study from the first playable frame. The default traveler remains available by omitting the flag. The sole hook is [the existing player hair builder](../../game/traveler_hair.gd). Other travelers and residents retain their visuals.
 
 | Camera | Campaign baseline | Pathfinder |
