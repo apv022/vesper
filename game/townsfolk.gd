@@ -75,6 +75,8 @@ func register(f,w,job):
  f.rig=preload("res://resident.gd").new()
  f.body.add_child(f.rig)
  f.rig.dress(f)
+ if f.title=="Lieutenant Vey" and "--vey" in OS.get_cmdline_user_args():
+  load("res://vey/officer.gd").new().equip(f.rig.rig)
  if job==1:
   f.lantern=preload("res://hand_lantern.gd").new()
   f.lantern.build(f,g.city)
