@@ -191,13 +191,14 @@ func detail(economy):
   pair[0].visibility_range_end=pair[1] if economy else 67.
   pair[0].visibility_range_end_margin=1. if economy else 5.
 func flush():
+ var masonry=preload("res://rose/masonry.gd").new()
  for tag in piles:
   var mm=MultiMesh.new()
   mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=shapes[tag.split("|")[0]]
   mm.instance_count=piles[tag].size()
   for j in mm.instance_count:mm.set_instance_transform(j,piles[tag][j])
   var ob=MultiMeshInstance3D.new()
-  ob.multimesh=mm;ob.material_override=mats[tag.split("|")[1]]
+  ob.multimesh=mm;ob.material_override=masonry.finish(tag,mats[tag.split("|")[1]])
   if tag.split("|")[1] in ["black","lit","gold","leaf","berry","linen","sea","flame"]:ob.cast_shadow=0
   ob.visibility_range_end=115. if tag.split("|")[1] in ["wall","roof","cut","road"] else 67.
   ob.visibility_range_end_margin=5.
@@ -219,7 +220,10 @@ func house(x,z,w,d,a):
  var e=Vector3(0,a,0)
  solid(p+Vector3.UP*h*.5,(axis*Vector3(w,h,d)).abs())
  b(p+Vector3.UP*1.67,Vector3(w,3.34,d),"wall",e)
- b(p+Vector3.UP*(h+3.26)*.5,Vector3(w+.23,h-3.22,d+.28),["grey","plaster","wall"][rng.randi_range(0,2)],e)
+ var upper=["grey","plaster","wall"][rng.randi_range(0,2)]
+ # Limewash the exposed upper storey facing the southern approach.
+ if x==10 and z==9:upper="plaster"
+ b(p+Vector3.UP*(h+3.26)*.5,Vector3(w+.23,h-3.22,d+.28),upper,e)
  put("prism",p+Vector3.UP*(h+1.83),Vector3(w+.82,3.95,d+.88),"roof",e)
  b(p+Vector3.UP*(h+3.82),Vector3(.17,.15,d+1.07),"beam",e)
  b(p+axis*Vector3(1.5,h+2.39,.41),Vector3(.8,3.8,.8),"wall")
