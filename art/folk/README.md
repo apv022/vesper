@@ -17,7 +17,7 @@ Godot 4.8 on Linux with Mesa llvmpipe at 1280 × 720. The view test sends W to t
 
 ## How it fits together
 
-[The visual adapter](../../game/folk/outfit.gd) retains the Wardrobe skeleton, crate, hand-lantern attachment, steering and reaction clips. Height and gait come from the resident's original role. Pigments vary by stable title. Sela and Isla have separate female morph blends and lengths of swept locks. Bram has a graying beard, Tavi a cropped fringe and the guard a kettle helm, plate shoulders and full-length blade. Hair is textured geometry bound to the head. Expressions are fixed. Different residents can share a face and outfit, and the cloth can still intersect during movement. These models use no cloth simulation.
+[The visual adapter](../../game/folk/outfit.gd) retains the Wardrobe skeleton, crate, hand-lantern attachment, steering and reaction clips. Height and gait come from the resident's original role. Pigments vary by stable title. Sela and Isla have separate female morph blends and lengths of swept locks. Bram has a graying beard, Tavi a cropped fringe and the guard a kettle helm, plate shoulders and full-length blade. Close-up hair uses textured scalp geometry, tapered wisps and separate locks. The watch keeps the helmet rigid while hair at the nape moves. Street meshes are unchanged from f0eaf00 and carry no shape keys. Different residents can share a face and outfit, and the cloth can still intersect during movement. These models use no cloth simulation.
 
 All five pairs share the live animation system. Each pair has a close model inside 3.35 m and a street model outside 3.9 m with hysteresis. The adapter caches the meshes once, shares the near materials with the street version and applies individual dye overrides. The second level retains weight normalization, the named binds and the guard sword reach. Godot can also generate lower detail at import.
 
@@ -25,11 +25,25 @@ The rig test measured 18 distinct combinations of study and two cloth dyes among
 
 | Editable scene | Close triangles | Street triangles | Fit check |
 |---|---:|---:|---|
-| [Sela](Sela.blend) | 24,658 | 5,259 | [Front](captures/FaceSela-front.jpg) |
-| [Tavi](Tavi.blend) | 21,312 | 4,546 | [Front](captures/FaceTavi-front.jpg) |
-| [Bram](Bram.blend) | 23,337 | 4,977 | [Front](captures/FaceBram-front.jpg) |
-| [Isla](Isla.blend) | 24,653 | 5,256 | [Front](captures/FaceIsla-front.jpg) |
-| [Watch](Watch.blend) | 20,956 | 4,453 | [Front](captures/FaceWatch-front.jpg), [side](captures/FaceWatch-side.jpg) |
+| [Sela](Sela.blend) | 27,058 | 5,259 | [Front](captures/FaceSela-front.jpg) |
+| [Tavi](Tavi.blend) | 23,712 | 4,546 | [Front](captures/FaceTavi-front.jpg) |
+| [Bram](Bram.blend) | 27,757 | 4,977 | [Front](captures/FaceBram-front.jpg) |
+| [Isla](Isla.blend) | 27,869 | 5,256 | [Front](captures/FaceIsla-front.jpg) |
+| [Watch](Watch.blend) | 22,356 | 4,453 | [Front](captures/FaceWatch-front.jpg), [side](captures/FaceWatch-side.jpg) |
+
+## Facial motion
+
+[Watch Sela turn](captures/turn.mp4) in a staged 48-frame Godot capture at 30 Hz. The [motion check](../../tests/folk_motion.gd) places each resident on a fixed mark in the market with an inspection camera 42 cm from the face. It turns the body through ±0.6 radians while driving the same motion controls as the campaign. These shots isolate the new work. The walk and dialogue views above use normal player controls and camera distances.
+
+| Close study | Eyes open | Mid-blink |
+|---|---|---|
+| Sela | [Open](captures/SelaOpen.jpg) | [Closed](captures/SelaShut.jpg) |
+| Tavi | [Open](captures/TaviOpen.jpg) | [Closed](captures/TaviShut.jpg) |
+| Bram | [Open](captures/BramOpen.jpg) | [Closed](captures/BramShut.jpg) |
+| Isla | [Open](captures/IslaOpen.jpg) | [Closed](captures/IslaShut.jpg) |
+| Watch | [Open](captures/WatchOpen.jpg) | [Closed](captures/WatchShut.jpg) |
+
+An asymmetric blink lasts about 0.21 seconds and uses a stable offset per resident. Knockdown closes both lids. The talk pose moves the jaw and brow without phoneme timing. Damped hair movement comes from turn rate, travel speed and a small idle sway. Porters, lamplighters, carriers and selected workers draw their hair back and have less motion. These deformations use Blender shape keys, with no strand physics or collisions. All controls use campaign time and stop when the clock pauses. At the inspection distance, fine strands can still look angular and the fringe can overlap eyebrows. The front and side costume checks in the table above document the fit before this hair pass.
 
 ## Source and license
 
@@ -37,7 +51,7 @@ The rig test measured 18 distinct combinations of study and two cloth dyes among
 
 ## Build and verify
 
-Each Blender 4.3.2 file is an editable weighted model with packed images. To keep hand edits, skip the loom command and use only the two reductions. Set MH to the upstream checkout. The runtime files are already provided.
+Each Blender 4.3.2 file has packed images and two editable objects. The visible Close object carries the expression keys, and the hidden source retains the unreduced garment. To preserve hand edits, skip the loom command and export with near and far. Running reduce.py with style instead of near regenerates the close object from the base and replaces edits made to that object. The loom command resets both objects. Set MH to the upstream checkout. The runtime files are already provided.
 
 ```sh
 manifest="$PWD/art/folk/SOURCES.sha256"
@@ -57,4 +71,13 @@ for mode in "--classic-folk" ""; do
 done
 export XDG_DATA_HOME=$(mktemp -d /tmp/vesper-test-folk-XXXXXX)
 godot --path game --audio-driver Dummy --fixed-fps 30 --resolution 900x720 --script "$PWD/tests/folk_fit.gd"
+```
+
+
+To reproduce the face checks and clip on Linux with a display, use a disposable data directory.
+
+```sh
+export XDG_DATA_HOME=$(mktemp -d /tmp/vesper-test-motion-XXXXXX)
+godot --path game --audio-driver Dummy --fixed-fps 30 --resolution 800x520 --script "$PWD/tests/folk_motion.gd"
+ffmpeg -framerate 30 -i "$XDG_DATA_HOME/turn%02d.png" -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$XDG_DATA_HOME/turn.mp4"
 ```

@@ -12,6 +12,16 @@ var near_skin:Skin
 var far_skin:Skin
 var dyes:Dictionary
 var study:String
+var actor:CharacterBody3D
+var controller:Node3D
+var world:Node
+var phase:=0.
+var tied:=0.
+var last_tick:=-1.
+var heading:=0.
+var wave:=0.
+var rate:=0.
+var speech:=0.
 
 func piece(model:String):
  if not stock.has(model):
@@ -22,6 +32,12 @@ func piece(model:String):
  return stock[model]
 
 func equip(f):
+ actor=f.body
+ controller=f.rig
+ world=actor.get_parent()
+ phase=float(absi(f.title.hash())%1067)*.01
+ # Bind longer hair out of the way near flames, cargo and tools.
+ tied=1. if f.job in [0,1,5] or f.title in ["Miller","Pilot","Porter"] else 0.
  var rig=f.rig.rig
  var key=f.title.split(" • ")[0]
  var index=SIGNATURE.get(key,absi(key.hash())%4)
@@ -57,6 +73,7 @@ func equip(f):
  rig.add_child(self)
 
 func change(close):
+ last_tick=-1.
  mesh=near_mesh if close else far_mesh
  skin=near_skin if close else far_skin
  for i in mesh.get_surface_count():
@@ -70,3 +87,44 @@ func _process(_dt):
  var limit=3.9 if mesh==near_mesh else 3.35
  var close=cam.global_position.distance_squared_to(global_position+Vector3.UP*1.35)<limit*limit
  if close!=(mesh==near_mesh):change(close)
+
+ if close:animate(world.time)
+
+func animate(t:float):
+ # Only the campaign advances this clock. A paused screen keeps the same pose.
+ if t==last_tick:return
+ var yaw:float=actor.rotation.y+controller.facing_lag+controller.glance
+ var dt:=t-last_tick
+ if last_tick<0. or dt<=0. or dt>.25:
+  heading=yaw
+  wave=0.
+  rate=0.
+  speech=0.
+  dt=0.
+ last_tick=t
+ var rest:bool=controller.state=="Knockdown"
+ var clock:=fposmod(t+phase,10.67)
+ var blink:=0.
+ for at in [.85,4.64,8.05]:
+  blink=maxf(blink,smoothstep(at,at+.066,clock)*(1.-smoothstep(at+.096,at+.207,clock)))
+ var talking:bool=controller.state=="Talk"
+ var syllable:=.45+.25*sin(17.*clock)+.21*sin(11.*clock)
+ var voice:=syllable*smoothstep(-.8,-.1,sin(3.6*clock)) if talking else 0.
+ speech=lerpf(speech,voice,1.-exp(-18.*dt))
+
+ # Lag behind turns, then settle. Substeps bound the response on slow frames.
+ var rotation_rate:=clampf(angle_difference(heading,yaw)/maxf(.001,dt),-6.,6.)
+ heading=yaw
+ var speed:=minf(actor.velocity.length(),3.)
+ var breeze:=sin(1.65*(phase+t))*.107+sin(3.9*(t+phase))*.056
+ var target:=clampf(-rotation_rate*.14+breeze+.091*speed*sin(t*8.4+phase),-.9,.9)
+ if rest:target=0.
+ var steps:=maxi(1,ceili(dt*90.))
+ var step:=dt/steps
+ for i in steps:
+  rate+=((target-wave)*143.-rate*15.)*step
+  wave=clampf(wave+rate*step,-1.,1.)
+ set_blend_shape_value(0,1. if rest else blink)
+ set_blend_shape_value(1,0. if rest else speech)
+ set_blend_shape_value(2,wave*(1.-.52*tied))
+ set_blend_shape_value(3,tied)
