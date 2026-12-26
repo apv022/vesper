@@ -3,6 +3,7 @@ extends "res://pathfinder/wayfarer.gd"
 var fitting:MeshInstance3D
 var fittings=[]
 var dyes={}
+var lining:StandardMaterial3D
 
 func fit(model:Node3D, live:Skeleton3D, traveler):
  name="Regalia"
@@ -41,6 +42,10 @@ func fit(model:Node3D, live:Skeleton3D, traveler):
   if mat.resource_name in colors:
    var dye=mat.duplicate()
    dye.albedo_color=Color(colors[mat.resource_name])
+   if mat.resource_name=="Woad":
+    # Both the scarf and mantle can be viewed from inside their folds.
+    dye.cull_mode=BaseMaterial3D.CULL_DISABLED
+    lining=dye
    dyes[i]=dye
  for prefab in [preload("Sunplate.glb"),preload("SunplateFar.glb")]:
   var temp=prefab.instantiate()
@@ -48,7 +53,7 @@ func fit(model:Node3D, live:Skeleton3D, traveler):
   # Reuse the Ash Court metal wear maps at both levels.
   for i in part.mesh.get_surface_count():
    var finish=part.mesh.surface_get_material(i)
-   if finish.resource_name=="Pomegranate":continue
+   if finish.resource_name in ["Pomegranate","Bias lining"]:continue
    finish.albedo_texture=preload("res://ashcourt/Patina.png")
    finish.roughness_texture=preload("res://ashcourt/Scuff.png")
    finish.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_GREEN
@@ -66,6 +71,9 @@ func dress(distant):
  var pair=fittings[1 if distant else 0]
  fitting.mesh=pair[0]
  fitting.skin=pair[1]
+ for i in fitting.mesh.get_surface_count():
+  if fitting.mesh.surface_get_material(i).resource_name=="Bias lining":
+   fitting.set_surface_override_material(i,lining)
  display.mesh=far if distant else close
  for i in dyes:display.set_surface_override_material(i,dyes[i])
 

@@ -68,8 +68,48 @@ def cord(m,b,pts,r=.003,n=4):
         rings.append(ring)
 def band(m,b,x,y,w,d,h,z=0):
     lathe(m,b,[(y-h/2,w-.004,d-.004,z),(y-h*.38,w,d,z),(y+h*.38,w,d,z),(y+h/2,w-.004,d-.004,z)],x)
-steel,gold,ruby=range(3)
+steel,gold,ruby,lining=range(4)
 H,B='Head','Body'
+
+# A continuous bias-cut facing turns the five open rolled edges into a
+# closed collar. The inner edge tracks the neck, the lower edge the chest.
+def facing(u,t):
+    a=tau*u
+    width,depth,y=[(.182,.155,1.45),(.155,.136,1.492),(.12,.114,1.53),
+                   (.102,.102,1.549),(.084,.091,1.561),(.062,.066,1.56),
+                   (.043,.043,1.543)][round(t*6)]
+    bias=.006*sin(3*a+.41)+.004*sin(5*a+3*t)
+    return (width*sin(a),y-.027*cos(a)+bias,depth*cos(a))
+def facing_weight(u,t):
+    q=.67*max(0.,(t-.48)/.52)
+    return {B:1.-q,H:q}
+patch(lining,facing_weight,facing,48,6,True,(2.4,.63))
+
+# The two rigid shoulder stacks pivot with the upper arm. A short articulated
+# steel lame bridges each inner edge to the collar without freezing the arm.
+for sign,suffix in [(-1,"R"),(1,"L")]:
+    def bridge(u,t,lift=0.):
+        a=(u-.5)*3.87
+        x=.097+.132*t+.014*abs(sin(a))+.005*cos(2*a)
+        h=1.564-.009*t-.123*(1-cos(a))-.030*t*t
+        r=.174-.039*t+lift
+        return sign*x,h+lift*cos(a),r*sin(a)
+    def bind(t):
+        arm_share=.76*t*t
+        return {B:1.-arm_share,"Arm"+suffix:arm_share}
+    patch(steel,lambda u,t:bind(t),bridge,30,6,reverse=sign<0)
+    # Turn both ends under. A solid return covers the gap between the
+    # torso and the rotating upper arm on steep views or a raised guard.
+    for edge in (0.,1.):
+        def returned(u,v):
+            x,y,z=bridge(u,edge)
+            x-=sign*.018*v
+            return (x,y+v*(1.434-y)*.74,z*(1.-.49*v))
+        patch(steel,lambda u,v:bind(edge),returned,30,2,reverse=(sign<0)==bool(edge))
+    for t,radius in [(.025,.003),(.998,.004)]:
+        cord(gold,bind(t),[bridge(u,t,.003) for u in np.linspace(0,1,24)],radius)
+    for u in (.19,.38,.62,.81):
+        oval(gold,bind(.75),bridge(u,.75,.003),(.004,.004,.004),8)
 
 # Diadem with eight pierced reed finials and cabochons. The back of the hoop
 # sweeps upward to let the wearer's gathered hair through under the band.
@@ -171,7 +211,8 @@ bpy.context.collection.objects.link(actor)
 actor.parent=arm
 mod=actor.modifiers.new("Ash Court","ARMATURE")
 mod.object=arm
-for label,rgb,metal in [("Night steel",(.096,.154,.215),.77),("Burnished gold",(.95,.55,.124),.62),("Pomegranate",(.47,.008,.024),.23)]:
+for label,rgb,metal in [("Night steel",(.096,.154,.215),.77),("Burnished gold",(.95,.55,.124),.62),("Pomegranate",(.47,.008,.024),.23),
+                        ("Bias lining",(.32,.01,.031),0.)]:
     m=bpy.data.materials.new(label)
     m.diffuse_color=(*rgb,1.)
     m.roughness=.37

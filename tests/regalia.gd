@@ -29,10 +29,16 @@ func _initialize():
  for i in traveler.rig.get_bone_count():
   var id=king.ids[traveler.rig.get_bone_name(i)]
   assert(king.rig.get_bone_global_rest(id).is_equal_approx(traveler.rig.get_bone_global_rest(i)))
+ assert(king.lining!=null and king.lining.cull_mode==BaseMaterial3D.CULL_DISABLED)
  var triangles=[]
  for pair in king.fittings:
   var mesh=pair[0]
   var skin=pair[1]
+  king.dress(pair==king.fittings[1])
+  var cloth=-1
+  for j in mesh.get_surface_count():
+   if mesh.surface_get_material(j).resource_name=="Bias lining":cloth=j
+  assert(cloth>=0 and king.fitting.get_active_material(cloth)==king.lining)
   var count=0
   for i in skin.get_bind_count():
    var bone=king.rig.find_bone(skin.get_bind_name(i))
