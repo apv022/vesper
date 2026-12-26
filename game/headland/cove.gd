@@ -28,6 +28,9 @@ static func bed(x,z,h,dist):
 
 static func build(k):
  k.ground.set_shader_parameter("wreck_bay",true)
+ var visuals=preload("res://headland/bay_visuals.gd").new()
+ visuals.name="BayVisuals"
+ k.add_child(visuals)
  var bank=pair("headland")
  var reef=pair("skerry")
  # Face the bay, bedding the scanned edges back into the rising slopes.
@@ -60,18 +63,13 @@ static func pair(key):
  var child=proxy if proxy is MeshInstance3D else proxy.find_children("*","MeshInstance3D",true,false)[0]
  var faces=child.transform*child.mesh.get_faces()
  proxy.free()
- return [load(path+".glb"),faces]
+ return [path+".glb",faces]
 
 static func place(k,scene,p,yaw,size):
- var m=scene[0].instantiate()
- var visual=m if m is MeshInstance3D else m.find_children("*","MeshInstance3D",true,false)[0]
- visual.lod_bias=.34
- m.position=p
- m.rotation.y=yaw
- m.scale=size
- k.add_child(m)
+ var frame=Transform3D(Basis(Vector3.UP,yaw).scaled_local(size),p)
+ k.get_node("BayVisuals").register(scene[0],frame)
  # Bake the non-uniform scale into physics vertices, not the physics body.
- var tri=m.transform*scene[1]
+ var tri=frame*scene[1]
  var body=StaticBody3D.new()
  body.add_to_group("headland")
  var shape=CollisionShape3D.new()
@@ -90,6 +88,21 @@ static func water(k):
  var depth=PackedVector2Array()
  for p in arrays[Mesh.ARRAY_VERTEX]:
   depth.append(Vector2(TIDE-k.height_at(CENTER.x+p.x,CENTER.y+p.z),0))
+ # One-metre water quads align with the two-metre terrain grid. Drop a
+ # quad only when all four terrain corners are above the highest wave
+ # (0.058 m), retaining the original ripples and foam at the wet edge.
+ var indices=arrays[Mesh.ARRAY_INDEX]
+ var visible=PackedInt32Array()
+ var stride=surface.subdivide_width+2
+ for z in range(0,surface.subdivide_depth+1,2):
+  for x in range(0,surface.subdivide_width+1,2):
+   var a=z*stride+x
+   var b=a+2*stride
+   if maxf(maxf(depth[a].x,depth[a+2].x),maxf(depth[b].x,depth[b+2].x))<-.07:continue
+   for row in [z,z+1]:
+    var i=(row*(stride-1)+x)*6
+    visible.append_array(indices.slice(i,i+12))
+ arrays[Mesh.ARRAY_INDEX]=visible
  arrays[Mesh.ARRAY_TEX_UV2]=depth
  sheet.mesh=ArrayMesh.new()
  sheet.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)

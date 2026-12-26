@@ -1,17 +1,12 @@
 extends RefCounted
 
 static func place(k,origin,side):
- var ship=preload("res://lighter/lighter.glb").instantiate()
+ var ship=Node3D.new()
  # Keep the graded road from the lift clear of the western bow.
  ship.position=origin+(Vector3(-15,-.18,6.4) if side<0 else Vector3(13,0,8))
  ship.rotation=Vector3(.133,-.44,-.231) if side<0 else Vector3(.025,2.84,.127)
  k.add_child(ship)
- for part in ship.find_children("*","MeshInstance3D",true,false):
-  var fine=part.name=="Lashings"
-  part.visibility_range_end=29 if fine else 125
-  part.visibility_range_end_margin=3 if fine else 8
-  part.lod_bias=.48 if fine else .68
-  if fine:part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ k.get_node("BayVisuals").register("res://lighter/lighter.glb",ship.transform)
  var scene=preload("res://lighter/proxy.glb").instantiate()
  var proxy=scene if scene is MeshInstance3D else scene.find_children("*","MeshInstance3D",true,false)[0]
  var body=StaticBody3D.new()

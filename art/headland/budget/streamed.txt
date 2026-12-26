@@ -1,0 +1,17 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+DEVICE llvmpipe (LLVM 19.1.7, 256 bits) (960, 540) scale 0.68000000715256
+SAMPLE {"buffer":85430416.0,"calls":398.0,"camera":"(0.685525, 1.764921, 24.00234)","first10_ms":4077.932,"frame_ms":[235.45,315.29,241.314,263.151,732.36,331.963,246.293,202.551,185.951,199.996,191.317,185.45,175.064,204.882,568.82,211.998,179.112,184.973,172.055,185.505],"loaded":[false,false,false],"primitives":165750.0,"static_bytes":203959730,"texture":157343760.0,"view":"town"}
+VmRSS:	  988492 kB
+SAMPLE {"buffer":89380856.0,"calls":126.0,"camera":"(-693.3105, 4.239083, 237.5339)","first10_ms":4761.067,"frame_ms":[1016.95,814.175,1721.291,766.614,455.252,734.88,387.293,315.911,296.662,321.926,602.04,504.537,362.315,293.905,420.48,720.679,358.216,354.851,302.16,279.868],"loaded":[true,true,true],"primitives":143124.0,"static_bytes":204461334,"texture":185655303.0,"view":"shore"}
+VmRSS:	 1165600 kB
+SAMPLE {"buffer":89380856.0,"calls":136.0,"camera":"(-690.5718, 4.323458, 252.4644)","first10_ms":3351.948,"frame_ms":[271.659,265.565,280.842,274.461,315.342,437.518,441.592,362.722,308.641,379.838,483.963,429.87,347.412,299.85,326.115,391.399,366.902,334.822,291.036,310.785],"loaded":[true,true,true],"primitives":122491.0,"static_bytes":204516078,"texture":185655303.0,"view":"port"}
+VmRSS:	 1197280 kB
+SAMPLE {"buffer":85430416.0,"calls":397.0,"camera":"(0.685525, 1.764921, 24.00234)","first10_ms":3046.158,"frame_ms":[308.965,660.76,429.005,304.86,270.258,351.794,712.249,576.063,453.87,699.743,462.774,582.739,1450.957,756.295,501.046,644.434,411.381,296.261,361.252,440.706],"loaded":[false,false,false],"primitives":165652.0,"static_bytes":204369066,"texture":157343760.0,"view":"return"}
+VmRSS:	 1197936 kB
+SAMPLE {"buffer":89380800.0,"calls":122.0,"camera":"(-693.3105, 4.239083, 237.5339)","first10_ms":4037.715,"frame_ms":[269.024,582.448,795.11,279.396,258.505,247.439,272.856,265.874,231.426,577.825,262.763,211.101,198.867,224.769,234.55,371.878,265.099,745.652,348.204,323.286],"loaded":[true,true,true],"primitives":144020.0,"static_bytes":204551454,"texture":185655303.0,"view":"revisit"}
+VmRSS:	 1218052 kB
+PEAK_RSS_KIB 1239844
