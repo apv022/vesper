@@ -398,6 +398,11 @@ func waymarkers():
  town.b(head+Vector3.UP*7.42,Vector3(.24,6.53,.26),"gold")
  town.put("prism",head+Vector3(1.68,7.88,0),Vector3(3.23,4.1,.22),"wine")
 func build(city):
+ if "--market-walls" in OS.get_cmdline_user_args():
+  var walls=preload("res://market_walls.gd").new()
+  walls.name="MarketWalls"
+  add_child(walls)
+  walls.setup(city)
  town=city;rng.seed=42017
  routes.append_array(West.ROUTES)
  routes.append_array(South.ROAD)
