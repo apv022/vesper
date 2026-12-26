@@ -87,6 +87,26 @@ The following cards describe the source at [b94208f](https://github.com/apv022/v
 
 **Gate.** Run cubit for both witness orders, mid-case reloads, prayer, wrong-answer recovery, both settlements and daily reward limits. Run hall to dismiss the verdict into After the flood, return to play, save and reload without repeating the ending. Inspect the [touch ending](../art/playtests/hall/touch-flood.jpg). A fully walked run of the new chapter remains a separate requirement from staged tests.
 
+## The Jackal Light
+
+**Live after the flood settlement.** Return from the ending or Continue a settled journey. The clinic ruling strands a sick child. Returning the boats to the cutters strands the girl with the oarlocks and her father. The chain on the wreck bears the king’s own seal. The player must save the boat before deciding who will control the crossing.
+
+| Place in Heliopolis (X, Z metres) | Action and evidence | Next art and animation gate |
+| --- | --- | --- |
+| South span (19, 16.25) | Inspect the amber lamp. Declining leaves the clock alone. Accepting sets clear dusk. | Read the brass rim against masonry without the compass. Add a bank-side witness following the mast with her eyes. |
+| Eastern mirror (33, 16.25) | Face the striped sail. The raised view must clear the parapet. Alignment turns the light blue and shows text. Use locks it. | Check the sightline at narrow aspect ratios and low zoom. Stage an articulated pilot reflecting the signal. |
+| Northern mirror (33, 1.7) | The earlier beam stays visible across a reload. Lock the second eye from the middle bridge. | Move the overhead pennant line clear of the mast across the full orbit. |
+| Capstan (19, 1.7) | Start winding and stay within 2.1 m for four seconds. Stepping away or entering combat suspends the haul. Restart at the winch. A reload preserves both locks and resets partial tension. | Add two-handed inverse kinematics, a braced stance and cloth clearance around the moving spokes. The current motion drives the equipment only. |
+| Olin (15.7, 13) | Pilots get a toll-free ferry and award two loaves. The watch keeps fares, honours prior passes and offers a draught or four copper for a full flask. Test the second visit for ordinary ferry behaviour. Ask the porter, lamplighter and scribe after the judgment. | Show the handover of the seal and distinct reactions on the landing. The patient and family are conveyed through dialogue. |
+
+**Runtime.** See [capture notes and repeatable tests](../art/playtests/third/README.md). The boat uses an original curved hull, rigging, an animated sail with existing linen and a noncombat pilot. Its motion is authored. It cannot be boarded. The rescued population and cargo still need physical staging.
+
+## Archive, combat and return flow
+
+- **Archive of Thoth.** Follow the lit aisles from the entrance to Nefra. Preserve the clear camera path and sightline to the ibis beyond the papyrus columns. Test the keeper, ink choice and exit. Next, vary the identical book banks and show the keeper actively preparing ink.
+- **Breakwater.** Look for the narrowing tips before a sweep or thrust. A held guard and a clean sidestep should each avoid damage. Verify the nearest imminent contact wins, even without flashes. The shoulder orbit must clear walls, preserve aiming and retract when turning away. Review distant detail costs at both beaches.
+- **Hall.** Saved journey cards use the recorded location, broad task, supplies, date and UTC write time. Pause uses the live compass. Compare two slots before loading and verify the same state after a process restart. Recheck long translations and safe areas on physical handsets.
+
 ## Campaign scene index
 
 For every row below, read real code and the [campaign README](../README.md), [test guide](../tests/README.md) and [field captures](../art/playtests/README.md) before adding the actual breakdown. Identify all additional named scenes and interiors from campaign scripts. The directions below are specific starting targets, not definitive final implementation.

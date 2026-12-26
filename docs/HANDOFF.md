@@ -8,6 +8,12 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 
 **Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
 
+## Third pass from dab9b6f
+
+Start with [the playable sequence, measurements and reproduction steps](../art/playtests/third/README.md) and [the Vesper Production Handbook](PRODUCTION_HANDBOOK.md). The Jackal Light starts after either flood verdict. Use the south span, aim both mirrors at the sail, haul from the middle bridge and visit Olin. Keep the campaign entry through Hall. The bridge is a separate playtest profile in the Linux archive. Keep personal saves outside test directories.
+
+The Archive uses original vector art on the existing lime plaster. The Hall shows a journey preview without starting a campaign. Breakwater attacks now display their actual contact phase. Next inspect the overhead line near the north mirror, pilot and winch body animation, additional hairstyles, shoulder clipping and combat draw costs on hardware. Preserve the tested ordinary slot, legacy import and no-ending-replay paths.
+
 ## Second pass from 806e7ac
 
 Review [the three witnesses, market and gameplay tests](../art/playtests/second/README.md), [resident comparisons](../art/folk/kin/README.md) and [armor fitting](../art/regalia/README.md). The campaign default uses the new faces and the revised market. Use a fresh profile with the actual Hall to judge gameplay. The earlier occlusion experiment below is distinct from the smaller inset occluder now used near the market. The 58 individual profiles share five original studies and many hair and wardrobe elements. Keep improving costume identity, silhouette and hand performance.

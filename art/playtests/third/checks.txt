@@ -1,0 +1,280 @@
+=== tablet_goals ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS 19 read-only preview goals
+=== feint ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS The Collector guard visible before contact, aim retained
+PASS The Collector guard no damage or bolt
+PASS The Collector touch guard clears warning
+PASS The Collector sidestep visible before contact, aim retained
+PASS The Collector sidestep no damage or bolt
+PASS The Collector retains warning until miss
+PASS Gale of the Ninth guard visible before contact, aim retained
+PASS Gale of the Ninth guard no damage or bolt
+PASS Gale of the Ninth touch guard clears warning
+PASS Gale of the Ninth sidestep visible before contact, aim retained
+PASS Gale of the Ninth sidestep no damage or bolt
+PASS Gale of the Ninth retains warning until miss
+PASS The Empty Standard guard visible before contact, aim retained
+PASS The Empty Standard guard no damage or bolt
+PASS The Empty Standard touch guard clears warning
+PASS The Empty Standard sidestep visible before contact, aim retained
+PASS The Empty Standard sidestep no damage or bolt
+PASS The Empty Standard retains warning until miss
+PASS earliest ordinary attack wins
+=== hall_slots ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS standalone write
+PASS original recognized
+PASS rejected malformed stage
+PASS rejected malformed mirror
+PASS rejected malformed hp_table
+PASS rejected malformed dead
+PASS rejected nonfinite hp
+PASS rejected nonfinite yaw
+PASS rejected nonfinite pos
+PASS corrupt slot bypassed
+PASS import to free slot, retain settings
+PASS legacy unchanged
+PASS malformed file untouched
+PASS refuse stale write
+=== hall ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS fresh title without Continue
+PASS controller navigation
+PASS new game, inherited settings
+PASS pause
+PASS pause freezes game
+PASS save current slot
+PASS gamepad watch
+PASS gamepad fifth choice
+PASS controller pause
+PASS suspend
+PASS Android back to play
+PASS title with Continue
+PASS cancel preserves save
+PASS continue restores saved coins
+PASS coronation and first decree
+PASS play after coronation
+PASS ruling stays readable
+PASS late ending
+PASS free play after the flood
+PASS no ending replay on load
+CHECKS 20
+=== touch ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS pin burial slates
+PASS return to crown
+PASS foundry sequence
+PASS mill decree
+PASS coronation and first decree
+PASS shutter and counterseal
+PASS watch inquiry
+PASS silver compass
+PASS touch balance
+PASS deliberate attack mode
+PASS serve time
+PASS run hysteresis
+PASS release
+PASS salvage claim
+PASS ship and pennants
+PASS wages and asylum
+PASS assay trial
+PASS read slates
+PASS grain law
+PASS badge
+PASS press and rolls
+PASS release courier
+PASS three mandates
+PASS armistice
+PASS royal constitution
+PASS royal income once
+PASS record of decisions
+=== cubit ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS petition
+PASS prayer during case
+PASS reach Sobek & Thoth
+PASS reload ink
+PASS reach Horus & Ra
+PASS reach Anubis & Osiris
+PASS reach Seth & Isis
+PASS stone
+PASS retry
+PASS return
+PASS settled
+PASS next day and duplicate
+PASS petition
+PASS prayer during case
+PASS reach Sobek & Thoth
+PASS reload ink
+PASS reach Anubis & Osiris
+PASS reach Horus & Ra
+PASS reach Seth & Isis
+PASS stone
+PASS retry
+PASS return
+PASS settled
+PASS next day and duplicate
+PASS ferry clinic
+PASS one draught daily
+PASS clinic reopens
+=== river ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Fresh slot 1 through Hall
+Continue your reign
+0 [-4, -7, "The seat of petitions"] 13/9 salt 11 t 1.55
+1 [0, -7] 13/9 salt 11 t 2.16666666666666
+2 [0, 18] 13/9 salt 11 t 8.55
+3 [-10, 18] 13/9 salt 11 t 10.1333333333334
+4 [-10, 105] 13/9 salt 11 t 23.4666666666666
+5 [-34, 113] 13/9 salt 11 t 27.3499999999997
+6 [-38, 109, "Sobek & Thoth", [49]] 13/9 salt 11 t 28.0499999999997
+7 [-34, 113] 13/9 salt 11 t 28.833333333333
+8 [-102, 113] 13/9 salt 11 t 39.2833333333324
+9 [-120, 120] 13/9 salt 11 t 42.2333333333322
+10 [-120, 92] 13/9 salt 11 t 46.5666666666653
+11 [-124, 91, "Anubis & Osiris", [49]] 13/9 salt 11 t 47.0999999999986
+12 [-120, 92] 13/9 salt 11 t 47.6999999999986
+13 [-133, 63] 13/9 salt 11 t 53.9499999999982
+14 [-155, 40] 13/9 salt 11 t 58.8666666666646
+15 [-155, 10] 13/9 salt 11 t 63.4499999999977
+16 [-129, 6] 13/9 salt 11 t 67.4999999999975
+17 [-120, -27] 13/9 salt 11 t 72.7833333333305
+18 [-125, -58] 13/9 salt 11 t 77.5833333333302
+19 [-112, -75] 13/9 salt 11 t 80.8499999999967
+20 [-80, -91] 13/9 salt 11 t 86.3166666666631
+21 [-58, -91] 13/9 salt 11 t 89.6666666666629
+22 [-58, -88, "Horus & Ra", [49]] 13/9 salt 11 t 90.0166666666628
+23 [-58, -91] 13/9 salt 11 t 90.3999999999962
+24 [-25, -92] 13/9 salt 11 t 95.4833333333292
+25 [62, -92] 13/9 salt 11 t 108.766666666662
+26 [62, -96, "Seth & Isis", [49, 50]] 13/9 salt 11 t 109.266666666662
+27 [62, -92] 13/9 salt 11 t 109.799999999995
+28 [83, -92] 13/9 salt 11 t 113.049999999995
+29 [100, -55] 13/9 salt 11 t 119.283333333328
+30 [120, 18] 13/9 salt 11 t 130.93333333333
+31 [70, 18] 13/9 salt 11 t 138.616666666669
+32 [47, 18] 13/9 salt 11 t 142.150000000005
+33 [15, 18] 13/9 salt 11 t 147.033333333342
+34 [0, 18] 13/9 salt 11 t 149.333333333344
+35 [0, -7] 13/9 salt 11 t 154.500000000015
+36 [-4, -7, "The seat of petitions", [50]] 13/9 salt 11 t 156.13333333335
+COMPLETE true active seconds 156.150000000016
+=== weapons ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+tide contact 0.55555555555556 drift 0.00000000525614
+PASS tide one timed contact
+PASS tide block
+PASS tide stagger and recovery
+PASS tide miss
+PASS tide roll
+PASS tide collapse
+PASS tide terminal clip
+beacon contact 0.58457711442786 drift 0.00000001739704
+PASS beacon one timed contact
+PASS beacon block
+PASS beacon stagger and recovery
+PASS beacon miss
+PASS beacon roll
+PASS beacon collapse
+PASS beacon terminal clip
+=== hosts ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Ilan • innkeeper focus Ilan • innkeeper protected true
+Nefra • keeper of ink focus Nefra • keeper of ink protected true
+Teren • glassblower focus Teren • glassblower protected true
+PASS protected story hosts, letter, archive choice and glass forge
+=== kin ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Residents 58 meshes 10 faces 58 torso profiles 49 torso width 0.908999979496 to 1.08644998073578
+Max contact change in m: boot 0.0 wrist 0.00000035886748 extended blade 0.00000045491271
+PASS resident morphs
+=== quay ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS wet paving and dry recovery
+Camera turn -0.2088 walked 1.00599646568298
+PASS stall camera on all four faces
+Witness true victim Flinch bill 4
+PASS turn, walk, recoil, witness, flight, guard contact and surrender
+=== law ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS insufficient provisions at Tala • miller
+PASS insufficient provisions at Oss • lock keeper
+PASS coercion remembered
+PASS reset mistaken call
+PASS forced battle
+PASS two tethers
+PASS one tether
+PASS reload during siege
+PASS repairs halted
+PASS fleet, trial and shared rule
+PASS no double claim
+PASS next day meal
+=== sandbox ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Residents 59 distinct mesh sets 59
+PASS wardrobe diversity
+PASS default protection
+PASS aimed wind-up
+PASS witnessed blow and price
+PASS visible skeletal recoil
+PASS flee
+PASS flight animation
+PASS weapon animation
+PASS watch closed and struck
+PASS surrender and aid
+PASS temporary injury
+PASS skinned collapse
+BEFORE 4true0.0{ "Sela": 52.2877777777774 }true
+AFTER 4false0.0{ "Sela": 52.2877777777774 }true
+PASS new instance restores warrant and injury
+PASS unpaid warrant
+PASS rise from care
+PASS free recovery at quest contact
+PASS quest available
+PASS night shift
+PASS day shift
+PASS no witness outside town
+PASS natural recovery
+PASS payment clears pursuit but standing persists
+PASS watch response 0
+PASS defence denied damage
+PASS watch response 1
+PASS defence denied damage
+=== school ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS approach Ren • watch
+PASS consent
+result Watch seals   ·   1/4   ·   8 copper mark 2 touches 0
+PASS result 0
+PASS blunted weapons
+PASS approach Ira • watch
+PASS consent
+result Watch seals   ·   2/4   ·   8 copper mark 2 touches 0
+PASS result 1
+PASS blunted weapons
+PASS approach Fara • watch
+PASS consent
+result Watch seals   ·   3/4   ·   8 copper mark 3 touches 0
+PASS result 2
+PASS blunted weapons
+PASS approach Zin • watch
+PASS consent
+result Watch seals   ·   4/4   ·   8 copper mark 3 touches 0
+PASS result 3
+PASS blunted weapons
+PASS approach Ren • watch
+PASS consent
+result Clean sequence   ·   Practice complete mark 2 touches 0
+PASS result 0
+PASS blunted weapons
+PASS approach Fara • watch
+PASS consent
+PASS retreat
+PASS approach Zin • watch
+PASS consent
+result Three touches   ·   The watch wins mark 0 touches 3
+PASS result 3
+PASS blunted weapons
+PASS four purses only

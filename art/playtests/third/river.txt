@@ -1,0 +1,71 @@
+=== slow3 ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Continue settled flood slot
+PASS reject invalid mirror
+PASS reject premature award
+At (-0.198288, -0.014159, -6.940334) looking 6.28318525612886 target <null>
+At (0.038437, -0.014164, 17.72306) looking 6.28318530717959 target <null>
+At (18.72146, -0.014178, 17.99878) looking 6.28318530717959 target Watch the south span
+At (18.98946, -0.014171, 16.78321) looking 6.28318530717959 target Watch the south span
+PASS watch offered
+PASS previous verdict
+PASS begin
+At (25.79396, -0.014159, 17.95834) looking 6.28318530717959 target <null>
+At (32.78038, -0.01417, 16.5743) looking 6.28318530717959 target Set the eastern mirror
+PASS reject missed sightline
+At (32.83691, -0.01417, 16.5629) looking 7.03318528886904 target Set the eastern mirror
+PASS first light
+At (35.74714, -0.014161, 16.96351) looking 7.03318530717959 target <null>
+At (35.01682, -0.014161, 4.23019) looking 7.03318530717959 target <null>
+At (33.2691, -0.01417, 1.684933) looking 8.64318533159365 target Set the northern mirror
+PASS second light
+At (26.1936, -0.014169, 0.044827) looking 8.64318530717959 target <null>
+At (19.23108, -0.01417, 1.529761) looking 10.2163705854999 target Haul the pilot rope
+PASS landed
+At (17.18091, -0.014159, 1.045763) looking 12.5663705610858 target Rest at the fire
+At (16.81048, -0.014161, 10.726) looking 12.5663706143592 target <null>
+At (16.29981, -0.014161, 11.96826) looking 15.7079632168982 target Olin
+PASS ruling before ferry
+PASS Olin hears the ruling
+PASS decision guild
+PASS grant
+ROUTE wall seconds 108.196 simulation 36.2166666666659 moving metres 109.316204158938 reading budget 71.4
+PASS reload final ruling
+PASS cannot collect twice
+PASS decision journal
+PASS porter remembers the rescue
+=== c ===
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Continue settled flood slot
+PASS reject invalid mirror
+PASS reject premature award
+At (19.0, -0.014974, 16.55) looking 0.0 target Watch the south span
+PASS watch offered
+PASS previous verdict
+PASS decline without change
+PASS begin
+At (33.0, -0.014974, 16.53) looking 0.0 target Set the eastern mirror
+PASS reject missed sightline
+At (33.0, -0.014974, 16.53) looking 0.75 target Set the eastern mirror
+PASS first light
+PASS resume between mirrors
+At (33.0, -0.014974, 1.61) looking 2.36 target Set the northern mirror
+PASS second light
+At (19.0, -0.014974, 1.58) looking -2.35 target Haul the pilot rope
+At (21.0, -0.015007, 0.0) looking -2.35 target <null>
+PASS interrupted haul
+At (19.0, -0.014974, 1.58) looking -2.35 target Haul the pilot rope
+PASS landed
+At (16.2, -0.014909, 12.2) looking 3.14159265358979 target Olin
+PASS touch ruling prompt
+PASS Olin hears the ruling
+PASS full flask substitute
+PASS decision crown
+PASS grant
+ROUTE wall seconds 6.993 simulation 4.43333333333332 moving metres 0.0 reading budget 0.0
+PASS reload final ruling
+PASS cannot collect twice
+PASS decision journal
+PASS porter remembers the rescue
