@@ -55,3 +55,7 @@ Road distance fields, gravel, grass geometry, salt crust shading, wreckage, chai
 ## Breakwater and the royal inquiries
 
 The Collector and Gale use the original Vesper Breakwater armor, Tide and Beacon equipment, and baked motion clips. See art/breakwater/README.md for the artist, rig and texture notes, editable Blender source and timings. The campaign clock, collision, underworks, counting house and environmental effects are original Vesper code. No additional sound recordings or music are used.
+
+## Pathfinder and Rose
+
+[Pathfinder](art/pathfinder/README.md) uses CC0 MakeHuman hm08 anatomy, targets and rig metadata. The source revision, creators and exact file hashes accompany the editable Blender scene. [Rose Market](art/rose/README.md) uses an original weighhouse with the existing court materials. Original Vesper contributions follow the project license.
