@@ -29,6 +29,11 @@ var mobile := false
 var flash := 0.0
 var flash_id := ""
 var hint := 5.2
+var pen:CanvasItem
+var atlas:SubViewport
+var stamps:Node2D
+var regions={}
+var copies=[]
 
 func setup(game):
  g=game
@@ -49,6 +54,7 @@ func _exit_tree():
   Input.emulate_mouse_from_touch=prev_mouse
 
 func _notification(what):
+ if what==NOTIFICATION_APPLICATION_RESUMED and atlas:atlas.render_target_update_mode=SubViewport.UPDATE_ONCE
  if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
   _reset()
 
@@ -151,6 +157,7 @@ func _layout():
  _round("jump","Jump",Vector2(r-94,b-299),53,KEY_SPACE)
  _round("roll","Roll",Vector2(r-244,b-78),54,KEY_X)
  _round("use","Use",Vector2(r-229,b-343),67,KEY_E)
+ _cache_marks()
 
 func _prompt_rect() -> Rect2:
  # A single target for both the visible border and the tap gesture.
@@ -288,15 +295,52 @@ func _input(ev):
  else:return
  get_viewport().set_input_as_handled()
 
+# Store the ten inactive action marks once, independent of safe areas.
+# Active touches and every label that depends on game state stay live.
+func _cache_marks():
+ if atlas or DisplayServer.get_name()=="headless":return
+ atlas=SubViewport.new()
+ atlas.disable_3d=true
+ atlas.transparent_bg=true
+ atlas.size=Vector2i(1140,360)
+ atlas.render_target_update_mode=SubViewport.UPDATE_ONCE
+ add_child(atlas)
+ var sheet=Node2D.new()
+ sheet.scale=Vector2.ONE*1.5
+ atlas.add_child(sheet)
+ var marks=buttons.duplicate(true)
+ for i in marks.size():
+  var origin=Vector2(152*(i%5),0 if i<5 else 88)
+  regions[marks[i].id]=Rect2(origin,Vector2(152,88 if i<5 else 152))
+ sheet.draw.connect(_paint_marks.bind(sheet,marks))
+ stamps=Node2D.new()
+ var blend=CanvasItemMaterial.new()
+ blend.blend_mode=CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+ stamps.material=blend
+ stamps.draw.connect(_stamp)
+ add_child(stamps)
+
+func _paint_marks(sheet,marks):
+ pen=sheet
+ for item in marks:
+  _button(item,regions[item.id].get_center(),false,false,true)
+ pen=self
+
+func _stamp():
+ for item in copies:
+  var zone:Rect2=regions[item.id]
+  var dest=Rect2(item.at-zone.size*.5,zone.size)
+  stamps.draw_texture_rect_region(atlas.get_texture(),dest,Rect2(zone.position*1.5,zone.size*1.5))
+
 func _word(text:String,point:Vector2,px:int,color:Color):
  var offset:=Vector2(-BOOK.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x*.5,(BOOK.get_ascent(px)-BOOK.get_descent(px))*.5)
- draw_string(BOOK,(point+offset).round(),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
+ pen.draw_string(BOOK,(point+offset).round(),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 
 func _line(points:Array,tint:Color,width:=2.2):
- draw_polyline(PackedVector2Array(points),tint,width,true)
+ pen.draw_polyline(PackedVector2Array(points),tint,width,true)
 
 func _icon(id:String,point:Vector2,tint:Color):
- draw_set_transform(point)
+ pen.draw_set_transform(point)
  match id:
   "attack":
    _line([Vector2(-12,8),Vector2(12,-18),Vector2(21,-20),Vector2(18,-11),Vector2(-7,12)],tint,3)
@@ -308,40 +352,43 @@ func _icon(id:String,point:Vector2,tint:Color):
   "jump":
    for j in [-9,5]:_line([Vector2(-17,j+7),Vector2(0,j-6),Vector2(17,j+7)],tint,3)
   "roll":
-   draw_arc(Vector2.ZERO,15,-.21,4.85,26,tint,2.8,true)
+   pen.draw_arc(Vector2.ZERO,15,-.21,4.85,26,tint,2.8,true)
    _line([Vector2(-1,-22),Vector2(8,-15),Vector2(-1,-7)],tint,3)
   "use":
    _line([Vector2(0,-19),Vector2(15,0),Vector2(0,19),Vector2(-15,0),Vector2(0,-19)],tint)
-   draw_circle(Vector2.ZERO,5,tint)
+   pen.draw_circle(Vector2.ZERO,5,tint)
   "pack":
    _line([Vector2(-13,-9),Vector2(13,-9),Vector2(14,11),Vector2(-14,11),Vector2(-13,-9),Vector2(0,1),Vector2(13,-9)],tint)
    _line([Vector2(-6,-9),Vector2(-6,-14),Vector2(6,-14),Vector2(6,-9)],tint)
   "log":
-   draw_rect(Rect2(-10,-13,21,26),tint,false,2)
+   pen.draw_rect(Rect2(-10,-13,21,26),tint,false,2)
    for y in [-6,0,6]:_line([Vector2(-5,y),Vector2(6,y)],tint,1.6)
   "map":
    _line([Vector2(-16,-8),Vector2(-5,-13),Vector2(5,-8),Vector2(16,-13),Vector2(16,8),Vector2(5,13),Vector2(-5,8),Vector2(-16,13),Vector2(-16,-8)],tint)
    for i in [-1,1]:_line([Vector2(i*5,-10+2*i),Vector2(i*5,10+2*i)],tint,1.5)
   "book":
-   draw_circle(Vector2.ZERO,7,tint,false,2,true)
+   pen.draw_circle(Vector2.ZERO,7,tint,false,2,true)
    for j in 8:
     var v:=Vector2.UP.rotated(TAU*j/8)
     _line([v*10,v*16],tint)
   "more":
-   for k in [-1,0,1]:draw_circle(Vector2(k*12,0),3.4,tint)
- draw_set_transform(Vector2.ZERO)
+   for k in [-1,0,1]:pen.draw_circle(Vector2(k*12,0),3.4,tint)
+ pen.draw_set_transform(Vector2.ZERO)
 
 func _panel(p:Vector2,span:Vector2,fill:Color,edge:Color):
  var x:=span.x*.5
  var y:=span.y*.5
  var sides:=PackedVector2Array([Vector2(-x+8,-y),Vector2(x-8,-y),Vector2(x,-y+8),Vector2(x,y-8),Vector2(x-8,y),Vector2(-x+8,y),Vector2(-x,y-8),Vector2(-x,-y+8)])
- draw_set_transform(p)
- draw_colored_polygon(sides,fill)
+ pen.draw_set_transform(p)
+ pen.draw_colored_polygon(sides,fill)
  sides.append(sides[0])
- draw_polyline(sides,edge,1.5,true)
- draw_set_transform(Vector2.ZERO)
+ pen.draw_polyline(sides,edge,1.5,true)
+ pen.draw_set_transform(Vector2.ZERO)
 
 func _draw():
+ pen=self
+ copies.clear()
+ if stamps:stamps.queue_redraw()
  if not is_instance_valid(g):return
  if g.panel=="":
   draw_circle(stick,102,Color("0a142857"))
@@ -376,25 +423,32 @@ func _draw():
  for item in buttons:
   var p:Vector2=item.at
   var active:bool=_taken(item.id) or (flash>0 and flash_id==item.id)
-  var tone:=MINT if active else GOLD
-  var fill:=Color("135047f6") if active else INK
-  if item.radius>0:
-   var radius:float=item.radius
-   if item.id=="attack" and not active:fill=Color("61232ccc")
-   if item.id=="use" and g.target!=null:
-    fill=GOLD
-    tone=Color("201523")
-    draw_circle(p,radius+7,IVORY,false,3,true)
-   draw_circle(p,radius+2,SHADE)
-   draw_circle(p,radius,fill)
-   draw_circle(p,radius,tone,false,2,true)
-   draw_circle(p,radius-5,BRASS,false,1,true)
-   _icon(item.id,p-Vector2(0,12),tone)
-   _word(item.label,p+Vector2(0,radius*.42),28 if item.id=="use" else 20,tone if item.id=="use" else IVORY)
+  var highlight:bool=item.id=="use" and g.target!=null
+  if atlas and g.panel=="" and not active and not highlight and regions.has(item.id):
+   copies.append(item)
   else:
-   _panel(p,item.extent,fill,tone if active else BRASS)
-   if g.panel=="":
-    _icon(item.id,p-Vector2(0,12),tone)
-    _word(item.label,p+Vector2(0,17),17,IVORY)
-   else:
-    _word(item.label,p,27 if item.label.length()==1 else 22,IVORY)
+   _button(item,p,active,highlight,g.panel=="")
+
+func _button(item:Dictionary,p:Vector2,active:bool,highlight:bool,bar:bool):
+ var tone:=MINT if active else GOLD
+ var fill:=Color("135047f6") if active else INK
+ if item.radius>0:
+  var radius:float=item.radius
+  if item.id=="attack" and not active:fill=Color("61232ccc")
+  if highlight:
+   fill=GOLD
+   tone=Color("201523")
+   pen.draw_circle(p,radius+7,IVORY,false,3,true)
+  pen.draw_circle(p,radius+2,SHADE)
+  pen.draw_circle(p,radius,fill)
+  pen.draw_circle(p,radius,tone,false,2,true)
+  pen.draw_circle(p,radius-5,BRASS,false,1,true)
+  _icon(item.id,p-Vector2(0,12),tone)
+  _word(item.label,p+Vector2(0,radius*.42),28 if item.id=="use" else 20,tone if item.id=="use" else IVORY)
+ else:
+  _panel(p,item.extent,fill,tone if active else BRASS)
+  if bar:
+   _icon(item.id,p-Vector2(0,12),tone)
+   _word(item.label,p+Vector2(0,17),17,IVORY)
+  else:
+   _word(item.label,p,27 if item.label.length()==1 else 22,IVORY)

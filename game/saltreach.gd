@@ -137,7 +137,9 @@ static func build(k):
      var q=p+Vector3(9*side,0,-10+4*n)
      c.post(q+Vector3.UP*2.3,.88,4.6,"grey",.45,7,Vector3(.14,0,side*.1))
      c.post(q+Vector3.UP*4.63,.57,.19,"gold",.84,7)
-  if i==2:kit.place("court_gate",p+Vector3(0,0,10),PI)
+  if i==2:
+   kit.place("court_gate",p+Vector3(0,0,10),PI)
+   sanctuary_gate(c,p)
   if i==3:
    for j in [-8,0,8]:
     c.b(p+Vector3(j,9.67,9.52),Vector3(.44,.57,7.77),"oak")
@@ -146,3 +148,30 @@ static func build(k):
    for side in [-1,1]:
     for j in 9:c.post(p+Vector3(2*side,9.27-j*.52,6),.12,.58,"iron",1.,6)
    c.b(p+Vector3(0,4.84,6),Vector3(5.8,.22,2.3),"oak")
+
+# A shallow portal frames the existing opening. Keep the seal, approach and
+# sightline through the gate free. Share the Archive's painted reed profile.
+static func sanctuary_gate(c,p):
+ c.shapes.saltReed=preload("res://thoth/column.gd").turn()
+ c.paint("saltReed","ffffff","rough_plaster_03",2.1)
+ c.mats.saltReed.vertex_color_use_as_albedo=true
+ for side in [-1,1]:
+  var foot=p+Vector3(2.72*side,0,8.33)
+  c.put("saltReed",foot,Vector3(1.54,4.48,1.54),"saltReed")
+  c.b(foot+Vector3.UP*.12,Vector3(1.16,.31,1.18),"cut")
+ var crown=p+Vector3(0,4.95,8.33)
+ c.b(crown,Vector3(7.08,.95,1.21),"cut")
+ c.b(crown+Vector3.UP*.52,Vector3(7.46,.17,1.44),"gold")
+ var panel=MeshInstance3D.new()
+ panel.mesh=QuadMesh.new()
+ panel.mesh.size=Vector2(6.97,.91)
+ panel.position=crown+Vector3.FORWARD*.62
+ panel.rotation.y=PI
+ panel.visibility_range_end=66.
+ var dye=ShaderMaterial.new()
+ dye.shader=preload("res://thoth/fresco.gdshader")
+ dye.set_shader_parameter("paint",preload("res://thoth/lintel.svg"))
+ dye.set_shader_parameter("lime",preload("res://rose/lime.jpg"))
+ dye.set_shader_parameter("relief",preload("res://rose/lime_nr.jpg"))
+ panel.material_override=dye
+ c.add_child(panel)

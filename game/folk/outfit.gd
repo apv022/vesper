@@ -10,6 +10,7 @@ var near_mesh:Mesh
 var far_mesh:Mesh
 var near_skin:Skin
 var far_skin:Skin
+var knot:MeshInstance3D
 var dyes:Dictionary
 var study:String
 var build:SkeletonModifier3D
@@ -80,9 +81,14 @@ func equip(f):
  skeleton=NodePath("..")
  change(false)
  rig.add_child(self)
+ if model=="Watch" or key in ["Olin","Yali","Fara","Erin","Enid","Nefra","Mera"]:
+  var accessory=preload("res://folk/locks.gd").new()
+  accessory.fit(rig,model=="Watch",dyes.Brass if model=="Watch" else dyes.Locks)
+  if model!="Watch":knot=accessory.get_child(0)
 
 func change(close):
  last_tick=-1.
+ if knot:knot.set_blend_shape_value(0,0.)
  mesh=near_mesh if close else far_mesh
  skin=near_skin if close else far_skin
  for i in mesh.get_surface_count():
@@ -149,5 +155,6 @@ func animate(t:float):
   wave=clampf(wave+rate*step,-1.,1.)
  set_blend_shape_value(0,1. if rest else blink)
  set_blend_shape_value(1,0. if rest else speech)
+ if knot:knot.set_blend_shape_value(0,wave)
  set_blend_shape_value(2,wave*(1.-.52*tied))
  set_blend_shape_value(3,tied)

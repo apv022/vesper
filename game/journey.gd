@@ -22,6 +22,7 @@ var hit_confirm=0.
 var zoom=3.92
 var shoulder=.46
 var duel_view=0.
+var duel_lead=0.
 var mantle=preload("res://mantle.gd").new()
 var time=0.
 var cast=[]
@@ -130,6 +131,7 @@ func _ready():
   touch_ui=load("res://touch.gd").new();add_child(touch_ui);touch_ui.setup(self)
 
 func quality():
+ kingdom.ground.shader=preload("res://nature/land_low.gdshader") if low else preload("res://nature/land.gdshader")
  kingdom.ground.set_shader_parameter("economy",low)
  get_viewport().scaling_3d_scale=.68 if low else 1.
  city.detail(low)
@@ -210,7 +212,7 @@ func update_cam(dt=0.):
  var pivot=you.body.position+Vector3.UP*1.52
  # Frame a close, centered champion over the shoulder. Orbit the boom
  # and lens together so the existing wall ray still covers the camera.
- if dt==0.:duel_view=0.
+ if dt==0.:duel_view=0.;duel_lead=0.
  var river_view=story.crossing.overlook if story else 0.
  pivot.y+=1.6*river_view
  var lens=Vector3(tilt-.18*river_view-.10*duel_view,yaw+.27*duel_view,0.)
@@ -604,6 +606,9 @@ func motion(f,dt):
   if f.title==story.compact.WARDEN:period=1.79 if f.hp>180 else 1.13
   if f.title==story.brine.TITHE:period=1.68 if f.hp>190 else 1.08
   if f.title==story.brine.GALE:period=1.34 if f.hp>300 else 1.02
+  # The clip commits to a speed at windup. Damage crossing the enraged
+  # threshold changes the next attack only, keeping cue and blade together.
+  if f.has("duelist") and prev>0.:period=f.get("swing_time",period)
   f.swing_time=period
   f.attack+=dt/period
   if f.has("duelist"):
@@ -762,7 +767,11 @@ func _physics_process(dt):
    var offset=f.body.position-you.body.position
    var facing=offset.normalized().dot(Vector3.FORWARD.rotated(Vector3.UP,yaw))
    framing=maxf(framing,smoothstep(.48,.97,facing)*(1.-smoothstep(2.4,5.,offset.length())))
- duel_view=lerpf(duel_view,framing,1.-exp(-5.*dt))
+ # Two damped stages ease into an orbit without a sudden turn when
+ # a target crosses the edge. Input yaw and the movement basis stay fixed.
+ var ease=1.-exp(-10.*dt)
+ duel_lead=lerpf(duel_lead,framing,ease)
+ duel_view=lerpf(duel_view,duel_lead,ease)
  if duel_view<.0001:duel_view=0.
  shoulder=lerpf(shoulder,1.12 if fight or (target!=null and story.people.has(target)) else .46,1-exp(-7*dt))
  story.combat_near=fight;story.tick(dt);update_cam(dt);focus()

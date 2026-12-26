@@ -39,10 +39,20 @@ func _initialize():
    var moved=false
    var late=false
    var aimed=false
+   var committed=0.
+   var synced=true
    var signature="HookSweep" if hook else "BeaconThrust"
    for i in 170:
     await physics_frame
     var hud=g.hud.state
+    if f.attack>.12 and not champion:
+     if committed==0.:
+      committed=f.swing_time
+      f.hp=135
+     var anim=f.rig.player
+     if anim.current_animation==signature:
+      var phase=anim.current_animation_position/anim.current_animation_length
+      synced=synced and absf(phase-f.attack)<.025 and f.swing_time==committed
     if f.attack>0. and f.attack<f.rig.cue:
      if hud.warning==signature and hud.windup>=0. and hud.windup<1.:seen=true
      if g.duel_view>.8 and is_equal_approx(g.yaw,PI):aimed=true
@@ -63,6 +73,7 @@ func _initialize():
      ui._up(3,Vector2.ZERO,false)
      break
     if f.attack>f.rig.cue+.14:break
+   if not champion:check(synced and committed>1.3,key+" keeps committed timing across rage threshold")
    check(seen and aimed,key+" "+mode+" visible before contact, aim retained")
    check(g.you.hp==100 and not b.bolt.visible,key+" "+mode+" no damage or bolt")
    if mode=="guard":check(held and defended,key+" touch guard clears warning")

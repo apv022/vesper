@@ -78,8 +78,9 @@ func animate(f,dt,speed):
   recovery-=dt
   player.advance(dt)
   return
- elif speed>.16:
-  next="Run" if speed>1.9 else "Walk"
+ elif speed>(.10 if clip in ["Walk","Run"] else .18):
+  # Keep gait phase through a stride, including brief deceleration at contact.
+  next="Run" if speed>(1.66 if clip=="Run" else 2.05) else "Walk"
   rate=speed/(visual.scale.x*(2.966 if next=="Run" else .932))
  elif f.wait<=0 and f.body.position.distance_squared_to(f.home)<.16:next="Guard"
  if next!=clip:

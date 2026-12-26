@@ -80,6 +80,7 @@ func build():
  paint("leaf","465036")
  paint("berry","b1301d")
  paint("flame","ff7322","",1,4)
+ temple_stone()
  # River wards, north and south revetments
  for x in [0,52]:
   solid(Vector3(x,-1.6,0),Vector3(36,3.2,66),"wall")
@@ -88,14 +89,14 @@ func build():
   if x==0:
    solid(Vector3(-15.5,2,32),Vector3(5,4,1),"cut")
    solid(Vector3(5.5,2,32),Vector3(25,4,1),"cut")
-   arch(Vector3(-10,0,32),0,3.,7.5)
+   gateway(Vector3(-10,0,32),0,3.,7.5)
   else:solid(Vector3(x,2,32),Vector3(36,4,1),"cut")
   var side=-1 if x==0 else 1
   if x==0:solid(Vector3(-17.7,2,0),Vector3(.65,4,64),"wall")
   else:
    solid(Vector3(69.7,2,-8.5),Vector3(.65,4,47),"wall")
    solid(Vector3(69.7,2,26.5),Vector3(.65,4,11),"wall")
-   arch(Vector3(69.7,0,18),PI/2,3.,7.5)
+   gateway(Vector3(69.7,0,18),PI/2,3.,7.5)
   for z in range(-30,31,2):
    if abs(z)>3 and abs(abs(z)-18)>3:
     solid(Vector3(x-17.72*side,.53,z),Vector3(.55,1.06,2),"cut")
@@ -114,7 +115,7 @@ func build():
     solid(Vector3(x,1.17,z+2.76*k),Vector3(.82,1.2,.82))
     post(Vector3(x,-.77,z+2.76*k),.44,4.4,"wall",.82,8)
     post(Vector3(x,1.51,z+2.76*k),.46,.32,"cut",.3,8)
-  if z!=0:arch(Vector3(26,0,z),PI*.5,3.1,5.5)
+  if z!=0:gateway(Vector3(26,0,z),PI*.5,3.1,5.5)
  for z in [-14,-9,9,14]:
   solid(Vector3(51,0,z),Vector3(3,.36,3),"cut")
  for z in [-30,29]:
@@ -131,8 +132,8 @@ func build():
   for z in range(-34,-59,-10):tower(x,z,17,4,false)
  for z in [-17,19]:
   for x in [-6,6]:tower(x,z+(-4 if z<0 else 6),11,2.1)
- arch(Vector3(0,0,-17),0,4.45,9.5)
- arch(Vector3(0,0,25),0,4.2,8)
+ gateway(Vector3(0,0,-17),0,4.45,9.5)
+ gateway(Vector3(0,0,25),0,4.2,8)
  solid(Vector3(0,3.5,-26.6),Vector3(9,7,.4),"oak")
  for j in range(-7,8):b(Vector3(j*.6,3.55,-26.34),Vector3(.075,7,.12),"iron")
  for y in [1,3,5,6.5]:b(Vector3(0,y,-26.29),Vector3(9,.14,.14),"gold")
@@ -220,7 +221,7 @@ func flush():
   var ob=MultiMeshInstance3D.new()
   ob.multimesh=mm;ob.material_override=masonry.finish(tag,mats[tag.split("|")[1]])
   if tag.split("|")[1] in ["black","lit","gold","leaf","berry","linen","sea","flame"]:ob.cast_shadow=0
-  ob.visibility_range_end=115. if tag.split("|")[1] in ["wall","roof","cut","road"] else 67.
+  ob.visibility_range_end=115. if tag.split("|")[1] in ["wall","roof","cut","road","limestone","glaze","wings"] else 67.
   ob.visibility_range_end_margin=5.
   var material=tag.split("|")[1]
   if material=="cask":
@@ -244,10 +245,16 @@ func house(x,z,w,d,a):
  # Limewash the exposed upper storey facing the southern approach.
  if x==10 and z==9 and "--plain-market" not in OS.get_cmdline_user_args():upper="plaster"
  b(p+Vector3.UP*(h+3.26)*.5,Vector3(w+.23,h-3.22,d+.28),upper,e)
- put("prism",p+Vector3.UP*(h+1.83),Vector3(w+.82,3.95,d+.88),"roof",e)
- b(p+Vector3.UP*(h+3.82),Vector3(.17,.15,d+1.07),"beam",e)
- b(p+axis*Vector3(1.5,h+2.39,.41),Vector3(.8,3.8,.8),"wall")
- b(p+axis*Vector3(1.5,h+4.3,.41),Vector3(.96,.29,.96),"cut")
+ put("cavetto",p+Vector3.UP*(h-.025),Vector3(w+.29,.77,d+.29),"glaze",e)
+ # Set parapets back from the street with a shaded roof chamber on lower homes.
+ if floors<4:
+  var q=p+axis*Vector3((1. if z<0 else -1.)*w*.146,h+1.51,.15)
+  b(q,Vector3(w*.57,1.68,d*.58),upper,e)
+  b(q+Vector3.UP*.86,Vector3(w*.63,.21,d*.64),"cut",e)
+  for k in [-1,1]:
+   b(q+axis*Vector3(0,.21,k*d*.296),Vector3(w*.43,.48,.123),"black",e)
+   for j in [-1,0,1]:
+    b(q+axis*Vector3(j*w*.112,.21,k*d*.303),Vector3(.117,.53,.134),"wall",e)
  for j in range(floors+1):
   var y=.22+3.1*j
   b(p+Vector3.UP*y,Vector3(w+.43,.25,d+.48),"cut" if j<=1 else "beam",e)
@@ -274,20 +281,93 @@ func house(x,z,w,d,a):
    for j in [-1,1]:
     b(q+axis*Vector3(w*.154*j,(h+3.3)*.5,0),Vector3(.14,h-3.3,.21),"beam",e)
    if i!=0:b(q+axis*Vector3(0,2.9,0),Vector3(1.6,.125,.77),"roof",e)
+# The same stepped cavetto section caps a painted parapet and a temple gateway.
+# Each ring gives elevation, depth from centre and colour of the band above.
+func courses(rings):
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for i in rings.size()-1:
+  var lo=rings[i]
+  var hi=rings[i+1]
+  st.set_color(Color(lo[2]))
+  for side in 4:
+   var rot=Basis(Vector3.UP,side*PI*.5)
+   var left=Vector3(-lo[1],lo[0],lo[1])
+   var right=Vector3(lo[1],lo[0],lo[1])
+   var upper=Vector3(-hi[1],hi[0],hi[1])
+   var far=Vector3(hi[1],hi[0],hi[1])
+   st.set_normal(rot*(right-left).cross(upper-left).normalized())
+   for v in [left,upper,right]:st.add_vertex(rot*v)
+   if hi[1]>0.:
+    for v in [upper,far,right]:st.add_vertex(rot*v)
+ # Close the underside of the projecting stone. The pylons sit on the ground.
+ if rings[-1][1]==0.:
+  st.set_color(Color("b58353"))
+  st.set_normal(Vector3.DOWN)
+  for v in [0,1,2,0,2,3]:
+   st.add_vertex(Basis(Vector3.UP,v*PI*.5)*Vector3(.5,0,.5))
+ st.index()
+ return st.commit()
+
+func temple_stone():
+ shapes.cavetto=courses([[0.,.5,"224454"],[.14,.504,"e1b25d"],[.21,.505,"9d4226"],
+  [.29,.501,"207074"],[.47,.505,"277c80"],[.64,.516,"349294"],[.79,.54,"b07d49"],
+  [.87,.566,"f4c786"],[1.,.566,"bd8d58"],[1.,0.,""]])
+ shapes.pylon=courses([[0.,.5,"b49576"],[.08,.5,"ebbc88"],[.105,.493,"ffe8c2"],
+  [.90,.417,"cead86"],[1.,.41,""]])
+ paint("limestone","ffffff","medieval_blocks_05",3.8)
+ paint("glaze","ffffff","rough_plaster_03",2.4)
+ for mat in [mats.glaze,mats.limestone]:mat.vertex_color_use_as_albedo=true
+ shapes.disk=QuadMesh.new()
+ shapes.disk.size=Vector2.ONE
+ var relief=ShaderMaterial.new()
+ relief.shader=preload("res://thoth/fresco.gdshader")
+ relief.set_shader_parameter("paint",preload("res://thoth/lintel.svg"))
+ relief.set_shader_parameter("lime",preload("res://rose/lime.jpg"))
+ relief.set_shader_parameter("relief",preload("res://rose/lime_nr.jpg"))
+ mats.wings=relief
+
 func tower(x,z,h,r,coll=true):
  var p=Vector3(x,0,z)
  if coll:solid(p+Vector3.UP*h*.5,Vector3(1.78*r,h,1.78*r))
- post(p+Vector3.UP*h*.5,r,h,"wall",.92,10)
- post(p+Vector3.UP*h,r*1.12,1,"cut",1,10)
- post(p+Vector3.UP*(h+r*1.52),r*1.19,3*r,"roof",.04,10)
- post(p+Vector3.UP*(h+r*3),.095,2.9,"gold",.02,8)
- for j in [1.0,h*.54,h-1.41]:post(p+Vector3.UP*j,r*1.04,.37,"cut",1,10)
- for i in 10:
-  var a=TAU*i/10
-  var arm=Vector3(sin(a),0,cos(a))
-  b(p+arm*r*.95+Vector3.UP*(h*.75),Vector3(.43,h*.205,.18),"lit" if i%4==1 else "black",Vector3(0,a,0))
-  b(p+arm*r+Vector3.UP*h,Vector3(.58,2,.65),"wall",Vector3(0,a,0))
-  if coll:b(p+arm*r+Vector3.UP*h*.28,Vector3(.54,h*.56,.43),"cut",Vector3(0,a,0))
+ var span=1.78*r
+ put("pylon",p,Vector3(span,h,span),"limestone")
+ put("cavetto",p+Vector3.UP*(h-.08),Vector3(span*.86,r*.59,span*.86),"glaze")
+ if not coll:return
+ # Paired fire slits beneath the rim. Face the public way, not the rear wall.
+ for j in [-1,1]:
+  var q=p+Vector3(j*span*.21,h*.77,span*.428)
+  var lean=Vector3(-atan(.096*span/h),0,0)
+  b(q,Vector3(.19*span,.235*h,.1),"black",lean)
+  b(q+Vector3.BACK*.061,Vector3(.092*span,.204*h,.05),"pane",lean)
+ if x==0:
+  post(p+Vector3.UP*(h+4.),1.34,5.,"cut",.78,4)
+  post(p+Vector3.UP*(h+7.5),1.046,2.,"gold",0.,4)
+
+func gateway(p,a,r,h):
+ var t=Basis(Vector3.UP,a)
+ var rot=Vector3(0,a,0)
+ for k in [-1,1]:
+  var foot=p+t*Vector3((r+.74)*k,0,0)
+  var height=h+1.37
+  solid(foot+Vector3.UP*(h*.5),(t*Vector3(1.5,h,2.52)).abs())
+  put("pylon",foot,Vector3(1.5,height,2.52),"limestone",rot)
+  put("cavetto",foot+Vector3.UP*(height-.18),Vector3(1.67,.98,2.5),"glaze",rot)
+  for face in [-1,1]:
+   var tilt=Vector3(-face*atan(.24/height),a,0)
+   var q=foot+t*Vector3(0,height*.56,1.16*face)
+   b(q,Vector3(.69,height*.71,.08),"sea",tilt)
+   for line in [-1,1]:
+    b(q+t*Vector3(.28*line,0,.052*face),Vector3(.083,height*.71,.038),"gold",tilt)
+   post(foot+t*Vector3(0,height*.81,face*1.17),.23,.086,"lit",1.,20,Vector3(PI/2,a,0))
+ var width=r*2+.48
+ var band=r*.39
+ b(p+Vector3.UP*(h-band*.5),Vector3(width,band+.27,1.95),"wall",rot)
+ b(p+Vector3.UP*(h-band-.118),Vector3(width,.135,2.13),"gold",rot)
+ put("cavetto",p+Vector3.UP*(h+.1),Vector3(width,.57,1.98),"glaze",rot)
+ for face in [-1,1]:
+  put("disk",p+t*Vector3(0,h-band*.5,face*.996),Vector3(band*5,band,1),"wings",Vector3(0,a+(PI if face<0 else 0.),0))
+
 func arch(p,a,r,h):
  var t=Basis(Vector3.UP,a)
  for k in [-1,1]:

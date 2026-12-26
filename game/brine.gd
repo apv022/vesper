@@ -62,6 +62,20 @@ func piece(p,size,key):
  m.position=p;g.add_child(m)
  return m
 
+# Batch within a single moving assembly so each lock still raises its own crew.
+func cage_batch(root,centres,size,key):
+ var mesh=BoxMesh.new()
+ mesh.size=size
+ var group=MultiMesh.new()
+ group.transform_format=MultiMesh.TRANSFORM_3D
+ group.mesh=mesh
+ group.instance_count=centres.size()
+ for i in centres.size():group.set_instance_transform(i,Transform3D(Basis.IDENTITY,centres[i]))
+ var batch=MultiMeshInstance3D.new()
+ batch.multimesh=group
+ batch.material_override=g.city.mats[key]
+ root.add_child(batch)
+
 func build(game):
  g=game
  for row in [[COURIER,Vector3(-297,.08,99),"Witch"],[FIRE,at(0,3,-3),"Citizen"],[BOAT,at(1,-3,-2),"Guard"]]:
@@ -74,13 +88,12 @@ func build(game):
   var line=piece(at(3,(i-1)*8,13)+Vector3.UP*4.8,Vector3(.14,4.5,.14),"iron")
   lines.append(line)
   var root=Node3D.new();g.add_child(root)
+  var bars=[]
   for j in 9:
    var a=TAU*j/9.
-   var bar=piece(Vector3(.98*sin(a),1.3,.98*cos(a)),Vector3(.093,2.6,.093),"iron")
-   bar.reparent(root,false)
-  for h in [.14,2.55]:
-   var frame=piece(Vector3(0,h,0),Vector3(2.17,.16,2.17),"oak")
-   frame.reparent(root,false)
+   bars.append(Vector3(.98*sin(a),1.3,.98*cos(a)))
+  cage_batch(root,bars,Vector3(.093,2.6,.093),"iron")
+  cage_batch(root,[Vector3.UP*.14,Vector3.UP*2.55],Vector3(2.17,.16,2.17),"oak")
   root.position=at(3,(i-1)*8,13);cages.append(root)
   for side in [-1,1]:
    var person=preload("res://marketfolk/citizen.gd").new()

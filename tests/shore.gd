@@ -1,0 +1,47 @@
+extends SceneTree
+# Verify both detail presets retain the original mapped material through Hall.
+func _initialize():
+ if not OS.get_user_data_dir().contains("/vesper-test-"):
+  quit(2)
+  return
+ change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+ for i in 4:await process_frame
+ var hall=current_scene.get_node("Interface/Menu")
+ if hall.latest!=-1:
+  quit(2)
+  return
+ hall._launch(1,-1)
+ for i in 8:await process_frame
+ var g=hall.game
+ var mat=g.kingdom.ground
+ var keys=["track","loam","crag","track_n","loam_n","crag_n","track_arm","loam_arm","crag_arm","silt","silt_n","moss","roads"]
+ var maps={}
+ for key in keys:maps[key]=mat.get_shader_parameter(key)
+ var ok=true
+ for preset in [2,1,2,1]:
+  hall.choices[0]=preset
+  hall._apply()
+  await process_frame
+  for key in keys:
+   if not maps[key] or mat.get_shader_parameter(key)!=maps[key]:
+    push_error("Terrain mapping lost "+key)
+    ok=false
+  ok=ok and mat.get_shader_parameter("economy")==bool(preset==1)
+  print("Terrain preset ",preset," retained ",maps.size()," maps ",ok)
+ var brine=g.story.brine
+ for i in 3:
+  var cage=brine.cages[i]
+  var base=cage.position
+  var bars=cage.get_child(0)
+  var caps=cage.get_child(1)
+  ok=ok and bars.multimesh.instance_count==9 and caps.multimesh.instance_count==2
+  g.state.unlocked=[i]
+  brine.sync()
+  for j in 3:
+   var delta=brine.cages[j].position.y-base.y
+   ok=ok and is_equal_approx(delta,4.5 if i==j else 0.)
+   ok=ok and brine.crews[j*2].visible==(i!=j) and brine.crews[j*2+1].visible==(i!=j)
+  g.state.unlocked=[]
+  brine.sync()
+ print("Independent lift, both crews, all locks ",ok)
+ quit(0 if ok else 1)
