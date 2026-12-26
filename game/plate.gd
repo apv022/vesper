@@ -12,12 +12,19 @@ var guard_weight := 0.
 var upper := {}
 var last_action := -1.
 
+# One skinned renderer. Swapping geometry keeps all animation and cape state.
+var lark_renderer: MeshInstance3D
+var portrait: ArrayMesh
+var distant: ArrayMesh
+
 func _init(body:CharacterBody3D,royal:bool):
  var scene=preload("res://ashcourt/Crimson.glb") if royal else preload("res://ashcourt/Warden.glb")
- if royal and "--lark" in OS.get_cmdline_user_args():
+ var lark=royal and "--lark" in OS.get_cmdline_user_args()
+ if lark:
   scene=load("res://lark/Lark.glb")
  model=scene.instantiate()
  body.add_child(model)
+ if lark:setup_lark()
  player=model.find_children("*","AnimationPlayer",true,false)[0]
  bones=model.find_children("*","Skeleton3D",true,false)[0]
  player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -30,12 +37,35 @@ func _init(body:CharacterBody3D,royal:bool):
   upper[id]=bones.get_bone_pose_rotation(id)
  reset()
 
+func setup_lark():
+ lark_renderer=model.find_children("*","MeshInstance3D",true,false)[0]
+ portrait=lark_renderer.mesh
+ var other=load("res://lark/LarkFar.glb").instantiate()
+ distant=other.find_children("*","MeshInstance3D",true,false)[0].mesh
+ other.free()
+ for i in portrait.get_surface_count():
+  distant.surface_set_material(i,portrait.surface_get_material(i))
+
+func update_lark():
+ var viewport=model.get_viewport()
+ var camera=viewport.get_camera_3d()
+ if not camera:return
+ # Use the actual retracted camera, including the over-the-shoulder offset.
+ var pivot=model.global_position+Vector3.UP*1.52
+ var economy=viewport.scaling_3d_scale<.9
+ var threshold=2.55 if economy else 3.35
+ # Leave a dead band to prevent oscillation while the player runs.
+ threshold+=.16 if lark_renderer.mesh==portrait else -.16
+ var desired=distant if camera.global_position.distance_to(pivot)>threshold else portrait
+ if lark_renderer.mesh!=desired:lark_renderer.mesh=desired
+
 func reset():
  clear_drape()
  clip="Idle";impact_age=1.;old_hurt=0.;phase=0.;last_action=-1.;guard_weight=0.
  player.stop();player.play(clip);player.advance(0.)
 
 func update(f,dt:float,speed:float):
+ if lark_renderer:update_lark()
  clear_drape()
  impact_age+=dt
  if f.hurt>old_hurt:impact_age=0.

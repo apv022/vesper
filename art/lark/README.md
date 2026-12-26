@@ -41,3 +41,40 @@ godot --path game --fixed-fps 30 --script "$PWD/tests/lark_views.gd" -- --lark
 ```
 
 The headless comparison measured maximum joint position differences below 0.000001 m at rest and across 61 samples each of Idle, Walk, Run, Guard, Attack, Dodge, Hit and Death. The two graphical runs check the active model and Idle/Run selection and write PNG frames to the disposable directory.
+
+## Camera distance and economy lighting
+
+The opt-in pilot now uses the original 58,296-triangle mesh for close views and a 17,487-triangle mesh farther out. Only the mesh changes. Both variants use the same materials, skin, skeleton, animation clock, sword hand and cape spring. The additional 702,916-byte GLB contains no images or animation tracks. It stays loaded alongside the portrait mesh so crossing the threshold requires no file access.
+
+Camera distance is measured to the player camera pivot after collision retraction. Full lighting switches out past 3.51 m and switches back inside 3.19 m. At the economy viewport scale the thresholds are 2.71 and 2.39 m. The gap prevents rapid switches near a boundary. At the usual 3.92 zoom both modes use the reduced mesh in open space.
+
+The new [Blender reduction script](reduce.py) reads the finished Lark scene directly. Running it leaves close-view mesh edits intact. Reduction protects the sword, prioritizes facial and finger geometry, limits influences to four and normalizes the weights. Rebuild after editing the portrait scene, then import and run the checks.
+
+```sh
+blender -b --python-exit-code 1 -P art/lark/reduce.py
+export XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXXXX)"
+godot --headless --path game --import
+godot --path game --fixed-fps 30 --script "$PWD/tests/lark_lod.gd" -- --lark
+godot --headless --path game --fixed-fps 24 --script "$PWD/tests/capes.gd" -- --lark
+godot --path game --fixed-fps 30 --script "$PWD/tests/lark_views.gd" -- --lark
+```
+
+At 3.74 m, the isolated Godot 4.8 Linux compatibility viewport reported the following visible primitives in an identical running pose. Godot's automatic mesh LOD remained enabled for both variants. These are renderer counters for this actor alone. Campaign frame rate and hardware performance require separate tests.
+
+| Lighting | Original mesh | Reduced mesh |
+| --- | ---: | ---: |
+| Full | 44,236 | 15,493 |
+| Economy | 21,614 | 12,153 |
+
+The checks compare all 18 bind transforms and names, validate weights and verify that the animated pose and spring offsets survive switches in both directions. The campaign sprint and turn test also ran on a disposable checkout of `a6698d4` with the pilot applied. The royal cape reached 0.313 lift and 0.296 lateral displacement, then settled within 0.003.
+
+### Campaign captures with the pilot on a6698d4
+
+| View | Full lighting | Economy lighting |
+| --- | --- | --- |
+| Close 1.35 | — | [Original mesh](captures/lod-close.jpg) |
+| Front 3.04 | [Original mesh](captures/lod-full.jpg) | [Reduced mesh](captures/lod-front.jpg) |
+| Rear 3.92 | [Reduced mesh](captures/lod-regular.jpg) | [Reduced mesh](captures/lod-rear.jpg) |
+| Running 3.35 | — | [Reduced mesh](captures/lod-stride.jpg) |
+
+The front pair shows the lighting and geometry changes together. The rear pair holds geometry constant. Thin gold lines and garment edging lose detail in the reduced mesh, particularly under economy lighting.
