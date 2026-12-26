@@ -17,6 +17,9 @@ func _init(body:CharacterBody3D,royal:bool):
  body.add_child(model)
  player=model.find_children("*","AnimationPlayer",true,false)[0]
  bones=model.find_children("*","Skeleton3D",true,false)[0]
+ if royal:
+  var traveler=body.find_child("Pathfinder",true,false)
+  if traveler:load("res://regalia/sunplate.gd").new().fit(model,bones,traveler)
  player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
  for name in ["Idle","Walk","Run","Guard"]:
   player.get_animation(name).loop_mode=Animation.LOOP_LINEAR
