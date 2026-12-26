@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+DEVICE llvmpipe (LLVM 19.1.7, 256 bits) (960, 540) scale 0.68000000715256
+SAMPLE {"calls":103.0,"camera":"(-693.3105, 4.327282, 237.5339)","frame_ms":[529.278,747.85,717.899,453.773,774.061,254.62,218.38,282.482,218.492,420.199,289.711,367.865,201.628,615.279,277.849,345.617,168.8,339.238,246.435,176.97],"primitives":50724.0,"static_bytes":203298982,"view":"shore"}
+SAMPLE {"calls":120.0,"camera":"(-690.5718, 4.323458, 252.4644)","frame_ms":[247.194,294.976,141.301,166.732,118.485,268.934,133.989,738.568,604.857,503.04,364.598,222.427,445.985,249.539,239.645,240.115,292.984,421.374,246.941,507.773],"primitives":49291.0,"static_bytes":203321710,"view":"port"}
+SAMPLE {"calls":97.0,"camera":"(-695.4814, 4.17024, 236.9869)","frame_ms":[139.254,121.52,135.207,217.005,137.918,211.646,275.327,374.911,161.324,125.832,158.908,202.306,124.389,192.824,175.336,133.732,124.408,175.693,280.477,134.846],"primitives":62156.0,"static_bytes":203310710,"view":"portrait"}
+PEAK_RSS_KIB 994060
