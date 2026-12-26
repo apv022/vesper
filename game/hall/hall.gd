@@ -184,7 +184,7 @@ func show_page(next:String,msg=""):
    intro={"overwrite":"Slot %d will be replaced permanently."%destination,"quit":"Close the game and return to desktop.","return":"Save your place before leaving.","discard":"Unsaved progress will be lost."}[page]
    _row("Cancel",_back)
    if page=="overwrite":_row("Replace slot %d"%destination,_launch.bind(destination,0 if previous=="import" else -1))
-   if page=="quit":_row("Quit",get_tree().quit)
+   if page=="quit":_row("Quit",_quit)
    if page=="return":_row("Save and return",_return)
    if page=="discard":_row("Leave without saving",_close)
   "pause","ending":
@@ -220,6 +220,14 @@ func show_page(next:String,msg=""):
  if rows.size():
   _select(0)
   if rows[0].disabled:_move(1)
+
+func _quit():
+ # Leave the mixer running briefly to release the looping wind playback.
+ opening=true
+ music.stop()
+ music.stream=null
+ await get_tree().create_timer(.25,true,false,true).timeout
+ get_tree().quit()
 
 func _confirm(action):
  previous=page
