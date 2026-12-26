@@ -13,7 +13,7 @@ func key(k):
 func frames(n):
  for i in n:await physics_frame
 func boot():
- change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+ change_scene_to_file("res://Vesper.tscn")
  await process_frame
  await process_frame
  g=current_scene

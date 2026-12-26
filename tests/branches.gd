@@ -11,7 +11,7 @@ func _initialize():
  if not OS.get_user_data_dir().contains("/vesper-test-"):
   quit(2)
   return
- change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+ change_scene_to_file("res://Vesper.tscn")
  await process_frame
  await process_frame
  g=current_scene

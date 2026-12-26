@@ -40,6 +40,10 @@ var buffered_strike=0.
 var roll_dir=Vector3.ZERO
 var laststep=0
 var paused_capture=false
+# Injected by Hall only. Standalone scenes and campaign harnesses keep court1.cfg.
+var archive
+var look_scale=1.
+var vertical=1.
 var guards=[]
 var paths={}
 var menu=""
@@ -219,16 +223,24 @@ func update_cam(dt=0.):
 func say(text):
  toast=text;ttl=4.
 func write_save():
- if you.hp<=0 or you.body.position.y< -1.5:return
+ if you.hp<=0 or you.body.position.y< -1.5:return false
  story.stash()
  var cfg=ConfigFile.new()
  cfg.set_value("game","state",state);cfg.set_value("game","hp",you.hp)
  cfg.set_value("game","pos",you.body.position);cfg.set_value("game","yaw",yaw)
+ if archive:
+  var ok=archive.commit(cfg)
+  if not ok:say(archive.last_error)
+  return ok
  if cfg.save(SAVE+".tmp")==OK:
-  DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))
+  return DirAccess.rename_absolute(ProjectSettings.globalize_path(SAVE+".tmp"),ProjectSettings.globalize_path(SAVE))==OK
+ return false
 func restore():
  var cfg=ConfigFile.new()
- if cfg.load(SAVE)!=OK:return
+ if archive:
+  if not archive.initial:return
+  cfg=archive.initial
+ elif cfg.load(SAVE)!=OK:return
  state=cfg.get_value("game","state",state)
  you.hp=cfg.get_value("game","hp",100)
  you.body.position=cfg.get_value("game","pos",START);yaw=cfg.get_value("game","yaw",0.)
@@ -237,6 +249,7 @@ func restore():
 func _exit_tree():
  for a in find_children("*","AudioStreamPlayer",true,false):a.stop()
 func _notification(what):
+ if archive:return # Hall handles suspend, back and close.
  if what==NOTIFICATION_APPLICATION_PAUSED and story and you:
   write_save()
   touch_move=Vector3.ZERO;touch_run=false;touch_guard=false
@@ -352,7 +365,7 @@ func _input(ev):
  if mobile and ev is InputEventMouse:return
  if ev is InputEventMouseMotion and panel=="":
   if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED or ev.button_mask&MOUSE_BUTTON_MASK_RIGHT:
-   yaw-=ev.relative.x*.0036;tilt=clamp(tilt-ev.relative.y*.0031,-.91,.76)
+   yaw-=ev.relative.x*.0036*look_scale;tilt=clamp(tilt-ev.relative.y*.0031*look_scale*vertical,-.91,.76)
  if ev is InputEventKey and ev.pressed and not ev.echo:
   var key=ev.keycode
   if panel!="":
@@ -392,7 +405,8 @@ func _input(ev):
     low=not low
     quality()
     say("Economy lighting" if low else "Full lighting")
-   KEY_F5:write_save();say("Journey saved")
+   KEY_F5:
+    if write_save():say("Journey saved")
    KEY_R:respawn(false)
    KEY_Z:strike()
    KEY_X,KEY_CTRL:roll()

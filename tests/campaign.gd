@@ -54,17 +54,46 @@ func key(k):
  e.keycode=k;e.pressed=true
  g._input(e)
 
+func accept():
+ for down in [true,false]:
+  var ev=InputEventKey.new()
+  ev.keycode=KEY_ENTER
+  ev.pressed=down
+  root.push_input(ev,true)
+
 func _initialize():
  if not OS.get_user_data_dir().contains("/vesper-test-"):
   push_error("Use tests/run.sh")
   quit(2)
   return
- change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
- await process_frame
- await process_frame
- g=current_scene
- g.hud.hide()
  var args=OS.get_cmdline_user_args()
+ var hall=null
+ if "realm" in args:
+  change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+  await process_frame
+  await process_frame
+  hall=current_scene.get_node("Interface/Menu")
+  if hall.latest!=-1:
+   quit(2)
+   return
+  accept()
+  await process_frame
+  accept()
+  for i in 10:
+   await process_frame
+   if hall.page=="play":break
+  if hall.page!="play" or hall.archive.slot!=1:
+   push_error("New Game did not enter slot 1")
+   quit(1)
+   return
+  g=hall.game
+  print("Fresh slot 1 through Hall")
+ else:
+  change_scene_to_file("res://Vesper.tscn")
+  await process_frame
+  await process_frame
+  g=current_scene
+ g.hud.hide()
  if "deliveries" in args or "realm" in args:deliveries()
  if "tide" in args:
   route=[];g.state.merge({"stage":13,"bow":8,"charter":9,"hearing":"bread","realm":"Heliopolis","bread":6},true)
@@ -104,6 +133,13 @@ func _initialize():
   var side=0.
   var avoid=0.
   while true:
+   if hall and paused:
+    if hall.page!="ending":
+     push_error("Unexpected pause "+hall.page)
+     quit(1)
+     return
+    print("Continue your reign")
+    accept()
    var at=g.you.body.position
    var dir=Vector3(a[0]-at.x,0,a[1]-at.z)
    if g.state.levy==6:
@@ -190,6 +226,10 @@ func _initialize():
  if "muster" in args:ok=true
  if "realm" in args or "muster" in args:ok=ok and g.state.muster==8 and g.state.constitution=="assembly" and g.state.reward_day>0
  if "silver" in args:ok=g.state.mint==7 and g.state.mint_law=="Refunds"
+ if hall:
+  ok=ok and hall.finished and g.write_save()
+  var saved=hall.archive.read(1)
+  ok=ok and saved!=null and saved.get_value("game","state").constitution=="assembly"
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 

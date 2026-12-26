@@ -79,7 +79,7 @@ On touchscreens use the left stick, drag to look, pinch to zoom, and tap the gol
 | F3, F8 | Toggle economy lighting or lightning flashes |
 | F5, R | Save or retreat to the last refuge |
 
-One save slot. On Linux the file is `Vesper_Year_of_the_Fox_01/court1.cfg` under your user data directory. The game autosaves, including when paused by Android. A day lasts twelve active minutes. The four-day fictional calendar includes an eclipse and a summer solstice. After the mirror trial, use these events to forge black glass or brew sun cordial. Both are optional.
+[Title and pause menus](art/playtests/hall/README.md) • New Game opens three slots. Continue resumes the latest valid save. Load Game lets you select a different slot or import the original `court1.cfg` into a free slot. The original stays untouched. On Linux back up the whole `Vesper_Year_of_the_Fox_01` folder under your user data directory. Press Escape during gameplay to open the pause menu. The game autosaves, including when paused by Android. A day lasts twelve active minutes. The four-day fictional calendar includes an eclipse and a summer solstice. After the mirror trial, use these events to forge black glass or brew sun cordial. Both are optional.
 
 ## Build
 

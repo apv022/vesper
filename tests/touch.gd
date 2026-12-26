@@ -18,7 +18,7 @@ func _initialize():
  if not OS.get_user_data_dir().contains("/vesper-test-") or "--touch" not in OS.get_cmdline_user_args():
   quit(2)
   return
- change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+ change_scene_to_file("res://Vesper.tscn")
  await process_frame
  await process_frame
  var g=current_scene

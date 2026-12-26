@@ -245,8 +245,8 @@ func _drag(index:int,p:Vector2):
   # Positions are in viewport units, so a full-height swipe has the same
   # angular travel at different physical densities and resolution scales.
   var delta:Vector2=(p-before)/maxf(1.,area.size.y)
-  g.yaw-=delta.x*3.62
-  g.tilt=clampf(g.tilt-delta.y*2.85,-.91,.76)
+  g.yaw-=delta.x*3.62*g.look_scale
+  g.tilt=clampf(g.tilt-delta.y*2.85*g.look_scale*g.vertical,-.91,.76)
 
 func _up(index:int,p:Vector2,canceled:bool):
  if not held.has(index):return

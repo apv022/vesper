@@ -5,7 +5,7 @@ func _initialize():
   quit(2)
   return
  var start=Time.get_ticks_msec()
- change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+ change_scene_to_file("res://Vesper.tscn")
  await process_frame
  await process_frame
  var g=current_scene
