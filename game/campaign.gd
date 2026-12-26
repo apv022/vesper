@@ -331,7 +331,7 @@ func use(t):
   "Teren • glassblower":
    if s.stage==7:
     s.forge=true
-    page(t,"“Look through the top of this lens. Now the bottom.\nOne inverts what the other restores. Hermes called it\ncorrespondence. Polish the glass on the bench beside me.”")
+    page(t,"“Look through the top of this lens. Now the bottom.\nOne turns the city on its head. The second stands it up.\nPolish them both here. Mind the edges.”")
    else:page(t,"“Ra’s tincture needs a lens before you can work it.\nThe court furnace would boil it away in a heartbeat.”")
   "Polish the glass":
    if s.stage==7 and s.forge:
@@ -579,10 +579,10 @@ func tick(dt):
     g.you.hp-=18;g.you.hurt=1.
     if g.you.hp<=0:g.respawn()
 const shrines={
- "Poseidon & Mercury":["The drowned toll","Two hands reach out of the water. One asks for the price\nof a crossing. The other carries a letter from a dead sailor.","Tide   ·   Recover health in the rain","Silver   ·   Tavi charges two copper for bread"],
- "Anubis & Osiris":["The feather on the scale","A ferryman weighs the names of the dead against a feather.\nOn the empty bank, a green shoot splits the paving stones.","Feather   ·   Rolling costs less stamina","Harvest   ·   Bread restores all health"],
- "Horus & Apollo":["The eye of the hawk","One eye watches a soldier’s back. The other follows\nan arrow until it splits the sun.","Watch   ·   Guard for half the cost","Summer   ·   +12 attack in daylight"],
- "Zeus & Hermes":["A wing struck by lightning","A bolt split the milestone down the middle. One waymark\npoints at the black clouds. Its twin points down the road.","Bolt   ·   +20 attack during storms","Wings   ·   Sprint faster outside combat"]
+ "Sobek & Thoth":["The drowned toll","Sobek waits below the ferry. On the bank, Thoth records\na name the toll keeper insists he never heard.","Tide   ·   Recover health in the rain","Silver   ·   Tavi charges two copper for bread"],
+ "Anubis & Osiris":["The feather on the scale","Anubis tends the balance in the court of Osiris.\nOn the empty bank, a green shoot splits the paving stones.","Feather   ·   Rolling costs less stamina","Harvest   ·   Bread restores all health"],
+ "Horus & Ra":["The eye of the hawk","The falcon keeps watch over the pass. When Ra climbs\nabove the cliffs, every shield turns to fire.","Watch   ·   Guard for half the cost","Summer   ·   +12 attack in daylight"],
+ "Seth & Isis":["A wing struck by lightning","Seth tears a sail from the mast. Beneath the wings of Isis,\nthe youngest sailor makes it home on foot.","Bolt   ·   +20 attack during storms","Wings   ·   Sprint faster outside combat"]
 }
 var prayer=""
 func pray(t):
