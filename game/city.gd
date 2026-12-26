@@ -229,6 +229,11 @@ func house(x,z,w,d,a):
   b(p+Vector3.UP*y,Vector3(w+.43,.25,d+.48),"cut" if j<=1 else "beam",e)
  for k in [-1,1]:
   var f=axis*Vector3(0,0,d*.5+.19)*k
+  if x==-14 and z==15 and k==1 and floors==3 and "--plain-market" not in OS.get_cmdline_user_args():
+   # Match the eight original window draws so the rest of the city stays put.
+   for j in floors*3-1:rng.randf()
+   load("res://rose/weighhouse.gd").build(self,Transform3D(axis,p+axis*Vector3(0,0,d*.5)))
+   continue
   for i in [-1,0,1]:
    var q=p+f+axis*Vector3(w*.316*i,0,0)
    if i==0:

@@ -23,8 +23,13 @@ var _impact_speed := 0.0
 var _side := 1.0
 var _parry := 0.0
 var _incline := 0.0
+var _turn := 0.0
+var _heading := 0.0
+var _heading_ready := false
 
 func reset_motion() -> void:
+	_heading_ready = false
+	_turn = 0.0
 	_last_velocity = Vector3.ZERO
 	_inertia = Vector2.ZERO
 	_land = 0.0
@@ -43,6 +48,13 @@ func impact(local_x: float, blocked: bool) -> void:
 		_impact_speed = 39.
 
 func drive(body: CharacterBody3D, dt: float) -> void:
+	# The eyes follow a turn before the shoulders settle. Limit the response
+	# on sharp changes of direction and ignore teleports.
+	var heading := body.rotation.y
+	var turn_rate := angle_difference(_heading, heading) / maxf(.001, dt) if _heading_ready else 0.
+	_turn = lerpf(_turn, clampf(turn_rate * .063, -.34, .34), 1. - exp(-13. * dt))
+	_heading = heading
+	_heading_ready = true
 	var inverse := body.basis.transposed()
 	var velocity := body.get_real_velocity()
 	var local := inverse * velocity
@@ -76,6 +88,28 @@ func _plant(angle: float, run: float) -> float:
 	var linear := 1.-2.*t if t<=1. else 2.*smoothstep(1.,2.,t)-1.
 	var travel := lerpf(.458,.578,run)*linear
 	return lerpf(cos(angle)*lerpf(.4,.71,run),asin(travel/.94),.78)
+
+
+# Fit the planted heel in pelvis space to the same distance clock used by
+# journey.motion. A thigh angle changes heel Z by roughly the leg's vertical
+# reach; abduction changes heel X by the opposite amount. Correct once, using
+# the measured reach, and release the foot before toe-off and aerial phases.
+func _support(side: String, angles: Vector3, knee: float, root: Transform3D, stride: float, speed: float, weight: float) -> Vector3:
+	var left := side == "L"
+	var phase := fposmod(stride + (0. if left else PI), TAU)
+	weight *= _window(phase, 0., .38, 2.63, PI)
+	if weight <= .001:return angles
+	var hip: Transform3D = _base["Leg"+side]
+	var shin: Transform3D = _base["Shin"+side]
+	var bend := Basis(Vector3.RIGHT, knee)
+	var local := shin.origin + bend * (shin.basis * Vector3(0., -.51, -.09))
+	var reach := root.basis * (Basis.from_euler(angles) * (hip.basis * local))
+	var heel := root * hip.origin + reach
+	var travel := (PI*.5 - phase) / lerpf(3.28, 2.64, smoothstep(3.4, 6.55, speed))
+	var goal := Vector2(.137 if left else -.137, -.072) + _drive * travel
+	var error := (goal - Vector2(heel.x, heel.z)).limit_length(.13)
+	var correction := error * weight / maxf(.65, -reach.y)
+	return angles + Vector3(-correction.y, 0., correction.x)
 
 
 func _bind(model: Node3D) -> void:
@@ -130,6 +164,10 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 	var catch := _window(attack, .645, .76, .795, 1.0)
 	var lean := .036 + .16 * run * walk + .14 * block + .24 * blow + .18 * after - .073 * catch - .18 * recoil + .42 * tuck
 	lean += (.16*_inertia.y + .21*_incline + .19*_land - .14*_parry)*(1.-tuck)*(1.-collapse)
+	# Preload the rear leg as the sword rises, then carry weight through
+	# the lead leg. Action clocks and collision stay under the controller.
+	var load_side := _window(attack, 0., .142, .21, .37)
+	var transfer := .041 * blow - .043 * load_side + .018 * after
 	var twist := -.116 * phase * walk - .63 * wind + .27 * blow + .58 * after + .23 * block + .26 * recoil * _side + .12*_parry
 	var bank := .052 * sin(stride) * walk + .10 * wind - .13 * after + .16 * recoil * _side - .22*_inertia.x*(1.-tuck)
 	var bob := .005 * breath - .059 * block - .065 * wind - .033 * after - .07 * recoil
@@ -137,9 +175,11 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 	# Rotate around the pelvis. Ground travel belongs to the game controller.
 	var centre := Vector3(0, .92, 0)
 	var rotation := Basis.from_euler(Vector3(lean + spin - 1.60 * collapse, twist * (1.0 - tuck), bank))
-	var shift := Vector3(.026 * sin(stride) * walk, bob - .31 * tuck - .77 * collapse, .12 * blow - .052 * wind - .04 * block)
+	var shift := Vector3((.038 - .015*run) * sin(stride) * walk + transfer, bob - .31 * tuck - .77 * collapse, .12 * blow - .052 * wind - .04 * block)
 	rig.transform = _home * Transform3D(rotation, centre - rotation * centre + shift)
-	_set_pose("Head", Vector3(-.72 * lean + .046 * breath + .64 * tuck - .22 * recoil, -.79 * twist + .05 * sin(clock * 1.12), -.56 * bank + .29 * collapse))
+	_set_pose("Head", Vector3(-.72 * lean + .046 * breath + .64 * tuck - .22 * recoil, -.79 * twist + .05 * sin(clock * 1.12) + _turn * (1.-action)*(1.-tuck)*(1.-collapse), -.56 * bank + .29 * collapse))
+	var support := Transform3D(rotation, centre - rotation * centre + shift)
+	var stance := gait * (1. - action) * (1. - block) * smoothstep(1.8, 2.9, speed)
 	var shoulder := Basis.IDENTITY
 	var elbow := Basis.IDENTITY
 	for i in [1.0, -1.0]:
@@ -164,7 +204,10 @@ func apply(rig: Node3D, clock: float, stride: float, speed: float, attack: float
 			thigh -= .07 * swing * gait
 		var spread: float = i * (.024 + .105 * block + .097 * action + .13 * collapse)
 		spread += .72*contact*_drive.x*walk
-		_set_pose("Leg" + side, Vector3(thigh, -.89 * twist, spread - bank))
+		var leg_angles := Vector3(thigh, -.89 * twist, spread - bank)
+		if _jointed and stance > .001:
+			leg_angles = _support(side, leg_angles, knee, support, stride, speed, stance)
+		_set_pose("Leg" + side, leg_angles)
 		_set_pose("Shin" + side, Vector3(knee, 0, 0))
 		var curl := -.07 - .99 * run * walk - .14 * walk - .49 * _flight
 		var arm := Vector3(step * (.44 + .36 * run) * walk - .37 * curl + .016 * breath, 0, i * (.034 + .046 * walk + .52 * _flight))

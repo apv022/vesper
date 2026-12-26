@@ -13,6 +13,15 @@ var last_hit=0.
 var recovering=false
 var shift=0
 var steering:AnimationTree
+var last_heading := INF
+var head_index := -1
+var head_pose := Quaternion.IDENTITY
+var facing_lag := 0.
+var glance := 0.
+var blend_time := 0.
+var blend_length := .16
+var previous_pose: Array[Quaternion] = []
+var previous_hips := Vector3.ZERO
 
 func dress(f):
  shift=absi(f.title.hash())%8
@@ -31,9 +40,51 @@ func dress(f):
  setup(suit,face,gear,SCALE[ROLES.find(suit)]*(.975+.007*shift))
  player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
  player.advance(0.)
+ head_index=rig.find_bone("Head")
+ head_pose=rig.get_bone_pose_rotation(head_index)
+ previous_pose.resize(rig.get_bone_count())
  set_process(false)
 
+# The controller turns the capsule toward a visitor or a route. Let the head
+# lead while the shoulders follow. Never rotate a guard away from a strike.
+func _follow(f,dt,speed):
+ var heading:float=f.body.rotation.y
+ var delta:=angle_difference(last_heading,heading) if is_finite(last_heading) else 0.
+ last_heading=heading
+ if f.hp<=0 or f.guard or f.attack>=0 or f.dodge>=0:
+  facing_lag=0.
+  glance=0.
+ else:
+  var delay:=lerpf(9.,20.,smoothstep(.05,2.,speed))
+  facing_lag=clampf((facing_lag-delta)*exp(-delay*dt),-.32,.32)
+  var aim:=clampf(-facing_lag*1.48,-.46,.46)
+  glance=lerpf(glance,aim,1.-exp(-34.*dt))
+ visual.rotation.y=facing_lag
+
+# The walk blend tree and the authored reaction clips use different players.
+# Capture only that boundary, then release the old pose in real seconds.
+func _crossing(target:String):
+ if state==target or (target!="Walk" and state!="Walk"):return
+ blend_length=.065 if target in ["Attack","Dodge","Flinch","Knockdown"] else .145
+ blend_time=blend_length
+ previous_hips=rig.get_bone_pose_position(0)
+ for i in previous_pose.size():previous_pose[i]=rig.get_bone_pose_rotation(i)
+
 func animate(f,dt,speed,near):
+ _follow(f,dt,speed)
+ rig.set_bone_pose_rotation(head_index,head_pose)
+ _advance(f,dt,speed,near)
+ if blend_time>0.:
+  blend_time=maxf(0.,blend_time-dt)
+  var amount:=smoothstep(0.,blend_length,blend_time)
+  for i in previous_pose.size():
+   rig.set_bone_pose_rotation(i,rig.get_bone_pose_rotation(i).slerp(previous_pose[i],amount))
+  rig.set_bone_pose_position(0,rig.get_bone_pose_position(0).lerp(previous_hips,amount))
+ head_pose=rig.get_bone_pose_rotation(head_index)
+ if absf(glance)>.001:
+  rig.set_bone_pose_rotation(head_index,Quaternion(Vector3.UP,glance)*head_pose)
+
+func _advance(f,dt,speed,near):
  if f.hurt>last_hit:startle=.37
  last_hit=f.hurt
  startle=maxf(0.,startle-dt)
@@ -57,6 +108,7 @@ func animate(f,dt,speed,near):
  elif speed>.14:
   var local=f.body.basis.transposed()*f.body.velocity
   var dir=Vector2(local.x,local.z)
+  _crossing("Walk")
   steer_walk(dir)
   if not steering:
    steering=visual.get_node("Steering")
@@ -73,6 +125,7 @@ func animate(f,dt,speed,near):
  elif f.job==2:action="Talk"
  elif f.job in [1,3,4]:action="Look"
  if state!=action:
+  _crossing(action)
   play_clip(action)
   state=action
   if action=="Attack":player.seek(f.attack,true)
