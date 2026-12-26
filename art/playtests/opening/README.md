@@ -21,3 +21,7 @@ godot --path game --resolution 1280x720 --fixed-fps 24 --audio-driver Dummy --sc
 ## The missing cubit
 
 [Walk log](river.txt) • After New Game the harness sets the government to an assembly, positions the player beside the petition seat, and then uses normal movement and interaction. No teleport between shrines. All 37 points passed, including return, clinic ruling, ending and slot-state assertion. 156.15 simulated seconds at a sprint with dialogue skipped. Run `tests/run.sh river` to reproduce it. The full realm test now appends this circuit after the original 592 points.
+
+## Officer and traveler together
+
+Later integration of [Vey](../../vey/README.md) • [street](officer-street.png), [interaction](officer-talk.png), [profile](officer-profile.png), [inspection](officer-detail.png), [hostile swing](officer-strike.png). The detail camera is staged at 0.83 m, closer than normal zoom. Test the combined cast with `tests/vey.gd` headless at fixed 24 fps and `tests/vey_views.gd` with rendering at fixed 30 fps. Use a fresh disposable profile per script. Bind, weapon reach, quest, damage and recovery passed. Both boots were within 11 mm below the paving in Look. The beard and crest still show hard edges at inspection distance.
