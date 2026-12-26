@@ -23,6 +23,9 @@ func hairline(a):
  return rim+.005*sin(11*a+.71)+.004*sin(24*a+1.35)+.002*sin(37*a)
 
 func build(traveler):
+ if "--pathfinder" in OS.get_cmdline_user_args():
+  load("res://pathfinder/wayfarer.gd").new().attach(traveler)
+  return
  var head=traveler.rig.find_child("Head",true,false)
  var shell=MeshInstance3D.new()
  shell.name="Swept locks"
