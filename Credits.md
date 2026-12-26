@@ -61,3 +61,7 @@ The Collector and Gale use the original Vesper Breakwater armor, Tide and Beacon
 [Pathfinder](art/pathfinder/README.md) uses CC0 MakeHuman hm08 anatomy, targets and rig metadata. The source revision, creators and exact file hashes accompany the editable Blender scene. [Rose Market](art/rose/README.md) uses an original weighhouse with the existing court materials. Original Vesper contributions follow the project license.
 
 [Lieutenant Vey](art/vey/README.md) uses the same CC0 MakeHuman source revision. The six source hashes and attribution accompany the Blender model.
+
+## Traveler surfaces
+
+[Poly Haven CC0](https://polyhaven.com/license) • [Rough Linen](https://polyhaven.com/a/rough_linen) by colormass and Rico Cilliers, [Brown Leather](https://polyhaven.com/a/brown_leather) by Rob Tuytel. [Asset manifest and conversion](art/pathfinder/materials/README.md).

@@ -1,0 +1,32 @@
+{
+  "rough_linen_diff_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+    "md5": "663db789fb075462b685c1f740e58930",
+    "size": 835801
+  },
+  "rough_linen_nor_gl_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+    "md5": "3350269a2e9c472aa406bd3cc1eaf2c8",
+    "size": 916843
+  },
+  "rough_linen_arm_1k.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_arm_1k.jpg",
+    "md5": "ffe777973056d79d6b2a1324e8451295",
+    "size": 1191393
+  },
+  "brown_leather_albedo_1k.jpg": {
+    "size": 503348,
+    "md5": "080b3bf1372766ff2c7ff121ed07b5e8",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_albedo_1k.jpg"
+  },
+  "brown_leather_nor_gl_1k.jpg": {
+    "size": 863280,
+    "md5": "b63ae0121a415c23d74eed0b07fc6065",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_nor_gl_1k.jpg"
+  },
+  "brown_leather_arm_1k.jpg": {
+    "size": 436931,
+    "md5": "40778465932d0a0816a9fbdab00e2a5d",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_arm_1k.jpg"
+  }
+}

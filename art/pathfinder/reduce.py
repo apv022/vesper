@@ -6,6 +6,7 @@ import bpy
 root = Path(__file__).resolve().parents[2]
 bpy.ops.wm.open_mainfile(filepath=str(root / "art/pathfinder/Wayfarer.blend"))
 actor = bpy.data.objects["Wayfarer"]
+actor.shape_key_clear()
 rig = actor.find_armature()
 rig.data.pose_position = "REST"
 bpy.context.view_layer.objects.active = actor
@@ -20,11 +21,13 @@ for vertex in actor.data.vertices:
     weight = .96 if face else .98 if hand else 1.
     if vertex.index in gilt:
         weight = .995
+    if influences & {"WispL", "WispR", "Tress", "Weave", "Tassel"}:
+        weight = .965
     if "Sword" in influences:
         weight = 0.
     priority.add([vertex.index], weight, "REPLACE")
 decimate = actor.modifiers.new("Camera distance", 'DECIMATE')
-decimate.ratio = .34
+decimate.ratio = .283
 decimate.vertex_group = priority.name
 decimate.vertex_group_factor = 1.
 decimate.use_collapse_triangulate = True

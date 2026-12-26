@@ -1,6 +1,8 @@
 # Pathfinder · opening traveler study
 
-**2026-12-26 · Rose Market pilot.** Launch `godot --path game` to equip the study from the first playable frame. Use `-- --classic-traveler` for the original mesh. The sole hook is [the existing player hair builder](../../game/traveler_hair.gd). Other travelers and residents retain their visuals.
+**26 December 2026 • Current main** — [Hair and turn video](hair/README.md), [shoulders, grip and facial animation](expressions/README.md), [scanned cloth and leather](materials/README.md). The following original comparison predates those updates.
+
+**First Rose Market pass.** Launch `godot --path game` to equip the study from the first playable frame. Use `-- --classic-traveler` for the original mesh. The sole hook is [the existing player hair builder](../../game/traveler_hair.gd). Other travelers and residents retain their visuals.
 
 | Camera | Campaign baseline | Pathfinder |
 | --- | --- | --- |
