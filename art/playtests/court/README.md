@@ -26,3 +26,33 @@ mkdir "$XDG_DATA_HOME/Vesper_Year_of_the_Fox_01"
 cp "$TEST_ASSEMBLY_SLOT" "$XDG_DATA_HOME/Vesper_Year_of_the_Fox_01/vesper-1.cfg"
 godot --headless --path game --fixed-fps 60 --script "$PWD/tests/campaign.gd" -- river --resume-case
 ```
+
+## Current integrated tests
+
+At be52767 the live game passed the Hall to coronation drill, the 23-joint bind and costume checks and the 37-point staged river walk in 156.15 simulated seconds. The desktop and touch speaker photos above use the shared texture maps and five animated face models. See [Sela’s turn](../../folk/captures/turn.mp4), [the player’s hair](../../pathfinder/hair/turn.mp4) and [the palace shots](../../regalia/README.md). The longer linked runs above predate these last actor revisions.
+
+Linux x86-64 at 1280 × 720, keyboard events through a virtual X display and dummy audio. The exported be52767 build opened New Game and slot 1, walked, [saved](linux-saved.jpg), closed and launched a second process in the same disposable profile. Selecting Continue [restored the market](linux-loaded.jpg) and [paused again](linux-repause.jpg). At 5a57b07 the confirmed Quit button stops the looping wind before quitting. The new export exited normally through Escape, Down, Enter without the prior playback leak. Abrupt automated shutdown with --quit-after can still report two Ogg resources in use. Physical audio, controller, touch hardware and Android lifecycle remain unverified.
+
+## Rose Market cost
+
+[Earlier assets](old4.png) · [Current default](new4.png) · [Frame samples and resource counters](market.txt)
+
+Both runs use the same Hall and game logic within each pair. The comparison switches the player, Vey, other residents and wall materials together. The earlier view does not reconstruct a complete historical build. Run 3 used earlier assets first at be52767. Run 4 reversed the order at 5a57b07. Each starts in a fresh process, enters a new slot via the title, stages the market at XZ (0, 14.5) at 16:00, warms up ten frames and records 36 consecutive frame intervals. The touch layout is simulated at 960 × 540 on Linux llvmpipe with two software raster threads. Fixed simulation at 24 Hz does not set wall time. RSS is peak memory of the Godot process.
+
+| Assets | Load s | Median ms | p95 ms | Draws | Primitives | Texture MiB | RSS MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Earlier 3 | 9.19 | 204.1 | 614.8 | 503 | 177960 | 161.1 | 949.3 |
+| Current 3 | 8.56 | 232.7 | 568.0 | 537 | 210813 | 177.9 | 1046.7 |
+| Earlier 4 | 11.36 | 177.4 | 534.6 | 503 | 177960 | 161.1 | 951.0 |
+| Current 4 | 8.06 | 200.0 | 572.9 | 537 | 210813 | 177.9 | 1047.3 |
+
+Shared CPU load varied during export testing. Median cost increased by 13–14% and peak process memory by about 97 MiB. Tail latency moved in both directions. Avoid attributing faster startup to these changes. Compare resident detail distance and skinning time separately next. Profile physical graphics hardware before setting a release budget.
+
+Run from the root on a machine with a display and Godot 4.8 after importing the project.
+
+```sh
+for flags in '--classic-traveler --classic-vey --classic-folk --plain-market' ''; do
+  export XDG_DATA_HOME=$(mktemp -d /tmp/vesper-test-XXXXXXXX)
+  LP_NUM_THREADS=2 /usr/bin/time -v godot --path game --audio-driver Dummy --resolution 960x540 --fixed-fps 24 --script "$PWD/tests/market_profile.gd" -- --touch $flags
+done
+```

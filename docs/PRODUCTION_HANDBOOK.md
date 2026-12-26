@@ -1,6 +1,6 @@
 # Vesper Production Handbook
 
-**Status: authoring brief and scene index.** This is the starting document for the next deep production design pass. Descriptions of the target are proposals, not claims of shipped art or game features. Expand each scene into verified current state, detailed desired appearance/behavior, specific assets to create or replace, performance budget, and reproducible acceptance. Keep original lore and use modern games as production-quality references only.
+**Working scene index and acceptance guide.** Descriptions of the target are proposals, not claims of shipped art or game features. Expand each scene into verified current state, detailed desired appearance/behavior, specific assets to create or replace, performance budget, and reproducible acceptance. Keep original lore and use modern games as production-quality references only.
 
 ## Creative direction
 
@@ -27,7 +27,57 @@ The game's named gods belong exclusively to the historical Egyptian pantheon. Re
 - Compose player-readable landmarks, exits, objective silhouettes and combat arenas; stage day, overcast, night and special celestial events. Use local warm sources and plausible bounce/contrast, weather that affects material surfaces, shadow and fog as atmosphere rather than hiding geometry. Establish dark visuals with legibility, disable flash setting works, keep camera from clipping canopy or walls.
 - Detail budgets: use close LOD on hero/interactables; mid and far object visibility with culling, bounded textures, instancing for repeated props/ground cover, separate collision proxies, streaming/proxies where supported. Profile same route, scene, resolution and hardware; raw triangles and draw calls are diagnostic only. Optimize obvious crowded areas before making high-detail pilot assets universal.
 
-## Scene-by-scene index to expand
+## Playable sequence • 26 December 2026
+
+The following cards describe the source at [b94208f](https://github.com/apv022/vesper/commit/b94208f52303feb1393feefb0a9c2959a765116a). Each **Target** paragraph is direction for the next pass. Check [actual opening frames](../art/playtests/opening/README.md) and [the coastal comparison](../art/playtests/port/README.md) before changing the models. Study the readable navigation and sunlit material separation of Assassin’s Creed Origins without taking names, layouts, models, animations, audio or code. Use [Blender Studio’s animation fundamentals](https://studio.blender.org/training/animation-fundamentals/) to review anticipation, contact and spacing.
+
+### 01 • The Hall to Rose Market
+
+**Live.** The default Hall.tscn loads a dusk view of the campaign behind bone-white lettering and a gold rule. New Game asks for a slot. Continue appears for a readable journey. Original saves import to a free slot. Entering Vesper holds across scene construction. Escape pauses an unobstructed world. See [title, settings, overwrite, pause and ending states](../art/playtests/hall/README.md).
+
+**Target.** Set the crown against the copper sky to foreshadow a burden the player has yet to earn. Preserve a quiet, dark text column. On ultrawide screens protect the crown silhouette and avoid stretching the horizon. Keep navigation stable under touch and keyboard focus. Let wind fade into stall canvas and footsteps when the first frame is playable. Use only cleared recordings. Profile long stalls during world assembly before introducing a loading animation.
+
+**Gate.** Start empty. Cancel an overwrite, resume after focus loss, return and reload. Check a damaged file stays intact. Run hall, hall_slots and the synthetic touch flow. Require physical Back, recents, rotation and gamepad evidence before calling platform work complete.
+
+### 02 • The street and the weighhouse
+
+**Live.** Face down the lane from (0.25, 20.3) in XZ. Braziers frame the objective. Vey stands at (−1, 15). At (−3, 15.45) turn west to the weighhouse with carved shutters, arched masonry and a scale sign. It is a closed house. Its pane follows the city light. Inlay, shutters and arcade fade from the render at 22, 43 and 78 m. The Pathfinder carries a bound braid, layered teal mantle and a sword. The visible rig uses 82,774 triangles nearby and 23,423 at distance. The reference rig still supplies control pivots. See [source and credits](../art/pathfinder/README.md), [facade](../art/rose/README.md) and [stance video](../art/playtests/weight/README.md).
+
+**The people on this street.** [58 residents](../art/folk/README.md) share five fitted Blender studies with 18 combinations of mesh and dyes. [Vey](../art/vey/) uses his own rigged model. Inspect Sela while taking the errand and Tavi at the stall. Match the painted corner house against the [masonry study](../art/rose/masonry/README.md). Check both speakers above the panel on wide and touch views. At arm’s length look for a moving jaw, a full blink, staggered locks and a hairline that remains attached to the scalp. At street distance the simpler mesh loses the expression keys. Interrupt a line and step across the detail switch. Reject stuck speech, a jumping head or exposed scalp.
+
+**Target.** Make the first errand feel like an interruption to working lives. Keep the officer readable against the red stalls. Break the uniform merchant spacing. Favor repaired linen, load-bearing stall braces, compressed walk paths and grime beneath sills. Match stone courses across the corner, terminate trim inside real reveals and vary fabric wear by sun exposure. At dusk avoid uniform amber panes. Use one off-axis warm source, cooler fill under eaves and wet stone with a broken highlight after rain.
+
+**Motion gate.** Watch a standing turn, sprint stop, missed swing, guarded impact, roll and conversation from both sides. A planted heel must stay planted. Check blade axis at contact. Allow the braid to follow the skull with a delay, settle after the head stops and stay outside the shoulder plate. Check mantle compression under a roll and hem recovery. The traveler now has fitted fingers, a swept hairline, a three-part braid, independent wisps and expression keys. Test blinks at rest and effort during attacks. Improve eye focus, beard edges and shoulder clearance. Neither the hair nor the fabric has full contact simulation. Speech is approximate. Avoid repeating the same face and body across jobs. Replay Vey → Sela → toad → Olin → Daro → Vey and inspect witness recovery after aggression.
+
+### 03 • Wreck Bay, the salvage approach
+
+**Live pilot only.** Compare the exact 16:15 port view and the 09:15 shore and portrait views. The curved breach, tilted hull, broken ribs and stays replace the squared boat profile in the pilot. Lark is a close hero study. Do not instantiate that rig across the crowd. See [frame time, memory, raw logs and matched views](../art/playtests/port/README.md).
+
+**Target.** Read the breach from boat length before seeing individual pegs. Place rope tension at real tie points and wetness below a consistent tide line. Create a dark pocket below the lifted bow with a reflective water edge. Keep collision out of the salvage lead, ensure lamps clear timber and check the silhouette from both shore and deck. Use irregular shingle steps and a few near-camera rock scans. Preserve wind direction across sail, hair and cloak. Check cable vibration, contact splashes and restrained creaking against the visible motion.
+
+**Gate.** Preserve hand-edited sources. Block default rollout until the route, silhouettes, materials, side-by-side motion, loaded memory, p50 and p95 pass on representative hardware. Measure at fixed resolution, camera, weather, quality and renderer. Do not convert a simulated tick rate into a frame-rate claim.
+
+### Palace • The face beneath the crown
+
+**Live.** At Iven’s transfer the [regalia](../art/regalia/README.md) shares the traveler’s skin, face and expression controls. The three added armor surfaces raise the combined budget to 104,438 near and 32,305 distant triangles before engine reductions. Reserve it for the player. The normal handover is at the arch. The matched interior inspection shots use a staged transfer.
+
+**Gate.** Carry a recognizable, tired face through the title change. Let the circlet catch the window light as the head lifts. Leave the eyes visible below the metal. At the first decree, return from the ending, roll, guard, strike and switch back to the traveler. The blue mantle must return without inherited red dye. Check the full 23-joint rest pose, mouth and blink, hilt alignment and braid recovery. Inspect overlap at the scarf and shoulder edge during a turn. Keep cloth clear of the lower jaw and allow the mantle to settle after the stop. Check continuity again when loading the late court case.
+
+### 04 • The missing cubit and the open court
+
+**Live.** The first decree opens the reign. After the army settlement, visit the petition seat at (−4, −7). A child brings oarlocks from two confiscated boats. The king’s own record may be false. Investigate either witness first after the toll. Prayers still work. Coordinates below are shrine anchors in metres. These proceedings are fictional.
+
+| Location | Live evidence | Target art and performance direction |
+|---|---|---|
+| Sobek and Thoth (−38, 108.4) | The claim is nine. Two hulls are cut under wax. | Put a damp wax tablet beside a reed cord. Show the thumb smear in raking light and give the cord a physical anchor. |
+| Anubis and Osiris (−125, 91) | The burial tally puts the step six cubits above the bed. | Distinguish worn family cuts from the tax mark. A quiet cloth pull and a downward glance take priority over exposition. |
+| Horus and Ra (−58, −87.35) | The water rose one cubit above the step. | Show a rusted pin and a narrow chalk band. Keep the clue readable in overcast weather and without waiting for noon. |
+| Seth and Isis (62, −96.65) | Enter the true level. A failed reading can be retried. | Hold the cord with two hands. Delay the brass sound until contact, preserve the numbered choices and never require color recognition. |
+| Petition seat | Return the boats for an extra daily loaf or redirect the levy to a public ferry clinic. | Stage the family, give the oarlocks physical continuity and show the result at the quay. The current exchange uses text and changes gameplay rewards. |
+
+**Gate.** Run cubit for both witness orders, mid-case reloads, prayer, wrong-answer recovery, both settlements and daily reward limits. Run hall to dismiss the verdict into After the flood, return to play, save and reload without repeating the ending. Inspect the [touch ending](../art/playtests/hall/touch-flood.jpg). A fully walked run of the new chapter remains a separate requirement from staged tests.
+
+## Campaign scene index
 
 For every row below, read real code and the [campaign README](../README.md), [test guide](../tests/README.md) and [field captures](../art/playtests/README.md) before adding the actual breakdown. Identify all additional named scenes and interiors from campaign scripts. The directions below are specific starting targets, not definitive final implementation.
 

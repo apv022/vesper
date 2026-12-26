@@ -2,13 +2,13 @@
 
 ## Source of truth and status
 
-Resume from the clean, verified game checkpoint [9c1b98c4933c9ab34af0231bf0f3e202d11682a1](https://github.com/apv022/vesper/commit/9c1b98c4933c9ab34af0231bf0f3e202d11682a1) on main. The subsequent handoff documents are documentation-only; check live main and all relevant branch refs before implementation. The previous campaign worker stopped with no outstanding changes or release. The coordinator's later menu/art work stopped before a verified merge. Local-only changes from that pass are unverified: do not assume they exist remotely or overwrite another checkout.
+Check main first. The campaign baseline is [9c1b98c4933c9ab34af0231bf0f3e202d11682a1](https://github.com/apv022/vesper/commit/9c1b98c4933c9ab34af0231bf0f3e202d11682a1). See [Hall and the Egyptian rites](https://github.com/apv022/vesper/commit/140bfdd), [the flood ruling](https://github.com/apv022/vesper/commit/b94208f), [controller and walk test](https://github.com/apv022/vesper/commit/7e9bd70) and [Vey](https://github.com/apv022/vesper/commit/1b575427f54c2a160a7c24ba87208cac5cb69db1). The default opening includes [the traveler](../art/pathfinder/README.md), [Rose Market residents](../art/folk/README.md), [sandstone and plaster](../art/rose/masonry/README.md), the weighhouse, resident reactions and stance work. [Royal dress](../art/regalia/README.md) follows the same face through coronation. See [the two linked route runs](../art/playtests/court/README.md) for save continuity and the checkpoints tested on each revision. Preserve the three slots and read-only legacy import.
 
 Vesper is an original, offline single-player fantasy action RPG built in stock Godot 4.8. Existing gameplay is a foundation, **not AA or AAA quality**. The goal is a substantial, visually convincing, coherent campaign in which the protagonist becomes the Crimson King and keeps governing after coronation, with an interactive world and refined combat/animation. Assassin's Creed Origins and GTA-like world responsiveness are quality aspirations, not source material to copy.
 
 **Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
 
-## Actual verified checkpoint
+## Historical baseline at 9c1b98c
 
 - 0.571 km² world footprint, including boundaries and water; nine interiors. 59 adult residents, 44 wardrobe combinations in prior sandbox check; daily routines, witnessed combat, guard consequences, fines, recovery, and protected quest contacts.
 - Original early story, Western Compact, royal coronation, royal inquiry/market circuit, Saltreach, Names for the living, The bitter cups, The empty beds, The wax road, The empty standard. Lost Silver and lamplight cases and training bouts. Earlier decisions affect later negotiations, governance and rewards.
@@ -23,7 +23,7 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 - [Actual screenshots, captures and profiling](../art/playtests/README.md)
 - [Godot, test suite and sterile-save commands](../tests/README.md)
 - Existing scripts in `game/`, especially `campaign.gd`, `journey.gd`, `kingdom.gd`, `city.gd`, `halls.gd`, `markets.gd`, `saltreach.gd`, `reign.gd`, `resident.gd`, `townsfolk.gd`, `pose.gd`, `mantle.gd`, `traveler_hair.gd`, `hud.gd`, `touch.gd`, `climate.gd`, `atmos.gd` and chapter scripts.
-- `game/Vesper.tscn` is the configured campaign root. Verify the actual entry in project.godot before changing startup.
+- `game/Hall.tscn` is the configured entry. It instantiates `game/Vesper.tscn` after slot selection. Verify the actual entry in project.godot before changing startup.
 - [Production Handbook requirements](PRODUCTION_HANDBOOK.md). Expand this into a rigorous individual scene specification, not a vague backlog.
 
 ## Asset branches and visual gates
@@ -35,17 +35,29 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 - [Environment branch](https://github.com/apv022/vesper/tree/8e04eef626ab83ed0f98ae21d3e4f93ce5df153f), `codex/vesper-environment-assets`: modular Breakwater ship and coastal kit as prototype functionality, not final visual quality. It shares some directory naming with boss art; merge selectively and validate.
 - Original code/art remain AGPL-3.0; existing third-party assets retain their credited terms. No ripped game assets, unverified licensing, proprietary generative asset dependencies, or copied music. Preserve editable Blender sources and deterministic export manifests.
 
-## Next work in order
+## Current checks and priorities
 
-1. **Art direction first:** expand the Production Handbook scene by scene, with specific visual, movement, lighting, clothing/hair, cloth, crowd and interaction acceptance. Use current screenshots and actual scene geometry as starting evidence. Identify what is missing; author original design, no copied game content.
-2. **Complete title/menu flow:** polished original title/home, New Game, Continue when valid save, Load/save slots or explicit existing-slot behavior, Settings, Credits, pause/resume/save/return, loading, end/post-coronation transition. Current menu task was interrupted; check main before claiming this is implemented. Protect old saves and platform lifecycle. 
-3. **Target visual corrections:** stop generating more angular placeholders. Build one convincing slender adult character with realistic face, hair, limbs, human-scale clothing, hand articulation and secondary motion; one convincing detailed wreck/building from the normal gameplay camera. Test real visuals and frame-time, retain lower-detail fallback for mobile.
-4. **Performance and depth:** profile same real route with matched renderer/resolution, frame times, memory, asset loading and budget. Then deepen multi-hour campaign, branching quests and systemic resident behavior over empty-map expansion. Keep gameplay coherent, saves compatible and quest paths recoverable. No AAA claim without visual and playtesting evidence.
+Read the [Vesper Production Handbook](PRODUCTION_HANDBOOK.md) and [export and in-engine evidence](../art/playtests/opening/README.md). Review faces and silhouettes at player distance, in dialogue and during attacks. Give hair and clothing independent follow-through. Keep the old controller transforms, save identities and civilian recovery intact.
 
-## Verify work
+- [Lark LOD](https://github.com/apv022/vesper/tree/53ede07/art/lark) and [curved wrecks](https://github.com/apv022/vesper/tree/24adbbc/art/lighter) remain separate pilots. [Measured comparison](../art/playtests/port/README.md) includes both rounds. The [later streaming pass](https://github.com/apv022/vesper/tree/5291d85/art/headland) reduced geometry and resident texture memory, with a higher total trip peak and mixed timings. Require device profiling before rollout.
+- Market performance is unresolved. Occlusion trial 3a4c27c reduced draws but increased mean elapsed time in both shared CPU trials. Cutting ground below the quays risked distant holes without a measurable win. Neither change is on by default.
+- Recheck the original story, the player’s change of clothing, the new case and civilian responses together after each character pass. Use a different empty profile for every capture. The legacy standalone campaign writes court1.cfg and bypasses the Hall.
 
-Use a separate disposable profile as detailed in tests/README. Stock Godot 4.8, run `godot --headless --path game --import`, and relevant `tests/run.sh` suites. Last checkpoint passed realm, silver, assay, notes, touch, branches, weapons, capes, water, lamplight, burn, law, sandbox and lamps. Test a fresh and older disposable save, actual controller actions and genuine screenshots from game cameras. Distinguish fixed simulation time from measured human playtime and actual hardware FPS. Build Linux and unsigned Android locally where feasible; do not alter signing keys, publish releases, change personal saves or imply physical test results. Commit only verified work normally; no force push.
+## Reproduce
 
-## Paste into the next design agent
+Godot 4.8 stable with matching export templates. From the repository root on Linux run
 
-Read this handoff and the current Vesper checkout. Complete the Vesper Production Handbook to a professional scene-by-scene art and gameplay specification. Act as a creative director, character/animation lead, environment artist and systems designer. Audit every existing major area and active quest route against actual screenshots and code, then write precise target direction and acceptance checks down to hairline, face/hand detail, garment construction, cloth motion/wind/collision, material scale, lighting, camera, transitions, animation anticipation/contact/recovery, NPC behavior and scene pacing. Compare modern production references at the level of principles, never reuse their protected assets or create a copy of their worlds. Distinguish what already works from desired changes. Prioritize material fixes and high fidelity at player-camera scale, not another low-poly procedural asset batch. Specify lower-detail variants and hardware budget, not raw asset count as quality. Maintain a coherent road to becoming and governing as the Crimson King; include the title, pause, continue/load, settings, ending and post-game experience. Start with docs and concrete scene-level evidence, then propose ordered milestones. Do not implement concurrently with another active developer unless the owner assigns you direct implementation; leave main stable and refresh this handoff with verified checkpoint facts before another agent takes over.
+```sh
+godot --headless --path game --import
+XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXXXX)" godot --path game
+for suite in hall hall_slots folk vey pathfinder regalia capes sandbox school weapons rites law cubit river realm
+do
+  GODOT=godot tests/run.sh "$suite" || exit 1
+done
+mkdir -p Linux
+godot --headless --path game --export-release Linux "$PWD/Linux/Vesper.x86_64"
+chmod +x Linux/Vesper.x86_64
+XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXXXX)" ./Linux/Vesper.x86_64
+```
+
+Keep the PCK beside the executable. Reuse the same temporary directory to test Continue. See [touch and desktop](../art/playtests/hall/README.md), [route boundaries](../tests/README.md) and [Android build requirements](../README.md). A headless pass or synthetic input does not establish physical compatibility. No new signed release is implied.
