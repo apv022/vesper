@@ -106,3 +106,9 @@ The northern terrain spans 1,010 × 360 metres. A 576 × 360 metre southern regi
 [Art, font and sound credits](Credits.md) · [Weather field recordings](Atmos-Credits.md) · [Font license](Font-License.txt) · [Godot license](Godot-License.txt) · [Third-party notices](Godot-Copyright.txt)
 
 The repository contains runtime models and game source. Upstream assets, sounds and the font retain their stated terms. The original game code and artwork are licensed under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+
+## The missing cubit
+
+After settling the army’s future, visit the seat of petitions beside the Piper. The reed cutters claim that the royal tax roll overstates the flood. Trace the marks at Sobek and Thoth, compare two witnesses in either order, then set the line at Seth and Isis. The journal keeps both readings. Prayers remain available during the inquiry.
+
+Return to court to decide the fate of the confiscated boats. Restitution brings an extra daily loaf. A public clinic funds free crossings from any levy income and replenishes a missing healing draught on the ferry once per day. Dismiss the ruling to see the ending and continue governing. Older completed campaigns can start the case at the same seat.

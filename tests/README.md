@@ -6,6 +6,8 @@ Import with stock Godot 4.8 from the repo root. The Linux runner creates a fresh
 godot --headless --path game --import
 tests/run.sh hall
 tests/run.sh hall_slots
+tests/run.sh cubit
+tests/run.sh pathfinder
 tests/run.sh rites
 tests/run.sh roads
 tests/run.sh branches

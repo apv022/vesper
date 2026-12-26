@@ -32,3 +32,7 @@ XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXX)" godot --path game --fixed-f
 XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXX)" godot --path game --fixed-fps 24 --audio-driver Dummy --resolution 1080x486 --script "$PWD/tests/hall.gd" -- --touch
 XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXX)" godot --headless --path game --fixed-fps 24 --script "$PWD/tests/hall_slots.gd"
 ```
+
+### After the flood
+
+[Late ending on simulated touch](touch-flood.jpg) follows a river ruling after the settlement. The Hall harness stages both ending conditions, waits for the player to dismiss the verdict, resumes, saves, returns to title and continues. All 18 checks passed in both headless and 960×540 synthetic touch runs. The separate cubit harness covers the actual investigation choices.

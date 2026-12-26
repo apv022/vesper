@@ -153,12 +153,16 @@ func use(t):
   if s.reward_day==today:c.page(t,"You have heard today’s petitions.")
   else:
    s.reward_day=today
+   var extra=int(s.get("river_order","")=="cutters")
+   s.bread+=extra
    if s.constitution=="assembly":
     s.bread+=2;g.you.hp=100
-    c.page(t,"The assembly shares a meal. Two loaves for the road.\nHealth restored. Come back tomorrow.")
+    c.page(t,"The assembly shares a meal. %d loaves for the road.\nHealth restored. Come back tomorrow."%(2+extra))
+   elif s.get("river_order","")=="crossing":
+    c.page(t,"The levy pays for the boats. The crossing is free.")
    else:
     s.coins+=6
-    c.page(t,"Your steward returns six copper in levy dues.\nCome back tomorrow.")
+    c.page(t,"Your steward brings six copper and %d loaves.\nCome back tomorrow."%extra)
    g.write_save()
   return true
  if not active():

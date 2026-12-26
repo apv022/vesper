@@ -22,6 +22,8 @@ static func valid(c: ConfigFile) -> bool:
  if not number(hp) or hp <= 0 or hp > 100 or not number(c.get_value("game","yaw")):return false
  var s = c.get_value("game","state")
  if not s is Dictionary:return false
+ if s.get("cubit",0) not in [0,1,3,5,7,15] or not s.get("cubit",0) is int:return false
+ if s.has("river_order") and (s.river_order not in ["cutters","crossing"] or s.get("cubit",0)!=15):return false
  for key in ["stage","coins","witch","bread"]:
   if not s.get(key) is int:return false
  for key in ["pass","sight","fare"]:

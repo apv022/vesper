@@ -148,5 +148,27 @@ func _initialize():
  hit("Continue your reign")
  await frames()
  if not check(menu.page=="play" and g.story.crowned() and not paused,"play after coronation"):return
+ g.state.muster=8
+ g.state.cubit=15
+ g.state.constitution="assembly"
+ g.story.muster.sync()
+ g.story.use(g.story.muster.CHAIR)
+ g.story.choice(KEY_2)
+ await frames()
+ if not check(menu.page=="play" and g.panel!="","ruling stays readable"):return
+ g.screen("")
+ await frames()
+ if not check(paused and menu.page=="ending" and menu.title=="After the flood","late ending"):return
+ await capture("flood")
+ hit("Continue your reign")
+ await frames()
+ if not check(menu.page=="play" and not paused,"free play after the flood"):return
+ menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+ hit("Return to title")
+ hit("Save and return")
+ await frames()
+ hit("Continue")
+ await frames(8)
+ if not check(menu.page=="play" and menu.game.state.river_order=="crossing" and not paused,"no ending replay on load"):return
  print("CHECKS ",count)
  quit()

@@ -25,7 +25,7 @@ var selected = 0
 var latest = -1
 var rows: Array[Button] = []
 var opening := false
-var finished := false
+var finished := 0
 var captured := false
 var archive = Slots.new()
 var game
@@ -190,6 +190,9 @@ func show_page(next:String,msg=""):
   "pause","ending":
    title="Journey paused" if page=="pause" else "The Crimson King"
    intro="Slot %d   ·   %s"%[archive.slot,game.story.area() if game.story.area()!="" else "Stage "+str(game.state.stage+1)] if page=="pause" else "The crown is yours. Your reign begins."
+   if page=="ending" and finished==2:
+    title="After the flood"
+    intro="Two boats return to the reeds. The court stays open." if game.state.river_order=="cutters" else "A clinic crosses the river. The court stays open."
    _row("Resume" if page=="pause" else "Continue your reign",_resume)
    _row("Save Game",_save)
    _row("Settings",show_page.bind("settings"))
@@ -271,7 +274,8 @@ func _launch(id:int,source:int):
   game.say("Slot %d   ·   %s"%[id,"Original imported" if source==0 else "Journey resumed" if source==id else "A new journey"])
 
 func _complete():
- return game.story.crowned() and game.state.has("hearing")
+ if game.state.has("river_order"):return 2
+ return int(game.story.crowned() and game.state.has("hearing"))
 
 func _pause(mode="pause",msg=""):
  if not game or opening:return
@@ -388,8 +392,8 @@ func _input(e):
 
 func _process(dt):
  if page=="play":
-  if not finished and _complete() and game.panel=="":
-   finished=true
+  if game.panel=="" and _complete()>finished:
+   finished=_complete()
    _pause("ending")
    return
   if pad>=0 and game.panel=="":

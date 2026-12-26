@@ -287,6 +287,10 @@ func sail():
  you.body.position=Vector3(47,.15,15) if west else Vector3(15,.15,14.5)
  you.body.velocity=Vector3.ZERO
  yaw=0.;say("Passage   ·   "+("Silk Exchange" if west else "West Quay"))
+ if state.get("river_order","")=="crossing" and not state.get("draught",false) and state.get("clinic_day",-1)!=climate.solar.day:
+  state.clinic_day=climate.solar.day
+  state.draught=true
+  say("Ferry clinic   ·   Healing draught")
  sound("scrape-2",-17)
  write_save()
 func goal():
