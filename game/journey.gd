@@ -29,6 +29,7 @@ var rigs={}
 var target=null
 var prompt=""
 var panel=""
+var speaker=null
 var toast=""
 var ttl=0.
 var shop=false
@@ -271,6 +272,7 @@ func screen(text):
  if atlas and text=="":atlas.hide()
  if panel=="" and text!="":paused_capture=Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
  panel=text
+ if text=="":speaker=null
  if hud:
   hud.speaking=target!=null and (society.roll.has(target) or story.people.has(target))
   hud.bottom_clearance=134. if mobile else 32.
@@ -315,6 +317,11 @@ func goal():
  return ["Palace sentry",Vector3(-1.8,0,-19)]
 func interact():
  if target==null:return
+ var contact=target
+ _interact()
+ if panel!="":speaker=contact
+
+func _interact():
  if society.talk(target):return
  if story.use(target):write_save();return
  match target:
@@ -622,7 +629,7 @@ func motion(f,dt):
  if low and f!=you and dt<.03 and body.position.distance_squared_to(you.body.position)>100:
   if Engine.get_physics_frames()%2:return
   dt*=2.
- if f.has("ward"):
+ if f.has("ward") or f.has("host"):
   if f.rig.visible:
    f.rig.animate(f,dt,actual,target==f.title)
    if f.has("lantern"):f.lantern.sway(f,dt,time,state.oil_law=="Full measure")

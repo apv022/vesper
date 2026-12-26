@@ -30,6 +30,12 @@ var s:
 func build(game):
  g=game
  for f in g.cast:
+  # These three contacts retain campaign dialogue, immunity and save rules.
+  # Only registered citizens get a ward and participate in the watch system.
+  if f.title in ["Ilan • innkeeper","Nefra • keeper of ink","Teren • glassblower"] and "--classic-folk" not in OS.get_cmdline_user_args():
+   f.merge({"host":true,"job":-1,"angry":false,"fear":0.,"duty":""})
+   dress(f)
+   continue
   if f.title in ["Lieutenant Vey","Captain Rull","Watchman","Bridge guard","Palace sentry","Sela","Olin","Bram","Giles","Daro","Porter","Miller","Pilot","Tavi"]:
    register(f,0,3 if f.role=="Guard" else -1)
   for i in 3:
@@ -68,6 +74,13 @@ func stash():
 func register(f,w,job):
  f.counter=0.;f.responses=0
  f.ward=w;f.job=job;f.angry=false;f.fear=0.;f.turn=1;f.duty=""
+ dress(f)
+ if job==1:
+  f.lantern=preload("res://hand_lantern.gd").new()
+  f.lantern.build(f,g.city)
+ roll[f.title]=f
+
+func dress(f):
  # Replace the named-part costume without changing the gameplay capsule,
  # save identity or the dialog role. The new rig owns all accessories.
  f.rig.free()
@@ -79,10 +92,6 @@ func register(f,w,job):
   load("res://vey/officer.gd").new().equip(f.rig.rig)
  elif f.title!="Lieutenant Vey" and "--classic-folk" not in OS.get_cmdline_user_args():
   load("res://folk/outfit.gd").new().equip(f)
- if job==1:
-  f.lantern=preload("res://hand_lantern.gd").new()
-  f.lantern.build(f,g.city)
- roll[f.title]=f
 
 func sync():
  night.setup(self)

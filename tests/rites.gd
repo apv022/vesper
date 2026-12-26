@@ -11,6 +11,12 @@ func _initialize():
  await process_frame
  var g=current_scene
  var c=g.story
+ # A new shrine needs an explicit pantheon review, even if existing rites pass.
+ var expected=["Sobek & Thoth","Anubis & Osiris","Horus & Ra","Seth & Isis"]
+ if Pairs!=expected or c.shrines.size()!=expected.size():
+  push_error("Review the pantheon against the Production Handbook")
+  quit(1)
+  return
  for i in Pairs.size():
   var t=Pairs[i]
   if not c.points.has(t) or not c.shrines.has(t):
