@@ -68,7 +68,7 @@ func _initialize():
   return
  var args=OS.get_cmdline_user_args()
  var hall=null
- if "realm" in args:
+ if "realm" in args or "river" in args:
   change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
   await process_frame
   await process_frame
@@ -125,6 +125,18 @@ func _initialize():
   route=[[0,8,names[0]],[0,18]]+ford+[[-300,104,names[1]],[-300,104],[-396,122],[-415,173],[-348,235,names[2]]]+quay+[[-680,237,names[3],[KEY_1]]]
   quay.reverse();ford.reverse();highway.reverse()
   route+=quay+[[-348,235,names[4]],[-348,235],[-415,173],[-396,122],[-471,88],[-573,46],[-644,116],[-748,85,names[5],[KEY_1]]]+highway+ford+[[0,18],[0,8,names[6]]]
+ if "river" in args:
+  g.state.merge({"levy":10,"muster":8,"constitution":"assembly"},true)
+  royal_start()
+  g.story.shift(Vector3(0,.05,-7))
+  route=[[-4,-7,g.story.muster.CHAIR]]
+ if "river" in args or "realm" in args:
+  var shrines=g.story.cubit.SITES
+  route.append_array([[0,-7],[0,18],[-10,18],[-10,105],[-34,113],[-38,109,shrines[0],[KEY_1]],
+   [-34,113],[-102,113],[-120,120],[-120,92],[-124,91,shrines[1],[KEY_1]],[-120,92],
+   [-133,63],[-155,40],[-155,10],[-129,6],[-120,-27],[-125,-58],[-112,-75],[-80,-91],
+   [-58,-91],[-58,-88,shrines[2],[KEY_1]],[-58,-91],[-25,-92],[62,-92],[62,-96,shrines[3],[KEY_1,KEY_2]],
+   [62,-92],[83,-92],[100,-55],[120,18],[70,18],[47,18],[15,18],[0,18],[0,-7],[-4,-7,g.story.muster.CHAIR,[KEY_2]]])
  while step<route.size():
   var a=route[step]
   var limit=g.time+45
@@ -226,10 +238,12 @@ func _initialize():
  if "muster" in args:ok=true
  if "realm" in args or "muster" in args:ok=ok and g.state.muster==8 and g.state.constitution=="assembly" and g.state.reward_day>0
  if "silver" in args:ok=g.state.mint==7 and g.state.mint_law=="Refunds"
+ if "river" in args:ok=true
  if hall:
-  ok=ok and hall.finished and g.write_save()
+  for i in 4:await process_frame
+  ok=ok and hall.finished==2 and hall.page=="ending" and g.write_save()
   var saved=hall.archive.read(1)
-  ok=ok and saved!=null and saved.get_value("game","state").constitution=="assembly"
+  ok=ok and saved!=null and saved.get_value("game","state").constitution=="assembly" and saved.get_value("game","state").get("river_order")=="crossing"
  print("COMPLETE ",ok," active seconds ",g.time)
  quit(0 if ok else 1)
 

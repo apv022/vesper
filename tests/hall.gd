@@ -99,12 +99,20 @@ func _initialize():
  if not check(paused and menu.page=="pause","pause"):return
  var timer=menu.game.time
  await capture("pause")
+ hit("Controls")
+ await capture("controls")
+ hit("Back")
  if not check(menu.game.time==timer,"pause freezes game"):return
  menu.game.state.coins=19
  hit("Save Game")
  if not check(menu.archive.read(1).get_value("game","state").coins==19,"save current slot"):return
  hit("Resume")
  await frames()
+ joy(JOY_BUTTON_DPAD_LEFT)
+ if not check(menu.game.menu=="watch","gamepad watch"):return
+ joy(JOY_BUTTON_X)
+ if not check(menu.game.state.mint_pin,"gamepad fifth choice"):return
+ joy(JOY_BUTTON_B)
  joy(JOY_BUTTON_START)
  if not check(paused,"controller pause"):return
  joy(JOY_BUTTON_A)

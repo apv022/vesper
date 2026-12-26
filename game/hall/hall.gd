@@ -195,6 +195,7 @@ func show_page(next:String,msg=""):
     intro="Two boats return to the reeds. The court stays open." if game.state.river_order=="cutters" else "A clinic crosses the river. The court stays open."
    _row("Resume" if page=="pause" else "Continue your reign",_resume)
    _row("Save Game",_save)
+   if page=="pause":_row("Controls",show_page.bind("controls"))
    _row("Settings",show_page.bind("settings"))
    _row("Credits",show_page.bind("credits"))
    _row("Return to title",_confirm.bind("return"))
@@ -202,6 +203,10 @@ func show_page(next:String,msg=""):
    title="Settings"
    intro="Select an option to change it."
    for i in choices.size():_row(_option(i),_cycle.bind(i))
+   _row("Back",_back)
+  "controls":
+   title="Controls"
+   intro="Field guide   /   Year of the Fox"
    _row("Back",_back)
   "credits":
    title="Credits"
@@ -313,7 +318,7 @@ func _back():
   "play":_pause()
   "pause","ending":_resume()
   "quit","overwrite","return","discard":show_page(previous)
-  "settings","credits":show_page("pause" if game else "title")
+  "controls","settings","credits":show_page("pause" if game else "title")
   "title":
    if not OS.has_feature("web"):_confirm("quit")
   "loading":pass
@@ -349,7 +354,16 @@ func _input(e):
    if e.button_index==JOY_BUTTON_START:_pause()
    else:
     var map={JOY_BUTTON_A:KEY_E,JOY_BUTTON_X:KEY_Z,JOY_BUTTON_B:KEY_X,JOY_BUTTON_Y:KEY_SPACE,JOY_BUTTON_BACK:KEY_J,JOY_BUTTON_DPAD_LEFT:KEY_1,JOY_BUTTON_DPAD_UP:KEY_2,JOY_BUTTON_DPAD_RIGHT:KEY_3,JOY_BUTTON_DPAD_DOWN:KEY_4}
-    if game.panel!="":map[JOY_BUTTON_B]=KEY_ESCAPE
+    if game.panel!="":
+     map[JOY_BUTTON_B]=KEY_ESCAPE
+     map[JOY_BUTTON_X]=KEY_5
+    else:
+     map[JOY_BUTTON_DPAD_LEFT]=KEY_G
+     map[JOY_BUTTON_DPAD_UP]=KEY_B
+     map[JOY_BUTTON_DPAD_RIGHT]=KEY_F
+     map[JOY_BUTTON_DPAD_DOWN]=KEY_P
+     map[JOY_BUTTON_LEFT_STICK]=KEY_I
+     map[JOY_BUTTON_RIGHT_STICK]=KEY_M
     if map.has(e.button_index):
      var k=InputEventKey.new()
      k.keycode=map[e.button_index]
@@ -418,7 +432,7 @@ func _layout():
   margin=maxf(margin,safe.position.x*size.x/maxf(1.,DisplayServer.screen_get_size().x)+16.)
  pause_rect=Rect2(Vector2(size.x*.5+173*unit,21*unit),Vector2(70,70)*unit)
  var start=244. if page=="title" else 198.
- if page=="credits":start=562.
+ if page in ["credits","controls"]:start=562.
  var height=minf(69. if mobile else 60.,(652.-start)/maxi(1,rows.size()))
  for i in rows.size():
   var b=rows[i]
@@ -464,6 +478,14 @@ func _draw():
  var rule=Vector2(margin,(196. if page=="title" else 164.)*unit)
  draw_line(rule,rule+Vector2(400.*unit,0),Color("c6995b95"),1.)
  if intro!="":_words(intro,0,225 if page=="title" else 188,19 if mobile else 16,SOFT,false)
+ if page=="controls":
+  var controls=["GAMEPAD","Move / look   ·   Left / right stick","A   Use     X   Strike     B   Roll     Y   Jump","LB   Guard     RB   Run     Start   Pause","D-PAD   /   IN THE WORLD","Left   Watch     Up   Solar     Right   Eat     Down   Heal","Click left   Pack     Click right   Map     Back   Journal","Choices   Left / Up / Right / Down / X   ·   1–5"]
+  if pad<0:
+   controls=["KEYBOARD & MOUSE","WASD   Move     Shift   Run     Space   Jump","Left   Strike     Right   Guard     Middle   Roll","E   Use     1–5   Choose     Esc   Close or pause","ON THE ROAD","G   Watch     B   Solar     F   Eat     P   Heal","I   Pack     M   Map     J   Journal     T   Wait","F5   Save     R   Refuge     H   All controls"]
+   if mobile:controls=["TOUCH","Drag left to walk. Reach the rim to run.","Drag the open right side to turn and aim.","Tap Use near a person, door or object.","IN A FIGHT","Hold Guard. Tap Strike, Roll or Jump.","Use More to eat, heal, rest or save.","Tap a number to choose. Use Back to pause."]
+  for i in controls.size():
+   var header=i in [0,4]
+   _words(controls[i],0,240+i*39,14 if header else 17,GOLD if header else PAPER,false)
  if page=="credits":
   var lines=["WORLD & CHARACTERS","Original Vesper art and animation","ENGINE & LETTERING","Godot 4.8   /   Cormorant Garamond","SURFACES & SOUND","Poly Haven   /   Thimras   /   GboxMikeFozzy","AntumDeluge   /   rubberduck","Full notices in Credits.md and Atmos-Credits.md"]
   for i in lines.size():

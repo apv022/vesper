@@ -68,7 +68,7 @@ On touchscreens use the left stick, drag to look, pinch to zoom, and tap the gol
 | Keyboard | Action |
 | --- | --- |
 | WASD, Shift, Space | Move, run, jump |
-| Left click or L, Esc | Capture or release the pointer |
+| Left click or L, Esc | Capture the pointer, pause or close the open panel |
 | Arrows or right drag with free cursor | Look without capture. Wheel zooms. |
 | Z, Q, X | Strike, guard, roll. Captured mouse uses left, right, middle. |
 | E, 1–5, Esc | Talk, use, choose or leave |
@@ -78,6 +78,8 @@ On touchscreens use the left stick, drag to look, pinch to zoom, and tap the gol
 | B | Ra’s almanac. Wait for either event with 1 or 2, then reopen to craft with 3 or 4. |
 | F3, F8 | Toggle economy lighting or lightning flashes |
 | F5, R | Save or retreat to the last refuge |
+
+On a controller use the sticks to move and look. A interacts, X strikes, B rolls and Y jumps. Hold the left shoulder to guard or the right to run. Start opens pause and its Controls guide. In a dialogue, left, up, right, down and X choose options 1 through 5. Outside dialogue the D-pad opens Watch or Solar and uses food or a draught. Click the sticks for pack and map.
 
 [Title and pause menus](art/playtests/hall/README.md) • New Game opens three slots. Continue resumes the latest valid save. Load Game lets you select a different slot or import the original `court1.cfg` into a free slot. The original stays untouched. On Linux back up the whole `Vesper_Year_of_the_Fox_01` folder under your user data directory. Press Escape during gameplay to open the pause menu. The game autosaves, including when paused by Android. A day lasts twelve active minutes. The four-day fictional calendar includes an eclipse and a summer solstice. After the mirror trial, use these events to forge black glass or brew sun cordial. Both are optional.
 

@@ -36,3 +36,5 @@ XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXX)" godot --headless --path gam
 ### After the flood
 
 [Late ending on simulated touch](touch-flood.jpg) follows a river ruling after the settlement. The Hall harness stages both ending conditions, waits for the player to dismiss the verdict, resumes, saves, returns to title and continues. All 18 checks passed in both headless and 960×540 synthetic touch runs. The separate cubit harness covers the actual investigation choices.
+
+The subsequent controller pass adds a pause guide and two headless checks for opening Watch and selecting its fifth choice with X. The 20-check run used synthetic controller events. The earlier pause screenshots predate the Controls row.

@@ -7,6 +7,7 @@ godot --headless --path game --import
 tests/run.sh hall
 tests/run.sh hall_slots
 tests/run.sh cubit
+tests/run.sh river
 tests/run.sh pathfinder
 tests/run.sh rites
 tests/run.sh roads
@@ -30,7 +31,7 @@ tests/run.sh realm
 - **south** checks eight connected roads. **tide** starts with a royal save state at Saffron Ford and walks the salt case using player movement.
 - **salvage** stages the alternate choices, tests interrupted rescue and a disabled quest contact, selects safe conduct, checks storm damage, evasion and flash suppression, then verifies wages. It directly sets Gale’s health to zero for the council branch.
 - **east** and **west** each stage the royal party at Sleepers and play one escort route. Both exercise a separation and a real save reload. The eastern test fights both toll keepers. The western test pays both.
-- **realm** extends the uninterrupted fresh campaign with the deliveries, the salt case, the eastern escort and four chapters of government through the first petitions. The test inputs know the right answers and ignore reading time. The lost silver, lamp inquiry, training bouts, western escort and alternate judgments are separate checks.
+- **realm** extends the uninterrupted fresh campaign with the deliveries, the salt case, the eastern escort and government through the army settlement and flood judgment. The test inputs know the right answers and ignore reading time. The lost silver, lamp inquiry, training bouts, western escort and alternate judgments are separate checks.
 
 To collect real scene samples in a graphics session, use a separate data directory for each command. The views harness stages characters and camera positions, so its pictures demonstrate rendering independently of the campaign run.
 
@@ -81,7 +82,7 @@ Run `tests/run.sh cups` to play through Sen’s case from a staged post-escort s
 
 ## The reign and civic cases
 
-Use `tests/run.sh` with one suite name. Each movement route drives the configured main scene, skipping text and sprinting between known points. The individual chapter routes start with staged progress. The continuous **realm** run starts at the market with an empty profile. Starting a route with a staged state does not measure the time required to unlock it.
+Use `tests/run.sh` with one suite name. The realm and river routes use Hall.tscn. Other gameplay harnesses enter Vesper.tscn directly, skipping text and sprinting between known points. The individual chapter routes start with staged progress. The **river** case stages an assembly after the settlement and walks the entire investigation. The continuous **realm** run starts at New Game with an empty profile. Starting a route with a staged state does not measure the time required to unlock it.
 
 | Route | Complementary checks |
 | --- | --- |
