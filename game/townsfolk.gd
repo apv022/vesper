@@ -218,7 +218,12 @@ func talk(t):
  if f.job==3:school.invite(f);return true
  if silver.talk(t):return true
  if night.talk(t):return true
- g.story.page(t,f.duty+"   ·   "+WARDS[f.ward]+"\n"+LINES[f.job]+"\n"+g.instruction("G","More → Watch")+"   •   Conduct and restitution")
+ var words=LINES[f.job]
+ if s.has("pilot") and f.ward==0:
+  if f.job==0:words="“I saw the king at the rope. His hands bled like mine.”"
+  if f.job==1:words="“Olin keeps the lamps now. I taught him to trim a wick.”" if s.pilot=="guild" else "“We burn the king’s oil now. I keep the first watch.”"
+  if f.job==4:words="“I struck the toll from the books myself.”" if s.pilot=="guild" else "“Half the levy goes into lamp oil and guards’ boots.”"
+ g.story.page(t,f.duty+"   ·   "+WARDS[f.ward]+"\n"+words+"\n"+g.instruction("G","More → Watch")+"   •   Conduct and restitution")
  return true
 
 func bill():

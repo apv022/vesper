@@ -21,6 +21,7 @@ var boom=0.
 var hit_confirm=0.
 var zoom=3.92
 var shoulder=.46
+var duel_view=0.
 var mantle=preload("res://mantle.gd").new()
 var time=0.
 var cast=[]
@@ -207,14 +208,20 @@ func sound(key,db=-8,loop=false):
  add_child(a);a.play()
 func update_cam(dt=0.):
  var pivot=you.body.position+Vector3.UP*1.52
- var rot=Basis.from_euler(Vector3(tilt,yaw,0))
+ # Frame a close, centered champion over the shoulder. Orbit the boom
+ # and lens together so the existing wall ray still covers the camera.
+ if dt==0.:duel_view=0.
+ var river_view=story.crossing.overlook if story else 0.
+ pivot.y+=1.6*river_view
+ var lens=Vector3(tilt-.18*river_view-.10*duel_view,yaw+.27*duel_view,0.)
+ var rot=Basis.from_euler(lens)
  var want=pivot+rot.z*zoom+rot.x*min(shoulder,zoom*.3)
  var h=get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pivot,want,5))
  var limit=maxf(.14,pivot.distance_to(h.get("position",want))-.21)
  # Retract immediately at obstacles. Ease back out when a doorway clears.
  boom=limit if dt==0 or boom>limit else lerpf(boom,limit,1.-exp(-9.*dt))
  cam.position=pivot.direction_to(want)*boom+pivot
- cam.rotation=Vector3(tilt,yaw,0)
+ cam.rotation=lens
  # The palace and city blocks close the northern sightline. Ease out to
  # the landscape range before a view opens across the water or a gate.
  if low:
@@ -438,8 +445,10 @@ func down(k):return float(Input.is_key_pressed(k))
 func movement():
  if touch_move.length_squared()>.001:return touch_move.rotated(Vector3.UP,yaw)
  return Vector3(down(KEY_D)-down(KEY_A),0,down(KEY_S)-down(KEY_W)).normalized().rotated(Vector3.UP,yaw)
+func roll_cost():
+ return 12 if story.blessing()=="Feather" else 22
 func roll():
- var cost=12 if story.blessing()=="Feather" else 22
+ var cost=roll_cost()
  if you.dodge>=0 or you.energy<cost or you.attack>=0 or not you.body.is_on_floor():return
  buffered_strike=0.
  you.dodge=0.;you.energy-=cost;roll_dir=movement().normalized()
@@ -476,6 +485,8 @@ func can_hit(a,b):
  var d=b.body.position-a.body.position
  if d.length()>2.17 or d.normalized().dot(a.body.basis.z)<.16:return false
  return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a.body.position+Vector3.UP,b.body.position+Vector3.UP,1)).is_empty()
+func guard_cost():
+ return 6 if story.blessing()=="Watch" else 9 if state.get("settlement","")=="crown" else 13
 func contact(f):
  if f==you:
   for other in cast:
@@ -520,7 +531,7 @@ func contact(f):
    sound("bfh1_metal_hit_02");hit_confirm=.15
    society.school.score("Block" if parry else "Touch")
  elif story.hostile(f) and (f.rig.crosses(you) if f.has("duelist") else can_hit(f,you)) and you.dodge<0:
-  var cost=6 if story.blessing()=="Watch" else 9 if state.get("settlement","")=="crown" else 13
+  var cost=guard_cost()
   var blocked=you.guard and you.energy>=cost
   you.pose.impact(you.body.to_local(f.body.position).x,blocked)
   if blocked:
@@ -667,6 +678,7 @@ func focus():
  if target=="Iven • Crimson King" and story.crowned():prompt="E   Iven   ·   King emeritus"
  if target=="Sela" and state.witch==0:prompt="E   Sela   ·   Paid errand"
  if target=="Olin" and state.fare:prompt="E   Use ferry pass"
+ if target=="Olin" and story.crossing.ruling(story):prompt="E   Olin   ·   Decide the toll"
  if target=="Bram" and not state.get("paid",false):prompt="E   Sell Bram a loaf   ·   6 copper"
  if target=="Locked":prompt="Sealed   ·   Seek three rays on the western quay"
  if target=="Locked":target=null
@@ -675,12 +687,43 @@ func focus():
  var windup=-1.
  var threat_notice=""
  var danger=""
+ # Show the soonest damaging blow even if a bystander or recovering
+ # opponent was spawned first. Break ties by distance, never by actor ID.
+ var warning=""
+ var threat=null
+ var closest=33.64
+ var soonest=INF
  for f in cast:
-  if f.hp>0 and p.distance_squared_to(f.body.position)<33.64 and story.hostile(f):
+  if f==you or f.hp<=0:continue
+  var range_sq=p.distance_squared_to(f.body.position)
+  if range_sq>=33.64 or not story.hostile(f):continue
+  var due=INF
+  if f.attack>=0.:
    var cue=f.rig.cue if f.has("duelist") else .43
-   if f.attack>=0 and f.attack<cue:windup=f.attack/float(cue)
-   danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+("Shield up" if f.guard else "Evade!" if windup>=0 else "Recovering" if f.attack>=cue or f.wait>.1 else "Z   Strike    Q   Guard    X   Roll")
-   break
+   if f.attack<cue:
+    due=(cue-f.attack)*f.get("swing_time",1.35)
+   elif f.has("duelist") and f.rig.contact_open():
+    due=0.
+  if due<soonest or (due==soonest and range_sq<closest):
+   threat=f;soonest=due;closest=range_sq
+ if threat!=null:
+  var f=threat
+  var cue=f.rig.cue if f.has("duelist") else .43
+  var action="Z   Strike    Q   Guard    X   Roll"
+  if soonest<INF:
+   windup=minf(1.,f.attack/float(cue))
+   action="Evade!"
+   if f.has("duelist"):
+    warning=f.rig.signature
+    action="Guard or roll" if warning=="HookSweep" else "Sidestep or guard"
+    if you.dodge>=0:action="Rolling"
+    elif you.guard and you.energy>=guard_cost():action="Guard raised"
+    elif you.energy<guard_cost():action="Step away"
+    elif warning=="HookSweep" and you.energy<roll_cost():action="Guard"
+  elif f.guard:action="Shield up"
+  elif f.has("duelist") and f.rig.recovery>0.:action="Staggered"
+  elif f.attack>=cue or f.wait>.1:action="Recovering"
+  danger=("Black Queen" if f.role=="Queen" else f.title)+"   ·   %d   "%int(f.hp)+action
  if society.school.rival!="":danger=society.school.hint()
  if society.armed and danger=="":danger="Residents at risk   ·   "+instruction("G","More → Watch")
  if mobile:
@@ -692,7 +735,7 @@ func focus():
  var event=climate.solar.title()
  if event!="" and ttl<=0 and not target and danger=="":prompt=event+("   ·   Solar" if mobile else "   ·   B   Almanac")
  if hud:
-  var next_hud={"windup":windup,"impact":hit_confirm,"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+yaw,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"touch_target":mobile and target!=null,"prompt":danger if danger!="" else prompt,"message":threat_notice if threat_notice!="" else toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 else story.area(),"hurt":you.hurt}
+  var next_hud={"warning":warning,"windup":windup,"impact":hit_confirm,"hp":you.hp,"energy":you.energy,"sign":state.sight or p.distance_to(ray.position)<7 or state.stage>=5,"direction":wrapf(atan2(delta.x,-delta.z)+cam.rotation.y,-PI,PI),"distance":roundi(delta.length()),"goal":g[0],"touch_target":mobile and target!=null,"prompt":danger if danger!="" else prompt,"message":threat_notice if threat_notice!="" else toast if ttl>0 else ("Three rays in the shadow   ·   A sign from Ra" if p.distance_to(ray.position)<6 and not state.sight else ""),"panel":panel,"area":"Year of the Fox" if time<3.25 and not state.has("river_order") else story.area(),"hurt":you.hurt}
   if hud.state!=next_hud:
    hud.state=next_hud
    hud.queue_redraw()
@@ -710,8 +753,17 @@ func _physics_process(dt):
  toad.position=Vector3(16.43,.036+.23*sin(PI*leap),7.4+.62*cos((floor(time/3.)+smoothstep(0.,1.,leap))*PI))
  toad.rotation.y=PI if int(time/3)%2==0 else 0.
  var fight=false
+ var framing=0.
  for f in cast:
-  if f.hp>0 and f.body.position.distance_squared_to(you.body.position)<39 and story.hostile(f):fight=true;break
+  if fight and not f.has("duelist"):continue
+  if f.hp<=0 or f.body.position.distance_squared_to(you.body.position)>=39 or not story.hostile(f):continue
+  fight=true
+  if f.has("duelist"):
+   var offset=f.body.position-you.body.position
+   var facing=offset.normalized().dot(Vector3.FORWARD.rotated(Vector3.UP,yaw))
+   framing=maxf(framing,smoothstep(.48,.97,facing)*(1.-smoothstep(2.4,5.,offset.length())))
+ duel_view=lerpf(duel_view,framing,1.-exp(-5.*dt))
+ if duel_view<.0001:duel_view=0.
  shoulder=lerpf(shoulder,1.12 if fight or (target!=null and story.people.has(target)) else .46,1-exp(-7*dt))
  story.combat_near=fight;story.tick(dt);update_cam(dt);focus()
  if int(time/12)>int((time-dt)/12):write_save()

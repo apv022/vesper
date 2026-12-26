@@ -15,6 +15,7 @@ var convoy=preload("res://returning.gd").new()
 var reign=preload("res://reign.gd").new()
 var vigil=preload("res://vigil.gd").new()
 var embers=preload("res://embers.gd").new()
+var crossing=preload("res://jackal/crossing.gd").new()
 var cubit=preload("res://cubit.gd").new()
 var muster=preload("res://muster.gd").new()
 var book=preload("res://chronicle.gd").new()
@@ -254,10 +255,11 @@ func focus_at(p,current,r):
   var reach=2.55 if tag in ["Draw the sun","Palace doors"] else 2.03
   if d<reach and (current==null or d<r):
    current=tag;r=d
- return current
+ return crossing.focus(self,p,current,r)
 
 
 func use(t):
+ if crossing.use(self,t):return true
  if cubit.use(self,t):return true
  if muster.use(t):return true
  if embers.use(t):return true
@@ -409,6 +411,7 @@ func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
  if book.choice(k):return true
+ if crossing.choice(self,k):return true
  if cubit.choice(self,k):return true
  if muster.choice(k):return true
  if embers.choice(k):return true
@@ -469,6 +472,7 @@ func muster_locator():
  return [muster.CHAIR,points[muster.CHAIR]]
 func goal():
  if muster.active():return muster.goal()
+ if crossing.open(s) and pos.x<250:return crossing.goal(self)
  if cubit.open(s) and pos.x<250:return cubit.goal(self)
  if s.muster==8 and pos.x<250:return muster_locator()
  if embers.active():return embers.goal()
@@ -527,6 +531,7 @@ func journal():
  if markets.tracking():
   page("The winter light",markets.journal()+"\nCarry the parcel to the striped stall.\n"+g.instruction("I   Open your pack after closing to change the compass.","Use Pack to change the compass."))
   return
+ if crossing.open(s):crossing.journal(self);return
  if cubit.open(s):cubit.journal(self);return
  if muster.active():muster.journal();return
  if embers.active():embers.journal();return
@@ -556,6 +561,7 @@ func wait_hours():
  g.climate.set_conditions(fmod(g.climate.hour+6.,24.),g.climate.weather)
  g.say(clock_text());g.write_save()
 func tick(dt):
+ crossing.tick(self,dt)
  brine.tick(dt)
  convoy.tick(dt)
  reign.tick(dt)

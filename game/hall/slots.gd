@@ -23,6 +23,8 @@ static func valid(c: ConfigFile) -> bool:
  var s = c.get_value("game","state")
  if not s is Dictionary:return false
  if s.get("cubit",0) not in [0,1,3,5,7,15] or not s.get("cubit",0) is int:return false
+ if s.has("beacon") and (not s.has("river_order") or not s.beacon is int or s.beacon<1 or s.beacon>4):return false
+ if s.has("pilot") and (s.get("beacon")!=4 or s.pilot not in ["crown","guild"]):return false
  if s.has("river_order") and (s.river_order not in ["cutters","crossing"] or s.get("cubit",0)!=15):return false
  for key in ["stage","coins","witch","bread"]:
   if not s.get(key) is int:return false

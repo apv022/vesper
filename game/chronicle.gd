@@ -52,6 +52,7 @@ func archive():
  if s.trial!="":record.append("Iven   ·   "+("Trial" if s.trial=="trial" else "Field work"))
  if s.constitution!="":record.append("The law   ·   "+("Assembly" if s.constitution=="assembly" else "Royal seal"))
  if s.has("river_order"):record.append("Flood boats   ·   "+("Reed cutters" if s.river_order=="cutters" else "Public crossing"))
+ if s.has("pilot"):record.append("The Jackal Light   ·   "+("Pilot guild" if s.pilot=="guild" else "Royal watch"))
  if record.is_empty():record.append("Iven’s hand is on every law in the city. Yours is on none.")
  c.page("The record of the crown","\n".join(record))
 func notes():

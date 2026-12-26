@@ -123,7 +123,7 @@ func _layout():
   elif g.menu in ["brew","solar"]:count=4
   elif g.menu=="trial":count=2 if g.state.secret and g.state.ledger else 1
   elif g.menu=="watch":count=3+int(g.state.oil<5)+int(g.state.mint<7)
-  elif g.menu in ["river","trace","minttip","mintlaw","oil","lamps","school","claim","fleet","saltlaw","asylum","tribute","supply","annul","badge","rolls","edda","millvote","weirvote","bayvote","parley","veterans","judgment","constitution"]:count=2
+  elif g.menu in ["watchfire","pilot","river","trace","minttip","mintlaw","oil","lamps","school","claim","fleet","saltlaw","asylum","tribute","supply","annul","badge","rolls","edda","millvote","weirvote","bayvote","parley","veterans","judgment","constitution"]:count=2
   elif g.menu in ["measure","chronicle","notes","balance","animal","number","tune","shutter","flags","assay","imprint","drums"]:count=3
   elif g.menu in ["names","prayer","hearing","sluice","negative","verdict","delivery","both"]:count=2
   elif g.menu in ["fare","smith","dispatch","dress"]:count=1
@@ -159,6 +159,7 @@ func _prompt_rect() -> Rect2:
 func _prompt_text() -> String:
  var target=str(g.target)
  if target=="Bram" and not g.state.get("paid",false):return "Sell a loaf to Bram   ·   6 copper"
+ if target=="Olin" and g.story.crossing.ruling(g.story):return "Olin   ·   Decide the toll"
  if target=="Olin" and g.state.fare:return "Use ferry pass"
  if target=="Sela" and g.state.witch==0:return "Sela   ·   Paid errand"
  if target=="Iven • Crimson King" and g.story.crowned():return "Iven   ·   King emeritus"

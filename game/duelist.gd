@@ -43,8 +43,11 @@ func swing(f,prev,dt):
  tip=tr*Vector3(0,0,reach)
  if prev==0.:old_tip=tip
 
+func contact_open():
+ return not spent and phase>=cue and phase<=cue+.095
+
 func crosses(target):
- if spent or phase<cue or phase>cue+.095:return false
+ if not contact_open():return false
  var at=target.body.position
  var feet=at+Vector3.UP*.32
  var head=at+Vector3.UP*1.45

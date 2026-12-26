@@ -151,6 +151,29 @@ func _window(text: String, view: Vector2) -> void:
 	for j in range(1,lines.size()):
 		_label(lines[j],Vector2(c.x,top+73+row*j),23,PAPER,w-70,0)
 
+# The moving tips meet on the first possible contact. Hold them there until
+# the sweep is spent or misses. No blink, full-screen pulse or color-only cue.
+func _weapon_warning(p: Vector2, progress: float, hook: bool) -> void:
+	_plate(Rect2(p-Vector2(127,26),Vector2(254,52)))
+	_label("Hook sweep" if hook else "Spear thrust",p+Vector2(12,-5),22,PAPER,164,0)
+	var h:=p+Vector2(-69,-6)
+	if hook:
+		draw_arc(h,9,-1.0,3.9,20,GOLD,2.6,true)
+		_stroke(h+Vector2(5,-8),h+Vector2(-5,2),PALE,2.5)
+		_lozenge(h+Vector2(-5,2),3,3,PALE)
+	else:
+		_stroke(h+Vector2(-9,9),h+Vector2(6,-6),GOLD,3)
+		_poly([h+Vector2(10,-10),h+Vector2(6,1),h+Vector2(-1,-6)],PALE)
+		_stroke(h+Vector2(-7,0),h+Vector2(0,7),GOLD,2)
+	var center:=p+Vector2(0,13)
+	_lozenge(center,4,6,PAPER)
+	for side in [-1,1]:
+		var d:=Vector2(side,0)
+		var marker:=center+d*(108.-102.*progress)
+		_stroke(center+d*6,center+d*110,BRONZE,2)
+		_stroke(center+d*110,marker,GOLD,4)
+		_poly([marker-d*3,marker+d*5+Vector2.UP*6,marker+d*5+Vector2.DOWN*6],PALE)
+
 func _draw() -> void:
 	var view := get_viewport_rect().size
 	var c := view*.5
@@ -165,7 +188,10 @@ func _draw() -> void:
 	if panel.is_empty():
 		var progress := float(state.get("windup",-1))
 		var impact := float(state.get("impact",0))
-		if progress >= 0:
+		var warning:=str(state.get("warning",""))
+		if progress>=0 and not warning.is_empty():
+			_weapon_warning(Vector2(c.x,view.y*.71),progress,warning=="HookSweep")
+		elif progress >= 0:
 			var p := Vector2(c.x,view.y*.71)
 			draw_rect(Rect2(p-Vector2(83,5),Vector2(166,10)),INK)
 			draw_rect(Rect2(p-Vector2(80,2),Vector2(160*progress,4)),GOLD)

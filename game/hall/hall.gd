@@ -1,5 +1,6 @@
 extends Control
 ## This layer owns the lifetime of a single vanilla Vesper campaign.
+const Card = preload("journey_card.gd")
 const Slots = preload("slots.gd")
 const BOOK = preload("res://Book.ttf")
 const PREFS = "user://hall-settings.cfg"
@@ -40,6 +41,27 @@ var finger = -1
 var margin = 0.
 var unit = 1.
 var pause_rect:Rect2
+var cards={}
+var preview={}
+var stick=0
+var had_hud=false
+var had_touch=false
+var touch_focus=-1
+var view_id=-1
+var replaced_hash=""
+var last_saved=""
+const HINTS={
+ "New Game":"Begin a new journey in Rose Market.",
+ "Continue":"Return to your last journey.",
+ "Load Game":"Choose a journey from your saved slots.",
+ "Settings":"Adjust graphics, sound and controls.",
+ "Credits":"Meet the makers of Vesper.",
+ "Quit":"Close Vesper and return to desktop.",
+ "Resume":"Return to the road.",
+ "Save Game":"Keep your progress in this slot.",
+ "Controls":"Review movement, combat and shortcuts.",
+ "Return to title":"Save your progress before leaving."
+}
 
 func _ready():
  get_tree().auto_accept_quit = false
@@ -90,6 +112,7 @@ func _cycle(i:int,step:int=1):
  if prefs.save(PREFS)!=OK:notice="Could not keep settings on disk."
  _apply()
  rows[i].text=_option(i)
+ rows[i].accessibility_name=rows[i].text
  queue_redraw()
 
 func _option(i:int)->String:
@@ -99,6 +122,7 @@ func _option(i:int)->String:
 func _row(text:String,fn:Callable,enabled=true):
  var b=Button.new()
  b.text=text
+ b.accessibility_name=text
  b.alignment=HORIZONTAL_ALIGNMENT_LEFT
  b.focus_mode=Control.FOCUS_ALL
  b.disabled=not enabled
@@ -121,7 +145,9 @@ func _row(text:String,fn:Callable,enabled=true):
  b.pressed.connect(fn)
 
 func _mark(i:int):
+ if i!=selected and page=="load":notice=""
  selected=i
+ _preview()
  queue_redraw()
 
 func _select(i:int):
@@ -134,20 +160,42 @@ func _move(step:int):
    _select(i)
    return
 
+func _card(id:int):
+ if not cards.has(id):cards[id]=Card.read(id)
+ return cards[id]
+
 func _summary(id:int)->String:
- var c=Slots.read(id)
+ var card=_card(id)
  var lead="Original" if id==0 else "Slot %d"%id
- if not c:return lead+"   ·   "+("Unreadable" if FileAccess.file_exists(Slots.path(id)) else "Empty")
- var s=c.get_value("game","state")
- var where="Heliopolis" if s.get("realm","")=="Heliopolis" else "Stage "+str(s.stage+1)
- var when=Time.get_date_string_from_unix_time(FileAccess.get_modified_time(Slots.path(id)))
- return lead+"   ·   "+where+"   ·   "+when
+ if card.is_empty():return lead+"   ·   "+("Unreadable" if FileAccess.file_exists(Slots.path(id)) else "Empty")
+ return lead+"   ·   "+card.journey
+
+func _preview():
+ preview={}
+ view_id=-1
+ if page in ["title","pause"] and rows.size()>selected:
+  intro=HINTS.get(rows[selected].text,"")
+ if page=="title":
+  if latest>=0:view_id=latest
+  elif FileAccess.file_exists(Slots.LEGACY):intro="Original save unreadable. File preserved."
+ if page in ["new","load","import"] and selected<rows.size()-1:view_id=(selected+1)%4
+ if page=="overwrite":view_id=destination
+ if view_id>=0:preview=_card(view_id)
+ if page in ["pause","return","discard","ending"] and game:
+  preview=Card.describe(game.state,game.you.body.position,game.you.hp,archive.slot,game.goal()[0])
+ for i in rows.size():
+  var b=rows[i]
+  b.accessibility_description=HINTS.get(b.text,"")
+  if not preview.is_empty() and (i==selected and page in ["new","load","import"] or i==0 and page in ["pause","title","ending","overwrite"]):
+   b.accessibility_description="%s. %s. %s. %s. %s."%[preview.slot,preview.target,preview.time,preview.facts,preview.stamp]
 
 func show_page(next:String,msg=""):
  for row in rows:
   remove_child(row)
   row.queue_free()
  rows.clear()
+ cards.clear()
+ touch_focus=-1
  selected=0
  pressed=-1
  finger=-1
@@ -162,9 +210,6 @@ func show_page(next:String,msg=""):
    latest=Slots.newest()
    if latest>=0:
     _row("Continue",_load.bind(latest))
-    intro=_summary(latest)
-   elif FileAccess.file_exists(Slots.LEGACY):
-    intro="Original save unreadable. File preserved."
    _row("New Game",show_page.bind("new"))
    _row("Load Game",show_page.bind("load"))
    _row("Settings",show_page.bind("settings"))
@@ -175,9 +220,9 @@ func show_page(next:String,msg=""):
    intro={"new":"Choose where to keep your journey.","import":"Choose a slot. The original stays untouched.","load":"Choose a journey to resume."}[page]
    for id in [1,2,3]:
     var empty=not FileAccess.file_exists(Slots.path(id))
-    _row(_summary(id),_slot.bind(id),page!="load" if empty else Slots.read(id)!=null)
+    _row(_summary(id),_slot.bind(id),page!="load" if empty else not _card(id).is_empty())
    if page=="load" and FileAccess.file_exists(Slots.LEGACY):
-    _row(_summary(0),_load.bind(0),Slots.read(0)!=null)
+    _row(_summary(0),_load.bind(0),not _card(0).is_empty())
    _row("Back",_back)
   "overwrite","quit","return","discard":
    title={"overwrite":"Replace save?","quit":"Leave Vesper?","return":"Return to title?","discard":"Leave unsaved?"}[page]
@@ -189,7 +234,7 @@ func show_page(next:String,msg=""):
    if page=="discard":_row("Leave without saving",_close)
   "pause","ending":
    title="Journey paused" if page=="pause" else "The Crimson King"
-   intro="Slot %d   ·   %s"%[archive.slot,game.story.area() if game.story.area()!="" else "Stage "+str(game.state.stage+1)] if page=="pause" else "The crown is yours. Your reign begins."
+   if page=="ending":intro="The crown is yours. Your reign begins."
    if page=="ending" and finished==2:
     title="After the flood"
     intro="Two boats return to the reeds. The court stays open." if game.state.river_order=="cutters" else "A clinic crosses the river. The court stays open."
@@ -220,6 +265,8 @@ func show_page(next:String,msg=""):
  if rows.size():
   _select(0)
   if rows[0].disabled:_move(1)
+ _preview()
+ queue_redraw()
 
 func _quit():
  # Leave the mixer running briefly to release the looping wind playback.
@@ -230,6 +277,7 @@ func _quit():
  get_tree().quit()
 
 func _confirm(action):
+ if action=="overwrite":replaced_hash=FileAccess.get_sha256(Slots.path(destination))
  previous=page
  show_page(action)
 
@@ -255,6 +303,9 @@ func _load(id:int):
 
 func _launch(id:int,source:int):
  if opening or game:return
+ if page=="overwrite" and (replaced_hash.is_empty() or FileAccess.get_sha256(Slots.path(id))!=replaced_hash):
+  show_page(previous,"Save changed. Review the slot again.")
+  return
  if not archive.prepare(id,source):
   show_page("title","Save unavailable. No files changed.")
   return
@@ -292,8 +343,14 @@ func _complete():
 
 func _pause(mode="pause",msg=""):
  if not game or opening:return
+ last_saved=Card.stamp(archive.slot)
  captured=Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
- if game.touch_ui:game.touch_ui._reset()
+ had_hud=game.hud!=null and game.hud.visible
+ had_touch=game.touch_ui!=null and game.touch_ui.visible
+ if game.hud:game.hud.hide()
+ if game.touch_ui:
+  game.touch_ui._reset()
+  game.touch_ui.hide()
  game.touch_guard=false
  game.touch_run=false
  game.touch_move=Vector3.ZERO
@@ -301,12 +358,18 @@ func _pause(mode="pause",msg=""):
  show_page(mode,msg)
 
 func _resume():
+ if get_tree().paused:
+  if game.hud:game.hud.visible=had_hud
+  if game.touch_ui:game.touch_ui.visible=had_touch
  show_page("play")
  get_tree().paused=false
  if captured:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func _save():
- notice="Saved in slot %d."%archive.slot if game.write_save() else "Could not save. Return to safe ground."
+ if game.write_save():
+  notice="Saved in slot %d."%archive.slot
+  last_saved=Card.stamp(archive.slot)
+ else:notice="Could not save. Last save preserved."
  queue_redraw()
 
 func _return():
@@ -325,7 +388,10 @@ func _back():
  match page:
   "play":_pause()
   "pause","ending":_resume()
-  "quit","overwrite","return","discard":show_page(previous)
+  "overwrite":
+   show_page(previous)
+   _select(destination-1)
+  "quit","return","discard":show_page(previous)
   "controls","settings","credits":show_page("pause" if game else "title")
   "title":
    if not OS.has_feature("web"):_confirm("quit")
@@ -349,9 +415,16 @@ func _input(e):
  if opening:
   get_viewport().set_input_as_handled()
   return
- if e is InputEventJoypadButton or e is InputEventJoypadMotion:pad=e.device
+ if e is InputEventJoypadMotion and absf(e.axis_value)<.22:
+  if e.axis==JOY_AXIS_LEFT_Y:stick=0
+  return
+ if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+  if pad!=e.device:queue_redraw()
+  pad=e.device
  if pad>=0 and (e is InputEventKey or e is InputEventMouseButton or e is InputEventScreenTouch):
   pad=-1
+  stick=0
+  queue_redraw()
   if game:
    game.touch_move=Vector3.ZERO
    game.touch_run=false
@@ -381,6 +454,12 @@ func _input(e):
   else:return
   get_viewport().set_input_as_handled()
   return
+ if e is InputEventJoypadMotion:
+  if e.axis==JOY_AXIS_LEFT_Y and absf(e.axis_value)>.62 and stick==0:
+   stick=signi(roundi(e.axis_value))
+   _move(stick)
+  get_viewport().set_input_as_handled()
+  return
  if e is InputEventMouseButton and e.device==-1:
   get_viewport().set_input_as_handled()
   return
@@ -389,6 +468,7 @@ func _input(e):
   if e.pressed:
    if finger!=-1:return
    finger=e.index
+   touch_focus=selected
    for i in rows.size():
     if rows[i].get_rect().has_point(e.position) and not rows[i].disabled:
      pressed=i
@@ -398,7 +478,10 @@ func _input(e):
    finger=-1
    pressed=-1
    if target>=0 and not e.canceled and rows[target].get_rect().has_point(e.position):
-    rows[target].pressed.emit()
+    if page=="load" and target!=touch_focus and target<rows.size()-1:
+     notice="Tap this slot again to resume."
+     queue_redraw()
+    else:rows[target].pressed.emit()
   return
  var button=e.button_index if e is InputEventJoypadButton and e.pressed else -1
  if e.is_action_pressed("ui_cancel") or button in [JOY_BUTTON_START,JOY_BUTTON_B]:
@@ -444,7 +527,7 @@ func _layout():
  var height=minf(69. if mobile else 60.,(652.-start)/maxi(1,rows.size()))
  for i in rows.size():
   var b=rows[i]
-  b.add_theme_font_size_override("font_size",roundi((28. if page in ["settings","new","load","import"] else 32.)*unit))
+  b.add_theme_font_size_override("font_size",roundi((29. if page in ["settings","new","load","import"] else 33.)*unit))
   b.position=Vector2(margin,(start+i*height)*unit)
   b.size=Vector2(426.,height-2)*unit
  queue_redraw()
@@ -486,6 +569,7 @@ func _draw():
  var rule=Vector2(margin,(196. if page=="title" else 164.)*unit)
  draw_line(rule,rule+Vector2(400.*unit,0),Color("c6995b95"),1.)
  if intro!="":_words(intro,0,225 if page=="title" else 188,19 if mobile else 16,SOFT,false)
+ if not preview.is_empty():_draw_card()
  if page=="controls":
   var controls=["GAMEPAD","Move / look   ·   Left / right stick","A   Use     X   Strike     B   Roll     Y   Jump","LB   Guard     RB   Run     Start   Pause","D-PAD   /   IN THE WORLD","Left   Watch     Up   Solar     Right   Eat     Down   Heal","Click left   Pack     Click right   Map     Back   Journal","Choices   Left / Up / Right / Down / X   ·   1–5"]
   if pad<0:
@@ -507,12 +591,49 @@ func _draw():
    var p=Vector2(rect.position.x+15.*unit,rect.get_center().y)
    draw_colored_polygon(PackedVector2Array([p+Vector2(-4,-6),p+Vector2(3,0),p+Vector2(-4,6)]),GOLD)
   else:draw_line(rect.end-Vector2(rect.size.x,0),rect.end,Color("c89a5e24"))
- var hint="Tap to choose" if mobile else "↑ ↓   Navigate      Enter   Select      Esc   Back"
- if pad>=0:hint="D-pad   Navigate      A   Select      B   Back"
+ var hint=("Tap a slot to preview or resume" if page=="load" else "Tap to choose") if mobile else "↑ ↓   Navigate      Enter   Select      Esc   Back"
+ if pad>=0:hint="Stick or D-pad   Move      A   Select      B   Back"
  if page=="loading":hint="Loading the campaign…"
  _words(notice if notice!="" else hint,0,685,19 if mobile else 16,GOLD if notice!="" else SOFT,false)
  if choices[5]:
   for i in 29:
    var x=size.x*(.42+.57*fposmod(i*.618+.014*sin(i+clock*.8),1.))
    var y=size.y*fposmod(i*.37-clock*.026,1.)
-   draw_circle(Vector2(x,y),(1.+sin(i*.5)*.6)*unit,Color(1.,.67,.3,.4+.27*sin(clock+i)))
+   if preview.is_empty() or y<365.*unit:draw_circle(Vector2(x,y),(1.+sin(i*.5)*.6)*unit,Color(1.,.67,.3,.4+.27*sin(clock+i)))
+
+func _draw_card():
+ var x=size.x-2.*margin-486.*unit
+ var left=maxf(456.,x/unit)
+ var base=Vector2(margin+left*unit,386.*unit)
+ var width=minf(486.,(size.x-base.x-20.)/unit)
+ var height=246.
+ var bg=Rect2(base,Vector2(width,height)*unit)
+ draw_rect(bg.grow(5.*unit),Color("060b1355"))
+ draw_rect(bg,Color("09101af2"))
+ draw_rect(bg,Color("b38c579c"),false,maxf(1.,unit))
+ for side in [0.,1.]:
+  var pt=base+Vector2(width*side,0)*unit
+  draw_line(pt,pt+Vector2((1.-side*2.)*42.,0.)*unit,GOLD,2.*unit,true)
+  draw_line(pt,pt+Vector2(0.,19.)*unit,GOLD,2.*unit,true)
+ var center=base+Vector2(40.,42.)*unit
+ draw_arc(center,17.*unit,0,TAU,48,Color("d8b474bd"),1.,true)
+ for i in 8:
+  var d=Vector2.from_angle(i*PI/4.)
+  draw_line(center+d*14.*unit,center+d*21.*unit,GOLD,unit,true)
+ var needle=Vector2(.45,-.89)
+ for side in [-1.,1.]:
+  var p=needle.orthogonal()*5.*unit
+  draw_colored_polygon(PackedVector2Array([center-p,center+needle*side*23.*unit,center+p,center+needle*side*3.*unit]),GOLD if side>0 else Color("ac4c34"))
+ var tag="CURRENT GOAL" if game else "SAVED JOURNEY"
+ if page=="overwrite":tag="TO BE REPLACED"
+ _words(tag+"    /    "+preview.slot.to_upper(),left+76.,434.,18 if mobile else 16,GOLD,false)
+ var heading:String=preview.target
+ var point=45
+ while point>19 and BOOK.get_string_size(heading,HORIZONTAL_ALIGNMENT_LEFT,-1,roundi(point*unit)).x>(width-45.)*unit:point-=1
+ draw_string(BOOK,base+Vector2(23.,106.)*unit,heading,HORIZONTAL_ALIGNMENT_LEFT,(width-45.)*unit,roundi(point*unit),PAPER)
+ var sub=preview.journey+("   /   "+preview.time if preview.time!="" else "")
+ _words(sub,left+25.,525.,19 if mobile else 17,SOFT,false)
+ draw_line(base+Vector2(24.,158.)*unit,base+Vector2(width-24.,158.)*unit,Color("b38c5788"),unit)
+ draw_string(ThemeDB.fallback_font,base+Vector2(25.,192.)*unit,preview.facts,HORIZONTAL_ALIGNMENT_LEFT,(width-45.)*unit,roundi((21 if mobile else 19)*unit),PAPER)
+ var footer=preview.stamp if not game else last_saved
+ _words(footer,left+25.,609.,18 if mobile else 16,SOFT,false)

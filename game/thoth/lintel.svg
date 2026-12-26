@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="128" viewBox="0 0 640 128">
+<rect width="640" height="128" fill="#152d48"/>
+<g stroke="#ecc67d" stroke-width="3" stroke-linejoin="round">
+ <path fill="none" d="M10 7h620v114H10Z"/>
+ <g id="wing">
+  <path d="M306 48Q276 12 226 26T22 16Q94 95 228 110Q264 117 306 71Z" fill="#22968e"/>
+  <path fill="none" d="M66 40l-26-9m43 13L52 44m53 4-31 9m52-8L94 67m52-19-31 29m50-29-27 38m48-38-26 46m48-49-25 55m46-58-22 62m44-63-20 68m35-60-15 55"/>
+  <path d="M299 52Q266 19 222 32Q127 57 22 16Q97 78 222 59Q250 52 284 77Z" fill="#ad4930"/>
+  <path fill="none" d="M253 59l-3-27m-14 26-5-27m-12 29-7-25m-10 27-9-21m-10 22-8-20m-9 20-9-19m-9 19-11-20m-7 18-15-19m-5 15L93 39"/>
+ </g>
+ <use xlink:href="#wing" transform="translate(640 0) scale(-1 1)"/>
+ <circle cx="320" cy="64" r="51" fill="#21686e"/>
+ <circle cx="320" cy="64" r="45" fill="#a34122" stroke-width="5"/>
+ <circle cx="320" cy="64" r="38" fill="#ee8937"/>
+</g>
+</svg>

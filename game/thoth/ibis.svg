@@ -1,0 +1,29 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#162f46"/>
+<g stroke="#f6c475" fill="none">
+ <rect x="12" y="12" width="488" height="488" stroke-width="5"/>
+ <rect x="29" y="29" width="454" height="454" stroke-width="3"/>
+ <circle cx="256" cy="254" r="195" stroke-width="5"/>
+ <circle cx="256" cy="254" r="180" fill="#20958d" stroke-width="15" stroke-dasharray="2 9"/>
+ <circle cx="256" cy="254" r="166" stroke-width="3"/>
+ <circle cx="256" cy="254" r="150" fill="#efbd76" stroke="#af492a" stroke-width="19"/>
+ <path d="M256 49v27m0 356v27M50 254h27m357 0h27" stroke-width="8"/>
+</g>
+<g fill="#61c0b7" stroke="#e9ab56" stroke-width="3">
+ <path id="lotus" d="M46 46q30 0 53 10l-22 3 19 37-37-19-3 22Z"/>
+ <use xlink:href="#lotus" transform="rotate(90 256 256)"/>
+ <use xlink:href="#lotus" transform="rotate(180 256 256)"/>
+ <use xlink:href="#lotus" transform="rotate(270 256 256)"/>
+</g>
+<g stroke="#142738" stroke-width="5" stroke-linejoin="round" fill="#172636">
+ <path d="M249 283l11 71h-38l34-6-22-70m43 3 22 73h-31l26-5-31-66"/>
+ <path fill="#fceac2" d="M202 182c29 32-44 92 27 123 54 23 73-19 141-7-25-64-83-89-148-66 6-23 14-40-2-59Z"/>
+ <path d="M220 240q46-16 86-3 37 12 76 77l-22-12 7 17-31-19 1 11-46-21Z"/>
+ <path fill="#fff5dc" d="M216 246q54-42 134 30l-37-6 24 14-41-6 16 12-39-7 8 9q-50-6-65-46Z"/>
+ <path d="M227 202c-7-76-95-24-90 53q11-57 49-65 15 3 19 20Z"/>
+ <circle cx="204" cy="178" r="5" stroke="#f9da90"/>
+ <path fill="#fff7ce" d="M262 155q31 45 71-1c-3 47-68 51-71 1Z"/>
+ <circle cx="298" cy="148" r="26" fill="#fff7ce"/>
+ <path d="M169 357h174m-156 11h139"/>
+</g>
+</svg>

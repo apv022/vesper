@@ -437,6 +437,78 @@ func chamber(i):
   lancet(j,1.72,0,1.48,3,"hDay")
  at(x,3.65,PI)
  banner(0,3.34,0,2.51,3.09,"hBlue" if i==0 else "hVelvet")
+# The ibis appears again above the writing table, aligned with the entry.
+func mural(x,y,z,w,lintel=false):
+ var face=MeshInstance3D.new()
+ face.mesh=QuadMesh.new()
+ face.mesh.size=Vector2(w,w*.2 if lintel else w)
+ face.material_override=c.mats.ibis
+ if lintel:
+  face.material_override=c.mats.ibis.duplicate()
+  face.material_override.set_shader_parameter("paint",preload("res://thoth/lintel.svg"))
+ face.transform=frame*Transform3D(Basis.IDENTITY,Vector3(x,y,z))
+ face.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ face.visibility_range_end=55.
+ add_child(face)
+
+func archive():
+ var pigment=ShaderMaterial.new()
+ pigment.shader=preload("res://thoth/fresco.gdshader")
+ pigment.set_shader_parameter("paint",preload("res://thoth/ibis.svg"))
+ pigment.set_shader_parameter("lime",preload("res://rose/lime.jpg"))
+ pigment.set_shader_parameter("relief",preload("res://rose/lime_nr.jpg"))
+ c.mats.ibis=pigment
+ c.shapes.papyrus=preload("res://thoth/column.gd").turn()
+ c.paint("faience","ffffff","rough_plaster_03",2.1)
+ c.mats.faience.vertex_color_use_as_albedo=true
+ c.paint("reedLight","98d5ed","",1,.45)
+ box(0,2.65,-6.50,4.36,4.28,.31,"hBlue")
+ mural(0,2.65,-6.327,4.12)
+ for k in [-1,1]:
+  box(0,2.64+k*2.13,-6.32,4.82,.15,.27,"hBrass")
+  c.put("papyrus",pt(k*2.34,0,-6.49),Vector3(1,5,1),"faience")
+  box(k*2.34,5,-6.49,.77,.29,.77,"hIvory")
+  for z in [-4.5,-1.5,1.5,4.5]:
+   # Recessed stone screens, high enough for the clerks to work below.
+   box(k*6.61,2.87,z,.12,2.48,1.82,"hBlue")
+   for j in range(-2,3):
+    box(k*6.52,2.87,z+j*.334,.08,2.17,.226,"reedLight")
+   for y in [1.65,4.08]:
+    box(k*6.48,y,z,.34,.19,1.99,"hIvory")
+    box(k*6.285,y,z,.065,.076,2.02,"hBrass")
+  for z in [-3,0,3]:
+   c.put("papyrus",pt(k*6.56,0,z),Vector3(1,5,1),"faience")
+  for z in [-1.89,-6.26]:
+   var x=k*(4.73 if z>-3 else 4.63)
+   var w=3.20 if z>-3 else 4.03
+   box(x,3.12,z+.23,w,.21,.67,"sea")
+   box(x,3.26,z+.23,w+.13,.09,.78,"hBrass")
+  # Catalogued bundles of rolled records at the scribe's station.
+  for j in 5:
+   c.post(pt(4.64*k+.86,.996+.102*(j/3),3.4+.114*(j%3-1)+.054*(j/3)),.056,.56,"hIvory",1.,12,Vector3(0,0,PI/2))
+ # Painted spread wings above the return door.
+ box(0,3.57,6.48,5.24,1.13,.25,"sea")
+ for k in [-1,1]:
+  box(0,3.57+k*.55,6.33,5.47,.11,.31,"hBrass")
+  box(k*1.21,1.52,6.617,.28,3.04,.285,"hIvory")
+  box(k*1.21,1.52,6.46,.091,3.04,.052,"sea")
+ frame.basis=Basis(Vector3.UP,PI)
+ mural(0,3.57,-6.337,5.19,true)
+ frame.basis=Basis.IDENTITY
+ # Use the same two light slots as the old chandelier and rose window.
+ lamp(-1.28,2.11,-1.7,8.8,3.5,"ffae59")
+ lamp(2.78,3.24,-3.42,7.1,3.85,"75caff")
+
+func archive_porch():
+ at(-120,130,PI)
+ # Sheath the two existing canopy posts, retaining their collision.
+ for k in [-1,1]:
+  c.put("papyrus",pt(k*1.82,0,1.72),Vector3(.63,3.1,.63),"faience")
+  box(k*1.82,3.05,1.72,.56,.16,.52,"hBrass")
+ box(0,5.43,.36,2.09,2.1,.83,"hBlue")
+ mural(0,5.43,.788,2.)
+ for y in [4.37,6.49]:box(0,y,.69,2.31,.12,.35,"hBrass")
+
 func village(i):
  var x=400+50*i
  at(x,0)
@@ -451,21 +523,22 @@ func village(i):
    box(k*6.74,y,0,.19,.146,14,"beam")
    box(0,y,k*6.74,14,.146,.19,"beam")
   for z in range(-6,7,3):
-   box(k*6.56,2.61,z,.33,5.22,.32,"beam")
+   if i!=1 or absi(z)==6:box(k*6.56,2.61,z,.33,5.22,.32,"beam")
    beam(Vector3(k*6.55,3.46,z),Vector3(k*4.76,5.06,z),.22,.28,"beam")
  for z in range(-6,7,3):box(0,5.11,z,13.9,.27,.33,"oak")
  for j in range(-6,7,2):box(j,5.04,0,.135,.13,13.8,"beam")
- at(x,6.67,PI)
+ # Keep the archive door planks beyond the wall-retracted camera near plane.
+ at(x,6.85 if i==1 else 6.67,PI)
  exit_door(0,0,1.97,2.64)
  for k in [-1,1]:
   at(x+k*6.62,0,-k*PI/2)
   for z in [-4.5,-1.5,1.5,4.5]:
-   lancet(z,1.22,0,1.54,2.56,"hDay" if i==1 else "hAmber")
+   if i!=1:lancet(z,1.22,0,1.54,2.56,"hAmber")
  at(x,0)
  rug(0,1.48,3.55,8.45,cloth)
  table(0,-2,4.72,1.08)
  candle(-2,.93,-1.8,.39)
- crown_light(0,.65,3.48,.79)
+ if i!=1:crown_light(0,.65,3.48,.79)
  if i==0:
   hearth(0,-6.14)
   for k in [-1,1]:
@@ -497,10 +570,11 @@ func village(i):
    candle(4.02*k,.94,3.14)
    for j in [-1,1]:
     box(4.6*k,.4,3.4+j*.2,2.5,.066,.094,"gold")
-  rose(2.86,-6.55,1.84)
+  archive()
   parchment(0,.94,-1.86)
   for j in range(6):box(1.41,.968+j*.104,-1.95,.64,.09,.42,cloth if j%2 else "oak",Vector3(0,j*.24,0))
-  lamp(0,2.73,-4.78,6.2,2.23,"9fd7ff")
+  batch("porch")
+  archive_porch()
  else:
   shelf(-4.63,-6.29,3.86,3)
   hearth(4.46,-6.12)
