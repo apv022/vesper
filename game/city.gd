@@ -206,7 +206,13 @@ func boat_parts(hull,parts,wood):
 
 var casks=[]
 var fine=[]
+var finishes={}
+var gate_columns=[]
 func detail(economy):
+ for mm in gate_columns:mm.mesh=shapes.saltLow if economy else shapes.saltReed
+ # Keep pigment, cloth and stone texture bindings across graphics changes.
+ for paint in finishes:
+  paint.shader=finishes[paint][int(economy)]
  for mm in casks:mm.mesh=shapes.budget if economy else shapes.cask
  for pair in fine:
   pair[0].visibility_range_end=pair[1] if economy else 67.
@@ -216,6 +222,7 @@ func flush():
  for tag in piles:
   var mm=MultiMesh.new()
   mm.transform_format=MultiMesh.TRANSFORM_3D;mm.mesh=shapes[tag.split("|")[0]]
+  if tag.begins_with("saltReed|"):gate_columns.append(mm)
   mm.instance_count=piles[tag].size()
   for j in mm.instance_count:mm.set_instance_transform(j,piles[tag][j])
   var ob=MultiMeshInstance3D.new()
@@ -231,6 +238,14 @@ func flush():
   for tr in piles[tag]:bounds=bounds.merge(tr*mm.mesh.get_aabb())
   mm.custom_aabb=bounds
   add_child(ob)
+ for node in get_children():
+  if not node is GeometryInstance3D:continue
+  var paint=node.material_override
+  if not paint is ShaderMaterial or finishes.has(paint):continue
+  if paint.shader==preload("res://rose/masonry.gdshader"):
+   finishes[paint]=[paint.shader,preload("res://rose/masonry_low.gdshader")]
+  elif paint.shader==preload("res://thoth/fresco.gdshader"):
+   finishes[paint]=[paint.shader,preload("res://thoth/fresco_low.gdshader")]
  piles.clear()
 
 func house(x,z,w,d,a):

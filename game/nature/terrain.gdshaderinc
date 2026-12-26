@@ -32,10 +32,12 @@ void fragment(){
  vec3 dirt=texture(track,path_uv).rgb;
  vec3 soil=texture(loam,soil_uv).rgb;
  vec3 rock=texture(crag,cliff_uv).rgb;
+#ifndef ECONOMY_ONLY
  if(!economy){
   vec3 strata=mix(texture(crag,world.xy*.19).rgb,texture(crag,world.zy*.19).rgb,smoothstep(-.25,.25,axis));
   rock=mix(rock,strata,smoothstep(.06,.33,slope));
  }
+#endif
  vec2 dust_uv=mat2(vec2(.27,.19),vec2(-.19,.27))*world.xz;
  vec3 fines=texture(silt,dust_uv).rgb;
  vec3 lichen=texture(moss,world.xz*.069).rgb;
@@ -61,11 +63,13 @@ void fragment(){
  if(OUTPUT_IS_SRGB){tint*=tint;}
  vec3 pigment=mix(vec3(.85,.91,.94),tint*1.54,.34);
  vec3 arm=vec3(.91,.89,0.);
+#ifndef ECONOMY_ONLY
  if(!economy){
   arm=mix(mix(texture(track_arm,path_uv).rgb,texture(loam_arm,soil_uv).rgb,turf),texture(crag_arm,cliff_uv).rgb,cliff);
   NORMAL_MAP=mix(mix(mix(texture(track_n,path_uv).rgb,texture(silt_n,dust_uv).rgb,cracked),texture(loam_n,soil_uv).rgb,turf),texture(crag_n,cliff_uv).rgb,cliff);
   NORMAL_MAP_DEPTH=.94;
  }
+#endif
  ALBEDO=base*pigment*.98*(1.-wetness*.34);
  // Alpine snow stops north of the salt basin. Wind scours the road
  // and leaves thin, broken gypsum deposits on the higher shoulders.
@@ -91,8 +95,14 @@ void fragment(){
   float coast=smoothstep(510.,678.,-world.x)*(1.-smoothstep(255.,316.,world.z));
   float veins=clamp(fines.r*1.47+rock.r*.32,0.,1.);
   vec3 chalk=mix(vec3(.19,.15,.09),vec3(.94,.89,.78),smoothstep(.19,.97,veins));
+#ifndef ECONOMY_ONLY
   float band=sin(world.x*.86+world.z*.33)+sin(world.z*.91);
   float pan=coast*(1.-smoothstep(3.,6.,world.y))*smoothstep(.38,.87,veins+band*.32);
+#else
+  // Salt pools occupy the western flats only. Avoid two per-pixel
+  // sine waves on the keep plateau in the Economy renderer.
+  float pan=coast*(1.-smoothstep(3.,6.,world.y))*smoothstep(.31,.93,veins+(cover-.62)*.6);
+#endif
   vec3 brine=mix(vec3(.075,.21,.19),vec3(.21,.41,.38),veins);
   ALBEDO=mix(ALBEDO,mix(chalk,brine,pan),flats*.81);
   ROUGHNESS=mix(ROUGHNESS,.21,pan*flats);

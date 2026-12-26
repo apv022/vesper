@@ -153,6 +153,7 @@ static func build(k):
 # sightline through the gate free. Share the Archive's painted reed profile.
 static func sanctuary_gate(c,p):
  c.shapes.saltReed=preload("res://thoth/column.gd").turn()
+ c.shapes.saltLow=preload("res://thoth/column.gd").turn(12)
  c.paint("saltReed","ffffff","rough_plaster_03",2.1)
  c.mats.saltReed.vertex_color_use_as_albedo=true
  for side in [-1,1]:

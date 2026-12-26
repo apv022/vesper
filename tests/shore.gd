@@ -18,10 +18,22 @@ func _initialize():
  var maps={}
  for key in keys:maps[key]=mat.get_shader_parameter(key)
  var ok=true
+ var gate=g.city.gate_columns
+ var finishes=g.city.finishes
+ var paint={}
+ for finish in finishes:
+  var key="paint" if finish.shader.resource_path.contains("fresco") else "base"
+  paint[finish]=[key,finish.get_shader_parameter(key)]
+ ok=gate.size()==1 and finishes.size()>1
  for preset in [2,1,2,1]:
   hall.choices[0]=preset
   hall._apply()
   await process_frame
+  if gate.size()==1:
+   var wanted=g.city.shapes.saltLow if preset==1 else g.city.shapes.saltReed
+   ok=ok and gate[0].mesh==wanted
+  for finish in finishes:
+   ok=ok and finish.shader==finishes[finish][int(preset==1)] and paint[finish][1]!=null and finish.get_shader_parameter(paint[finish][0])==paint[finish][1]
   for key in keys:
    if not maps[key] or mat.get_shader_parameter(key)!=maps[key]:
     push_error("Terrain mapping lost "+key)

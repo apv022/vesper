@@ -13,6 +13,8 @@ var rope
 var oar
 var sailor
 var old_time=-1.
+var toll
+const QUAY=Vector3(17.72,1.15,13.44)
 
 func paint(hex,energy=0.):
  var m=StandardMaterial3D.new()
@@ -132,6 +134,16 @@ func build(city,marks):
  rope=rod(self,Vector3.ZERO,Vector3.UP,.022,brass)
 
 func show_signal(step,ready,haul,t,order):
+ if step==4:
+  var near=get_viewport().get_camera_3d().global_position.distance_squared_to(QUAY)<144.
+  if near and not toll:
+   toll=load("res://jackal/toll_lamp.gd").new()
+   add_child(toll)
+   toll.position=QUAY
+   toll.forge(get_parent().get_parent().state)
+  if toll:
+   toll.visible=near
+   toll.set_process(near and order=="")
  var pos=Vector3(26,-1.61,9).lerp(Vector3(20.3,-1.61,6.55),smoothstep(0.,1.,haul))
  hull.position=pos+Vector3.UP*.067*sin(t*1.7)
  hull.rotation=Vector3(.03*sin(t),.49+.65*haul,.054*sin(t*1.61))

@@ -12,12 +12,12 @@ const PROFILE=[
  [.34,1.,"bf9355"]]
 const N=20
 
-static func turn():
+static func turn(sides=N):
  var st=SurfaceTool.new()
  st.begin(Mesh.PRIMITIVE_TRIANGLES)
  for j in PROFILE.size()-1:
   var row=PROFILE[j]
-  for i in N:
+  for i in sides:
    var shade=Color(row[2])
    if j>=10 and j<=13 and i%4==0:shade=Color("194965")
    st.set_color(shade)
@@ -25,7 +25,7 @@ static func turn():
     var k=i+(corner%2)
     var ring=PROFILE[j+(corner>>1)]
     var radius=ring[0]-(.019 if k%2 and ring[1]>=.084 and ring[1]<=.69 else 0.)
-    var a=TAU*k/N
+    var a=TAU*k/sides
     st.add_vertex(Vector3(radius*cos(a),ring[1],radius*sin(a)))
  st.generate_normals()
  st.index()

@@ -278,6 +278,7 @@ func _notification(what):
 func instruction(desktop,phone):
  return phone if mobile else desktop
 func screen(text):
+ if text=="" and hud and hud.portrait:hud.portrait.leave()
  if atlas and text=="":atlas.hide()
  if panel=="" and text!="":paused_capture=Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
  panel=text

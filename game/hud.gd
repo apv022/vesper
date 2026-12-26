@@ -1,6 +1,7 @@
 extends Control
 ## Vesper • solar barque. Parent owns state, layout, and redraw timing.
 var state: Dictionary = {}
+var portrait: Node
 var speaking := false
 var bottom_clearance := 0.0
 var panel_rect := Rect2()
@@ -176,6 +177,9 @@ func _weapon_warning(p: Vector2, progress: float, hook: bool) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
+	if portrait:
+		portrait.paint(self,view)
+		return
 	var c := view*.5
 	var hurt := clampf(float(state.get("hurt",0)),0,1)
 	if hurt > 0:

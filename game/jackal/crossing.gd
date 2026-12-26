@@ -55,7 +55,9 @@ func use(c,t):
    g.say("Hold position beside the capstan")
   4:
    if not ruling(c):return false
-   c.page("Who owns the light?","Olin opens his hand. The chain bears your seal.\n“I used your toll money to buy the lamps. Do I keep collecting?”\n1   Pilots own the lamps   ·   Free travel and two loaves\n2   Pay the watch   ·   Keep fares and receive "+("4 copper" if s.get("draught",false) else "a draught"),"pilot")
+   preload("res://jackal/olin.gd").new().begin(g)
+   var witness="“The boy’s mother offered me her last copper. I couldn’t take it." if s.river_order=="crossing" else "“She held on to those oarlocks all the way to shore."
+   c.page("Who owns the light?",witness+"\nYour toll paid for this lamp, my king. Do I charge them tomorrow?”\n1   Pilots own the lamps   ·   Free travel and two loaves\n2   Pay the watch   ·   Keep fares and receive "+("4 copper" if s.get("draught",false) else "a draught"),"pilot")
  return true
 
 func choice(c,k):

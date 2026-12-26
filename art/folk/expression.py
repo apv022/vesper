@@ -11,6 +11,18 @@ def ease(v):
 
 def dress(actor, name):
     """Add tapered swept tresses, loose temples and flyaways to the close LOD."""
+    if name == 'Tavi':
+        # The close study's inward-facing thumbs reach into the trouser
+        # mask. Assign the skin only on hand-weighted faces before export.
+        ink = actor.material_slots.find('Ink')
+        skin = actor.material_slots.find('Complexion')
+        assert min(ink, skin) >= 0
+        for face in actor.data.polygons:
+            x, _, h = face.center
+            if face.material_index == ink and .70 < h < .84 and abs(x) > .18:
+                if any(actor.vertex_groups[w.group].name.startswith('Hand')
+                       for v in face.vertices for w in actor.data.vertices[v].groups):
+                    face.material_index = skin
     bm = bmesh.new()
     bm.from_mesh(actor.data)
     weights = bm.verts.layers.deform.verify()
