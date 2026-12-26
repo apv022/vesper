@@ -1,0 +1,137 @@
+tests/run.sh hosts
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Ilan • innkeeper focus Ilan • innkeeper protected true
+Nefra • keeper of ink focus Nefra • keeper of ink protected true
+Teren • glassblower focus Teren • glassblower protected true
+PASS protected story hosts, letter, archive choice and glass forge
+tests/run.sh quay
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS wet paving and dry recovery
+Camera turn -0.2088 walked 1.00599646568298
+PASS stall camera on all four faces
+Witness true victim Flinch bill 4
+PASS turn, walk, recoil, witness, flight, guard contact and surrender
+tests/run.sh kin
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Residents 58 meshes 10 faces 58 torso profiles 49 torso width 0.908999979496 to 1.08644998073578
+Max contact change in m: boot 0.0 wrist 0.00000035886748 extended blade 0.00000045491271
+PASS resident morphs
+tests/run.sh regalia
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Armor triangles [24560, 10068]
+{ "Idle": true, "Walk": true, "Run": true, "Dodge": true, "Guard": true, "Attack": true } blink 0.99664670228958 effort 1.0 braid 0.66131865978241
+Royal transfer, pose and cloak toggle passed
+tests/run.sh hall
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS fresh title without Continue
+PASS controller navigation
+PASS new game, inherited settings
+PASS pause
+PASS pause freezes game
+PASS save current slot
+PASS gamepad watch
+PASS gamepad fifth choice
+PASS controller pause
+PASS suspend
+PASS Android back to play
+PASS title with Continue
+PASS cancel preserves save
+PASS continue restores saved coins
+PASS coronation and first decree
+PASS play after coronation
+PASS ruling stays readable
+PASS late ending
+PASS free play after the flood
+PASS no ending replay on load
+CHECKS 20
+tests/run.sh hall_slots
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS standalone write
+PASS original recognized
+PASS rejected malformed stage
+PASS rejected malformed mirror
+PASS rejected malformed hp_table
+PASS rejected malformed dead
+PASS rejected nonfinite hp
+PASS rejected nonfinite yaw
+PASS rejected nonfinite pos
+PASS corrupt slot bypassed
+PASS import to free slot, retain settings
+PASS legacy unchanged
+PASS malformed file untouched
+PASS refuse stale write
+tests/run.sh touch
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS pin burial slates
+PASS return to crown
+PASS foundry sequence
+PASS mill decree
+PASS coronation and first decree
+PASS shutter and counterseal
+PASS watch inquiry
+PASS silver compass
+PASS touch balance
+PASS deliberate attack mode
+PASS serve time
+PASS run hysteresis
+PASS release
+PASS salvage claim
+PASS ship and pennants
+PASS wages and asylum
+PASS assay trial
+PASS read slates
+PASS grain law
+PASS badge
+PASS press and rolls
+PASS release courier
+PASS three mandates
+PASS armistice
+PASS royal constitution
+PASS royal income once
+PASS record of decisions
+tests/run.sh sandbox
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Residents 59 distinct mesh sets 59
+PASS wardrobe diversity
+PASS default protection
+PASS aimed wind-up
+PASS witnessed blow and price
+PASS visible skeletal recoil
+PASS flee
+PASS flight animation
+PASS weapon animation
+PASS watch closed and struck
+PASS surrender and aid
+PASS temporary injury
+PASS skinned collapse
+BEFORE 4true0.0{ "Sela": 52.2877777777774 }true
+AFTER 4false0.0{ "Sela": 52.2877777777774 }true
+PASS new instance restores warrant and injury
+PASS unpaid warrant
+PASS rise from care
+PASS free recovery at quest contact
+PASS quest available
+PASS night shift
+PASS day shift
+PASS no witness outside town
+PASS natural recovery
+PASS payment clears pursuit but standing persists
+PASS watch response 0
+PASS defence denied damage
+PASS watch response 1
+PASS defence denied damage
+tests/run.sh rites
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Sobek & Thoth ["Tide", "Silver"]
+PASS Anubis & Osiris ["Feather", "Harvest"]
+PASS Horus & Ra ["Watch", "Summer"]
+PASS Seth & Isis ["Bolt", "Wings"]

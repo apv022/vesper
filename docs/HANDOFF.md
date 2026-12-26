@@ -8,6 +8,10 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 
 **Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
 
+## Second pass from 806e7ac
+
+Review [the three witnesses, market and gameplay tests](../art/playtests/second/README.md), [resident comparisons](../art/folk/kin/README.md) and [armor fitting](../art/regalia/README.md). The campaign default uses the new faces and the revised market. Use a fresh profile with the actual Hall to judge gameplay. The earlier occlusion experiment below is distinct from the smaller inset occluder now used near the market. The 58 individual profiles share five original studies and many hair and wardrobe elements. Keep improving costume identity, silhouette and hand performance.
+
 ## Historical baseline at 9c1b98c
 
 - 0.571 km² world footprint, including boundaries and water; nine interiors. 59 adult residents, 44 wardrobe combinations in prior sandbox check; daily routines, witnessed combat, guard consequences, fines, recovery, and protected quest contacts.
@@ -50,7 +54,7 @@ Godot 4.8 stable with matching export templates. From the repository root on Lin
 ```sh
 godot --headless --path game --import
 XDG_DATA_HOME="$(mktemp -d /tmp/vesper-test-XXXXXXXX)" godot --path game
-for suite in hall hall_slots folk vey pathfinder regalia capes sandbox school weapons rites law cubit river realm
+for suite in hall hall_slots hosts kin quay folk vey pathfinder regalia capes sandbox school weapons rites law cubit river realm
 do
   GODOT=godot tests/run.sh "$suite" || exit 1
 done

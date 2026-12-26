@@ -70,6 +70,10 @@ With the same disposable data directory and rendering driver, substitute tests/h
 
 Use `tests/run.sh capes` for a headless test at 24 render ticks per second. Both costumes sprint, turn each way and stop. The test checks that the hem lifts, sweeps laterally, lags behind the shoulder and settles. To render the paired clips, follow the motion capture command with tests/capes.gd instead of tests/motion.gd. It writes 224 consecutive frames, 112 per costume. The shader and skeletal overlay share the same spring response and use simulation time.
 
+## Market encounters
+
+Run `tests/run.sh kin` for animated body proportions and contact checks, `tests/run.sh hosts` for protected chapter contacts and the pause behavior of the dialogue clock, and `tests/run.sh quay` for stall camera obstruction, movement, wet paving and a witnessed attack. See [rendered comparisons and exact commands](../art/playtests/second/README.md). Run `tests/run.sh regalia` for the updated armor fit through the first decree.
+
 ## Market profile
 
 Substitute tests/profile.gd in the graphics command with `--fixed-fps 24`. The first 24-frame sample is the live street. The following samples temporarily hide people, hide people and landscape, then restore both and try a reduced render scale to isolate contributors to frame cost. Compare only the first sample between builds. On Mesa llvmpipe at 960 × 540 with touch, the c9bdc73 baseline recorded 8.62 fps, 310,946 primitives and 520 calls. Tightening instance bounds, prop ranges, the enclosed street sightline and idle updates recorded 10.58 fps, 234,803 primitives and 492 calls. This short test is sensitive to scheduling and shader caches. It does not establish physical phone performance.
