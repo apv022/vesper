@@ -56,7 +56,7 @@ Road distance fields, gravel, grass geometry, salt crust shading, wreckage, chai
 
 The Collector and Gale use the original Vesper Breakwater armor, Tide and Beacon equipment, and baked motion clips. See art/breakwater/README.md for the artist, rig and texture notes, editable Blender source and timings. The campaign clock, collision, underworks, counting house and environmental effects are original Vesper code. No additional sound recordings or music are used.
 
-Pathfinder traveler and Lieutenant Vey
+Pathfinder traveler, Lieutenant Vey and Rose Market residents
 MakeHuman hm08 and targets, CC0 1.0. Data Collection AB, Joel Palmius,
 Jonas Hauquier and Manuel Bastioni. Source revision a8bc2d54ff0ac92e78ff71431b1023eda42bf482
 https://github.com/makehumancommunity/makehuman

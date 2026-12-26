@@ -271,6 +271,8 @@ func screen(text):
  if panel=="" and text!="":paused_capture=Input.mouse_mode==Input.MOUSE_MODE_CAPTURED
  panel=text
  if hud:
+  hud.speaking=target!=null and (society.roll.has(target) or story.people.has(target))
+  hud.bottom_clearance=134. if mobile else 32.
   hud.state["panel"]=text
   hud.state["message"]=""
   hud.queue_redraw()

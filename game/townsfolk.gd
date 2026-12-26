@@ -77,6 +77,8 @@ func register(f,w,job):
  f.rig.dress(f)
  if f.title=="Lieutenant Vey" and "--classic-vey" not in OS.get_cmdline_user_args():
   load("res://vey/officer.gd").new().equip(f.rig.rig)
+ elif f.title!="Lieutenant Vey" and "--classic-folk" not in OS.get_cmdline_user_args():
+  load("res://folk/outfit.gd").new().equip(f)
  if job==1:
   f.lantern=preload("res://hand_lantern.gd").new()
   f.lantern.build(f,g.city)

@@ -65,3 +65,5 @@ The Collector and Gale use the original Vesper Breakwater armor, Tide and Beacon
 ## Traveler surfaces
 
 [Poly Haven CC0](https://polyhaven.com/license) • [Rough Linen](https://polyhaven.com/a/rough_linen) by colormass and Rico Cilliers, [Brown Leather](https://polyhaven.com/a/brown_leather) by Rob Tuytel. [Asset manifest and conversion](art/pathfinder/materials/README.md).
+
+The [Rose Market cast](art/folk/README.md) uses MakeHuman hm08 and 12 additional CC0 source inputs. The model and target credits, individual checksums and weighted Blender scenes accompany the exports.

@@ -1,6 +1,9 @@
 extends Control
 ## Vesper • solar barque. Parent owns state, layout, and redraw timing.
 var state: Dictionary = {}
+var speaking := false
+var bottom_clearance := 0.0
+var panel_rect := Rect2()
 const BOOK = preload("res://Book.ttf")
 const EYE = preload("res://Eye.svg")
 const INK := Color("0c1019ed")
@@ -132,8 +135,14 @@ func _window(text: String, view: Vector2) -> void:
 	w = minf(w,view.x-100)
 	var c := view*.5
 	var top := c.y-h*.5
-	draw_rect(Rect2(Vector2.ZERO,view),Color("06081154"))
-	_plate(Rect2(c.x-w*.5,top,w,h),true)
+	# Anchor short conversations below the speaker. Retain central space
+	# for ledgers and the touch choice row below the dialogue.
+	var low := speaking and lines.size()<=6
+	if low:
+		top=maxf(top,view.y-bottom_clearance-h)
+	draw_rect(Rect2(Vector2.ZERO,view),Color("06081119" if low else "06081154"))
+	panel_rect=Rect2(c.x-w*.5,top,w,h)
+	_plate(panel_rect,true)
 	_sun(Vector2(c.x,top),20)
 	_label(lines[0],Vector2(c.x,top+48),29,PALE,w-68,0)
 	for s in [-1,1]:
