@@ -68,17 +68,19 @@ func _initialize():
   return
  var args=OS.get_cmdline_user_args()
  var hall=null
+ var resume_case="river" in args and "--resume-case" in args
  if "realm" in args or "river" in args:
   change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
   await process_frame
   await process_frame
   hall=current_scene.get_node("Interface/Menu")
-  if hall.latest!=-1:
+  if hall.latest!=(1 if resume_case else -1):
    quit(2)
    return
   accept()
-  await process_frame
-  accept()
+  if not resume_case:
+   await process_frame
+   accept()
   for i in 10:
    await process_frame
    if hall.page=="play":break
@@ -87,7 +89,7 @@ func _initialize():
    quit(1)
    return
   g=hall.game
-  print("Fresh slot 1 through Hall")
+  print("Resumed slot 1 through Hall" if resume_case else "Fresh slot 1 through Hall")
  else:
   change_scene_to_file("res://Vesper.tscn")
   await process_frame
@@ -126,9 +128,14 @@ func _initialize():
   quay.reverse();ford.reverse();highway.reverse()
   route+=quay+[[-348,235,names[4]],[-348,235],[-415,173],[-396,122],[-471,88],[-573,46],[-644,116],[-748,85,names[5],[KEY_1]]]+highway+ford+[[0,18],[0,8,names[6]]]
  if "river" in args:
-  g.state.merge({"levy":10,"muster":8,"constitution":"assembly"},true)
-  royal_start()
-  g.story.shift(Vector3(0,.05,-7))
+  if resume_case:
+   if g.state.muster!=8 or g.state.has("cubit") or g.state.constitution!="assembly":
+    quit(2)
+    return
+  else:
+   g.state.merge({"levy":10,"muster":8,"constitution":"assembly"},true)
+   royal_start()
+   g.story.shift(Vector3(0,.05,-7))
   route=[[-4,-7,g.story.muster.CHAIR]]
  if "river" in args or "realm" in args:
   var shrines=g.story.cubit.SITES
