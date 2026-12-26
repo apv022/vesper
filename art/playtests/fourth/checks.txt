@@ -1,0 +1,239 @@
+[campaign]
+COMPLETE true active seconds 943.366666666137
+[tablet_goals]
+PASS 19 read-only preview goals
+[feint]
+PASS The Collector touch guard clears warning
+PASS The Collector keeps committed timing across rage threshold
+PASS The Collector sidestep visible before contact, aim retained
+PASS The Collector sidestep no damage or bolt
+PASS The Collector retains warning until miss
+PASS Gale of the Ninth keeps committed timing across rage threshold
+PASS Gale of the Ninth guard visible before contact, aim retained
+PASS Gale of the Ninth guard no damage or bolt
+PASS Gale of the Ninth touch guard clears warning
+PASS Gale of the Ninth keeps committed timing across rage threshold
+PASS Gale of the Ninth sidestep visible before contact, aim retained
+PASS Gale of the Ninth sidestep no damage or bolt
+PASS Gale of the Ninth retains warning until miss
+PASS The Empty Standard guard visible before contact, aim retained
+PASS The Empty Standard guard no damage or bolt
+PASS The Empty Standard touch guard clears warning
+PASS The Empty Standard sidestep visible before contact, aim retained
+PASS The Empty Standard sidestep no damage or bolt
+PASS The Empty Standard retains warning until miss
+PASS earliest ordinary attack wins
+[hall_slots]
+PASS standalone write
+PASS original recognized
+PASS rejected malformed stage
+PASS rejected malformed mirror
+PASS rejected malformed hp_table
+PASS rejected malformed dead
+PASS rejected nonfinite hp
+PASS rejected nonfinite yaw
+PASS rejected nonfinite pos
+PASS corrupt slot bypassed
+PASS import to free slot, retain settings
+PASS legacy unchanged
+PASS malformed file untouched
+PASS refuse stale write
+[hall]
+PASS fresh title without Continue
+PASS controller navigation
+PASS new game, inherited settings
+PASS pause
+PASS pause freezes game
+PASS save current slot
+PASS gamepad watch
+PASS gamepad fifth choice
+PASS controller pause
+PASS suspend
+PASS Android back to play
+PASS title with Continue
+PASS cancel preserves save
+PASS continue restores saved coins
+PASS coronation and first decree
+PASS play after coronation
+PASS ruling stays readable
+PASS late ending
+PASS free play after the flood
+PASS no ending replay on load
+CHECKS 20
+[touch]
+PASS silver compass
+PASS touch balance
+PASS deliberate attack mode
+PASS serve time
+PASS run hysteresis
+PASS release
+PASS salvage claim
+PASS ship and pennants
+PASS wages and asylum
+PASS assay trial
+PASS read slates
+PASS grain law
+PASS badge
+PASS press and rolls
+PASS release courier
+PASS three mandates
+PASS armistice
+PASS royal constitution
+PASS royal income once
+PASS record of decisions
+[cubit]
+PASS stone
+PASS retry
+PASS return
+PASS settled
+PASS next day and duplicate
+PASS petition
+PASS prayer during case
+PASS reach Sobek & Thoth
+PASS reload ink
+PASS reach Anubis & Osiris
+PASS reach Horus & Ra
+PASS reach Seth & Isis
+PASS stone
+PASS retry
+PASS return
+PASS settled
+PASS next day and duplicate
+PASS ferry clinic
+PASS one draught daily
+PASS clinic reopens
+[river]
+COMPLETE true active seconds 156.150000000016
+[weapons]
+PASS tide one timed contact
+PASS tide block
+PASS tide stagger and recovery
+PASS tide miss
+PASS tide roll
+PASS tide collapse
+PASS tide terminal clip
+PASS beacon one timed contact
+PASS beacon block
+PASS beacon stagger and recovery
+PASS beacon miss
+PASS beacon roll
+PASS beacon collapse
+PASS beacon terminal clip
+[hosts]
+Ilan • innkeeper focus Ilan • innkeeper protected true
+Nefra • keeper of ink focus Nefra • keeper of ink protected true
+Teren • glassblower focus Teren • glassblower protected true
+PASS protected story hosts, letter, archive choice and glass forge
+[kin]
+PASS resident morphs
+[quay]
+PASS wet paving and dry recovery
+PASS stall camera on all four faces
+Witness true victim Flinch bill 4
+PASS turn, walk, recoil, witness, flight, guard contact and surrender
+[law]
+PASS insufficient provisions at Tala • miller
+PASS insufficient provisions at Oss • lock keeper
+PASS coercion remembered
+PASS reset mistaken call
+PASS forced battle
+PASS two tethers
+PASS one tether
+PASS reload during siege
+PASS repairs halted
+PASS fleet, trial and shared rule
+PASS no double claim
+PASS next day meal
+[sandbox]
+PASS watch closed and struck
+PASS surrender and aid
+PASS temporary injury
+PASS skinned collapse
+BEFORE 4true0.0{ "Sela": 52.2877777777774 }true
+AFTER 4false0.0{ "Sela": 52.2877777777774 }true
+PASS new instance restores warrant and injury
+PASS unpaid warrant
+PASS rise from care
+PASS free recovery at quest contact
+PASS quest available
+PASS night shift
+PASS day shift
+PASS no witness outside town
+PASS natural recovery
+PASS payment clears pursuit but standing persists
+PASS watch response 0
+PASS defence denied damage
+PASS watch response 1
+PASS defence denied damage
+[school]
+PASS approach Fara • watch
+PASS consent
+PASS result 2
+PASS blunted weapons
+PASS approach Zin • watch
+PASS consent
+PASS result 3
+PASS blunted weapons
+PASS approach Ren • watch
+PASS consent
+PASS result 0
+PASS blunted weapons
+PASS approach Fara • watch
+PASS consent
+PASS retreat
+PASS approach Zin • watch
+PASS consent
+PASS result 3
+PASS blunted weapons
+PASS four purses only
+[salvage]
+PASS incomplete claim
+PASS single payout
+PASS release without violence
+PASS invalid load
+PASS flight interrupts route across reload
+PASS rescued cages clear
+PASS injured captain unavailable
+PASS service restores captain and routes
+PASS reload rescue
+PASS safe conduct
+PASS wrong signal
+PASS storm warning
+PASS closing warning
+PASS no flash setting
+PASS dodge storm
+PASS strike visible
+PASS storm death and refuge
+PASS ash hall inside
+PASS ash hall exit
+PASS wage judgment once
+[folk]
+FaceWatchSlate close true triangles 22356 sword 0.81800001859665
+FaceSela close true triangles 27058 sword 0.0
+FaceTaviTeal close true triangles 23712 sword 0.0
+FaceBram close true triangles 27757 sword 0.0
+FaceIslaSage close true triangles 27869 sword 0.0
+PASS 58 citizens, shared meshes, near and far pose binds, Wardrobe and Vey
+[locks]
+PASS follow through, freeze and distance reset -0.27773132920265
+PASS sockets { "Brim": 10, "Coil": 5 }
+[shore]
+Terrain preset 2 retained 13 maps true
+Terrain preset 1 retained 13 maps true
+Terrain preset 2 retained 13 maps true
+Terrain preset 1 retained 13 maps true
+Independent lift, both crews, all locks true
+collision 920 ecfd960164f2a946a407423c2d17e84dc3a65161359fb1a8a24599c5480f7e33
+Captured default 9 marks, guard false update 1 journal cached true
+Captured guard 8 marks, guard true update 1 journal cached true
+Captured journal 0 marks, guard false update 1 journal cached false
+Captured restored 9 marks, guard false update 1 journal cached true
+Guard, journal and restored marks true
+tide frame 0 phase 0.25793650793651 hp 100 The Collector   ·   386   Guard or roll
+tide frame 1 phase 0.49603174603175 hp 100 The Collector   ·   386   Guard or roll
+tide frame 2 phase 0.57539682539683 hp 76 The Collector   ·   386   Recovering
+tide frame 3 phase 0.81349206349206 hp 76 The Collector   ·   386   Recovering
+beacon frame 0 phase 0.27363184079602 hp 100 Gale of the Ninth   ·   604   Sidestep or guard
+beacon frame 1 phase 0.52238805970149 hp 100 Gale of the Ninth   ·   604   Sidestep or guard
+beacon frame 2 phase 0.62189054726368 hp 76 Gale of the Ninth   ·   604   Recovering
+beacon frame 3 phase 0.82089552238806 hp 76 Gale of the Ninth   ·   604   Recovering

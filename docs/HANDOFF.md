@@ -8,6 +8,10 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 
 **Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
 
+## Fourth pass from 00a52d9
+
+Use [the comparison sheet, benchmark and Linux checks](../art/playtests/fourth/README.md) first. The Hall remains the entry point. Compare both graphics presets and check touch controls after backgrounding on a real device. The cached marks and cage batches reduce submissions. Frame pacing on hardware, narrow helmet straps and shoulder contact remain open. Keep both profiles isolated as described in PLAY.txt.
+
 ## Third pass from dab9b6f
 
 Start with [the playable sequence, measurements and reproduction steps](../art/playtests/third/README.md) and [the Vesper Production Handbook](PRODUCTION_HANDBOOK.md). The Jackal Light starts after either flood verdict. Use the south span, aim both mirrors at the sail, haul from the middle bridge and visit Olin. Keep the campaign entry through Hall. The bridge is a separate playtest profile in the Linux archive. Keep personal saves outside test directories.

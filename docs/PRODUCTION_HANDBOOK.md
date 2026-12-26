@@ -2,6 +2,14 @@
 
 **Working scene index and acceptance guide.** Descriptions of the target are proposals, not claims of shipped art or game features. Expand each scene into verified current state, detailed desired appearance/behavior, specific assets to create or replace, performance budget, and reproducible acceptance. Keep original lore and use modern games as production-quality references only.
 
+## Fourth playtest · gateways and attack timing
+
+Review the [matched frames and timing protocol](../art/playtests/fourth/README.md). Follow the lamp to the south span and watch the gate at dusk. The painted disk should remain a readable landmark above the crowd as the market closes. Pylons taper into a curved cornice. Roof terraces replace steep silhouettes. Check the repeated rectangular windows and bare bridge underside at water level before widening the kit.
+
+At the chain lift, follow the hook against the broken salt crust and confirm each cage moves alone. At Storm Keep, keep the spear tip clear of the new papyrus capitals. Cross the rage threshold during wind-up. The current attack keeps its original period and the next attack can accelerate. Orbit past the edge of the frame and reverse direction. Framing must ease out without changing stick or mouse direction.
+
+Inspect Yali next to Sela from the side. Five residents now gather hair into moving coils. Watch the anchored roots and delayed ends during a turn and on return from pause. Ten guards have fitted bands. Close views still show repeated face structure, rigid sections of fringe and a gap along some narrow jaws. Check shoulder and cape contact during overhead strikes before accepting costume fit. The current studies do not demonstrate a new facial rig.
+
 ## Creative direction
 
 A grounded, ancient and medieval-influenced fantasy realm with a coherent material and visual language. The campaign follows a traveler into a ruler, then tests what lawful governance actually means. Use architecture, weather, gathered people and everyday work to make places feel lived in. A scene should read in silhouette and detail from the gameplay camera, not only in a close-up gallery.
