@@ -8,6 +8,10 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 
 **Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
 
+## Seventh pass · Market and hearing
+
+See [the recorded runs, commands and captures](../art/playtests/seventh/README.md). The sixth archive's save instructions still apply. In Economy inspect the market stalls, paving at grazing angles after rain, and sparks near the rest fires. Switch back to Full and check the stone normals. Continue from ada-profile to see the testimony. Check both daytime witnesses against the evening export before changing the camera again.
+
 ## Sixth pass · The first boat
 
 See [the Linux test and measured costs](../art/playtests/sixth/README.md) for source 955baa7. Start the separate ada-profile, Continue, speak to Ada with E, hear her with 1 and dismiss the tablet. Follow Bata's moving marker. Try deferring first on a fresh copy. Inspect the duty record after reloading. Keep the original ferry choice and the follow-up order distinct in old saves. Check the remote main ref before integrating.

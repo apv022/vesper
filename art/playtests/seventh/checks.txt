@@ -1,0 +1,174 @@
+[campaign]
+COMPLETE true active seconds 943.366666666137
+[river]
+COMPLETE true active seconds 156.150000000016
+[shore]
+Independent lift, both crews, all locks true
+[hall_slots]
+PASS refuse stale write
+[hall]
+CHECKS 20
+[tablet_goals]
+PASS 19 read-only preview goals
+[touch]
+PASS record of decisions
+[feint]
+PASS earliest ordinary attack wins
+[kin]
+PASS resident morphs
+[quay]
+PASS turn, walk, recoil, witness, flight, guard contact and surrender
+[folk]
+PASS 58 citizens, shared meshes, near and far pose binds, Wardrobe and Vey
+[sandbox]
+PASS defence denied damage
+[law]
+PASS next day meal
+[school]
+PASS four purses only
+[weapons]
+PASS beacon terminal clip
+[hosts]
+PASS protected story hosts, letter, archive choice and glass forge
+[locks]
+PASS sockets { "Brim": 10, "Coil": 5 }
+[cubit]
+PASS clinic reopens
+PASS Hall Continue
+PASS hall
+PASS Entered campaign
+PASS West ferry before ruling
+PASS Olin asks for a ruling
+PASS Chose guild
+PASS Left the ferry
+PASS Focused Ada • porter
+PASS approach
+PASS Ada answers
+PASS petition
+PASS Ada recalls guild
+PASS Deferral leaves case open
+PASS Focused Ada • porter
+PASS Ada can be heard after deferral
+PASS Accepted case autosaved
+PASS Slot preview follows testimony
+PASS Compass tracks moving scribe
+PASS Focused Bata • scribe
+PASS Bata presents alternatives
+PASS roster
+PASS Autosaved rotate
+PASS ruling
+PASS Hall Continue
+PASS Entered campaign
+PASS Both decisions survive Continue
+PASS No changes to inventory or pass, compass released
+PASS Journal remembers both decisions
+PASS journal
+PASS Focused Ada • porter
+PASS Ada remembers the rescue without restarting
+PASS No repeat payment or overwrite
+PASS aftermath
+PASS Ada at 08:00 Off duty expected Off duty
+PASS Ada at 16:00 Market shift expected Market shift
+PASS Ada at 21:00 Off duty expected Off duty
+PASS Reject mismatched ferry order
+DONE guild / rotate
+PASS Hall Continue
+PASS hall
+PASS Entered campaign
+PASS West ferry before ruling
+PASS Olin asks for a ruling
+PASS Chose crown
+PASS Left the ferry
+PASS Focused Ada • porter
+PASS approach
+PASS Ada answers
+PASS petition
+PASS Ada recalls crown
+PASS Deferral leaves case open
+PASS Focused Ada • porter
+PASS Ada can be heard after deferral
+PASS Accepted case autosaved
+PASS Slot preview follows testimony
+PASS Compass tracks moving scribe
+PASS Focused Bata • scribe
+PASS Bata presents alternatives
+PASS roster
+PASS Autosaved wage
+PASS ruling
+PASS Hall Continue
+PASS Entered campaign
+PASS Both decisions survive Continue
+PASS No changes to inventory or pass, compass released
+PASS Journal remembers both decisions
+PASS journal
+PASS Focused Ada • porter
+PASS Ada remembers the rescue without restarting
+PASS No repeat payment or overwrite
+PASS aftermath
+PASS Ada at 08:00 Off duty expected Off duty
+PASS Ada at 16:00 Off duty expected Off duty
+PASS Ada at 21:00 Market shift expected Market shift
+PASS Reject mismatched ferry order
+DONE crown / wage
+PASS Hall Continue
+PASS Entered campaign
+PASS West ferry before ruling
+PASS Olin asks for a ruling
+PASS Chose crown
+PASS Left the ferry
+PASS Focused Ada • porter
+PASS Ada answers
+PASS Ada recalls crown
+PASS Deferral leaves case open
+PASS Focused Ada • porter
+PASS Ada can be heard after deferral
+PASS Accepted case autosaved
+PASS Slot preview follows testimony
+PASS Compass tracks moving scribe
+PASS Focused Bata • scribe
+PASS Bata presents alternatives
+PASS Autosaved seal
+PASS Hall Continue
+PASS Entered campaign
+PASS Both decisions survive Continue
+PASS No changes to inventory or pass, compass released
+PASS Journal remembers both decisions
+PASS Focused Ada • porter
+PASS Ada remembers the rescue without restarting
+PASS No repeat payment or overwrite
+PASS Ada at 08:00 Market shift expected Market shift
+PASS Ada at 16:00 Market shift expected Market shift
+PASS Ada at 21:00 Off duty expected Off duty
+PASS Reject mismatched ferry order
+DONE crown / seal
+PASS Hall Continue
+PASS Entered campaign
+PASS West ferry before ruling
+PASS Olin asks for a ruling
+PASS Chose guild
+PASS Left the ferry
+PASS Focused Ada • porter
+PASS Ada answers
+PASS Ada recalls guild
+PASS Deferral leaves case open
+PASS Focused Ada • porter
+PASS Ada can be heard after deferral
+PASS Accepted case autosaved
+PASS Slot preview follows testimony
+PASS Compass tracks moving scribe
+PASS Focused Bata • scribe
+PASS Bata presents alternatives
+PASS Autosaved wage
+PASS Hall Continue
+PASS Entered campaign
+PASS Both decisions survive Continue
+PASS No changes to inventory or pass, compass released
+PASS Journal remembers both decisions
+PASS Focused Ada • porter
+PASS Ada remembers the rescue without restarting
+PASS No repeat payment or overwrite
+PASS Ada at 08:00 Off duty expected Off duty
+PASS Ada at 16:00 Off duty expected Off duty
+PASS Ada at 21:00 Market shift expected Market shift
+PASS Reject mismatched ferry order
+DONE guild / wage

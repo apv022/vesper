@@ -1,0 +1,10 @@
+Hall to play ms 6686.004 device llvmpipe (LLVM 19.1.7, 256 bits) viewport (960, 540) scale 0.68000000715256 time_scale 1.0 physics 60
+MARKET live ms 138.4305 draws 328.0 primitives 171130.0
+MARKET still ms 114.9925 draws 327.0 primitives 171216.0
+MARKET flat ms 117.017 draws 327.0 primitives 171216.0
+MARKET no_city ms 79.801 draws 279.0 primitives 90628.0
+MARKET no_ui ms 100.073 draws 280.0 primitives 168368.0
+MARKET still ms 100.4125 draws 326.0 primitives 170856.0
+MARKET live ms 117.265 draws 327.0 primitives 169912.0
+PASS Market isolation
+Peak RSS (KiB) 1201856
