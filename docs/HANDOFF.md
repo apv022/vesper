@@ -8,6 +8,10 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 
 **Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
 
+## Sixth pass · The first boat
+
+See [the Linux test and measured costs](../art/playtests/sixth/README.md) for source 955baa7. Start the separate ada-profile, Continue, speak to Ada with E, hear her with 1 and dismiss the tablet. Follow Bata's moving marker. Try deferring first on a fresh copy. Inspect the duty record after reloading. Keep the original ferry choice and the follow-up order distinct in old saves. Check the remote main ref before integrating.
+
 ## Fifth pass · west ferry
 
 Start with [the scene and timing report](../art/playtests/fifth/README.md). The Linux archive includes separate fresh, bridge, ferry and Storm Keep instructions. Use a new copy of each fixture for every run. The ferry is a continued rescue. Gale is a staged combat fixture. Both go through the ordinary Hall. Keep the Full and Economy art bindings intact when changing quality. Never compare draw counts alone.

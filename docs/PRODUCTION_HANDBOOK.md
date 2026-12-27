@@ -2,6 +2,14 @@
 
 **Working scene index and acceptance guide.** Descriptions of the target are proposals, not claims of shipped art or game features. Expand each scene into verified current state, detailed desired appearance/behavior, specific assets to create or replace, performance budget, and reproducible acceptance. Keep original lore and use modern games as production-quality references only.
 
+## Rose Market · The first boat
+
+[Hearing and evidence](../art/playtests/sixth/README.md) · game/jackal/porter.gd and witness.gd. Return from the west ferry as the Crimson King. Ada asks who pays for the rescue. Under the pilots, she works twice. Under the watch, a cart pays twice. Let the player walk away without closing the case. Bata checks the marks and records a dawn rota, a return seal or paid night duty. Check Ada's actual shift after loading the order.
+
+**Implemented.** The hearing stays in the street. The camera follows the speaker, the lower panel leaves the face visible and the route follows Bata. Both witnesses use live poses. The tablet and the marks are described in text.
+
+**Next art review.** Frame Ada's working hand against the dark awning and keep the lamp clear of her cheek. Give the tablet physical weight with a supporting wrist and a visible thumb impression. Bata should track the two marks with the eyes before looking up. Differentiate their profiles in side light. Break up the rigid hair edges with tapered locks and delayed settling through the turn. Check the collar against the jaw and the wrist against the sleeve at rest, during the nod and on exit. Compare dusk and daylight at gameplay distance and close up. Verify a passing trader cannot hide either face, touch choices clear the hands and dismissal restores the previous lens and movement.
+
 ## West ferry · Who owns the light?
 
 [Scene evidence and test route](../art/playtests/fifth/README.md). After both mirrors and the capstan, approach Olin beside the parapet. A parent has just brought a child ashore. Let the player see who paid for the rescue and decide who pays next. The child and the detail in Olin's account depend on the earlier river order. No new pantheon, quest flag or save version.
