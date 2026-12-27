@@ -18,6 +18,9 @@ func _initialize():
  var maps={}
  for key in keys:maps[key]=mat.get_shader_parameter(key)
  var ok=true
+ var paving=g.city.mats.road
+ var stone=paving.get_shader_parameter("stone")
+ var relief=paving.get_shader_parameter("relief")
  var gate=g.city.gate_columns
  var finishes=g.city.finishes
  var paint={}
@@ -29,6 +32,8 @@ func _initialize():
   hall.choices[0]=preset
   hall._apply()
   await process_frame
+  ok=ok and paving==g.city.mats.road and paving.shader.resource_path.ends_with("_low.gdshader")==(preset==1)
+  ok=ok and stone!=null and stone==paving.get_shader_parameter("stone") and relief!=null and relief==paving.get_shader_parameter("relief")
   if gate.size()==1:
    var wanted=g.city.shapes.saltLow if preset==1 else g.city.shapes.saltReed
    ok=ok and gate[0].mesh==wanted

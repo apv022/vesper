@@ -3,6 +3,7 @@ var mats={}
 var piles={}
 var shapes={}
 var fires=[]
+var embers=[]
 var torches=[]
 var boat=[]
 var barrier
@@ -28,7 +29,7 @@ func paint(key,col,file="",size=3.0,shine=0.0):
  mats[key]=m
 
 func put(key,p,d,c,rot=Vector3.ZERO):
- var cell=12 if key=="cask" else 36
+ var cell=12 if key in ["cask","0.56/6"] else 36
  var tag=key+"|"+c+"|"+str(floori(p.x/cell+.5))+"|"+str(floori(p.z/cell+.5))
  if not piles.has(tag): piles[tag]=[]
  piles[tag].append(Transform3D(Basis.from_euler(rot).scaled_local(d),p))
@@ -209,6 +210,11 @@ var fine=[]
 var finishes={}
 var gate_columns=[]
 func detail(economy):
+ # Keep the rain controller's material and maps bound through preset changes.
+ mats.road.shader=preload("res://rose/paving_low.gdshader") if economy else preload("res://rose/paving.gdshader")
+ for spark in embers:
+  spark.amount=12 if economy else 30
+  spark.visibility_range_end=20. if economy else 0.
  for mm in gate_columns:mm.mesh=shapes.saltLow if economy else shapes.saltReed
  # Keep pigment, cloth and stone texture bindings across graphics changes.
  for paint in finishes:
@@ -233,7 +239,9 @@ func flush():
   var material=tag.split("|")[1]
   if material=="cask":
    fine.append([ob,23.]);casks.append(mm)
-  if material in ["berry","leaf","flame","iron","gold","black","oak"]:fine.append([ob,39.])
+  # Small fruit shares a local batch per group of stalls. Leave the trays and awning.
+  if tag.begins_with("0.56/6|"):fine.append([ob,18.])
+  elif material in ["berry","leaf","flame","iron","gold","black","oak"]:fine.append([ob,39.])
   var bounds=piles[tag][0]*mm.mesh.get_aabb()
   for tr in piles[tag]:bounds=bounds.merge(tr*mm.mesh.get_aabb())
   mm.custom_aabb=bounds
@@ -445,6 +453,7 @@ func brazier(p):
  spark.position=p+Vector3.UP*1.27;spark.gravity=Vector3(.34,.2,0);spark.direction=Vector3.UP;spark.spread=22
  spark.initial_velocity_min=.63;spark.initial_velocity_max=1.9
  spark.emission_shape=CPUParticles3D.EMISSION_SHAPE_SPHERE;spark.emission_sphere_radius=.29
+ embers.append(spark)
  add_child(spark)
  var light=OmniLight3D.new();light.position=p+Vector3.UP*1.8;light.light_color=Color("ff8832")
  light.omni_range=6.2;light.omni_attenuation=1.32

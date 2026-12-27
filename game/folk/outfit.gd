@@ -154,7 +154,7 @@ func animate(t:float):
   rate+=((target-wave)*143.-rate*15.)*step
   wave=clampf(wave+rate*step,-1.,1.)
  set_blend_shape_value(0,1. if rest else blink)
- set_blend_shape_value(1,0. if rest else speech)
+ set_blend_shape_value(1,0. if rest else speech*.72)
  if knot:knot.set_blend_shape_value(0,wave)
  set_blend_shape_value(2,wave*(1.-.52*tied))
  set_blend_shape_value(3,tied)
