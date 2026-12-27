@@ -1,0 +1,30 @@
+[fourth]
+Sun shadow false scale 0.68000000715256
+Reliefs 1 columns 1
+STORM live ms 84.571 draws 159.0 primitives 67153.0
+STORM still ms 81.8215 draws 159.0 primitives 67067.0
+STORM flat ms 63.8535 draws 159.0 primitives 67067.0
+STORM no_fog ms 89.396 draws 159.0 primitives 67067.0
+STORM no_touch ms 92.7675 draws 134.0 primitives 65679.0
+STORM no_stamps ms 81.6015 draws 158.0 primitives 67047.0
+STORM no_paint ms 78.3585 draws 158.0 primitives 67065.0
+STORM no_columns ms 79.5575 draws 158.0 primitives 65627.0
+STORM no_actors ms 71.106 draws 141.0 primitives 47039.0
+STORM still ms 80.206 draws 159.0 primitives 67067.0
+STORM live ms 96.1495 draws 173.0 primitives 69070.0
+PASS Storm Keep isolation
+[final]
+Sun shadow false scale 0.68000000715256
+Reliefs 1 columns 1
+STORM live ms 90.2805 draws 159.0 primitives 66577.0
+STORM still ms 80.461 draws 159.0 primitives 66491.0
+STORM flat ms 55.7775 draws 159.0 primitives 66491.0
+STORM no_fog ms 75.688 draws 159.0 primitives 66491.0
+STORM no_touch ms 65.2575 draws 134.0 primitives 65103.0
+STORM no_stamps ms 73.167 draws 158.0 primitives 66471.0
+STORM no_paint ms 67.526 draws 158.0 primitives 66489.0
+STORM no_columns ms 64.5465 draws 158.0 primitives 65627.0
+STORM no_actors ms 61.877 draws 141.0 primitives 46463.0
+STORM still ms 66.0385 draws 159.0 primitives 66491.0
+STORM live ms 77.712 draws 157.0 primitives 66637.0
+PASS Storm Keep isolation

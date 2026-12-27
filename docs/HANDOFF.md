@@ -8,6 +8,10 @@ Vesper is an original, offline single-player fantasy action RPG built in stock G
 
 **Current creative constraint:** Vesper's named divine pantheon is exclusively Egyptian. See the Production Handbook's Pantheon and divine lore section. An audit of all in-game content is still pending; do not claim it has already been cleared.
 
+## Fifth pass · west ferry
+
+Start with [the scene and timing report](../art/playtests/fifth/README.md). The Linux archive includes separate fresh, bridge, ferry and Storm Keep instructions. Use a new copy of each fixture for every run. The ferry is a continued rescue. Gale is a staged combat fixture. Both go through the ordinary Hall. Keep the Full and Economy art bindings intact when changing quality. Never compare draw counts alone.
+
 ## Fourth pass from 00a52d9
 
 Use [the comparison sheet, benchmark and Linux checks](../art/playtests/fourth/README.md) first. The Hall remains the entry point. Compare both graphics presets and check touch controls after backgrounding on a real device. The cached marks and cage batches reduce submissions. Frame pacing on hardware, narrow helmet straps and shoulder contact remain open. Keep both profiles isolated as described in PLAY.txt.

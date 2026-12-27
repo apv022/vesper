@@ -2,6 +2,16 @@
 
 **Working scene index and acceptance guide.** Descriptions of the target are proposals, not claims of shipped art or game features. Expand each scene into verified current state, detailed desired appearance/behavior, specific assets to create or replace, performance budget, and reproducible acceptance. Keep original lore and use modern games as production-quality references only.
 
+## West ferry · Who owns the light?
+
+[Scene evidence and test route](../art/playtests/fifth/README.md). After both mirrors and the capstan, approach Olin beside the parapet. A parent has just brought a child ashore. Let the player see who paid for the rescue and decide who pays next. The child and the detail in Olin's account depend on the earlier river order. No new pantheon, quest flag or save version.
+
+**Current composition.** The gameplay camera gives way to a 47° vertical field of view at the speaker's eye level. Read the rescued sail on the left, Olin's head against the far bank, the raised eye seal, then the warm lotus lamp on the right. A short chain hangs from the stamp. The king remains off camera. Keep both charges and benefits above the touch controls. The resident's existing talking clip, hand and head poses carry the performance. Returning to gameplay restores the camera and player visibility.
+
+**Acceptance.** Approach on the post-rescue save. Check an open palm in the first second, clear thumb pigmentation, four fingers against the skyline and no lamp behind the seal. The pilots' answer should remove the physical chain, add two loaves and grant free passage. The watch should retain the chain, preserve existing passes and supply a draught or four copper if stocked. Reopen the slot and confirm neither ruling can pay twice. Check the alternate river order separately before considering all lines reviewed.
+
+**Still to improve.** Olin shares a base face with other residents. The seal follows the hand but lacks individual finger contact and a simulated hanging chain. The cloak remains stiff near the collar. The visible toll chain changes state immediately. Stage a real unpinning gesture and a look toward the rescued family next. Maintain player control on exit and keep the passage unobstructed. Test long text and touch placement on physical devices.
+
 ## Fourth playtest · gateways and attack timing
 
 Review the [matched frames and timing protocol](../art/playtests/fourth/README.md). Follow the lamp to the south span and watch the gate at dusk. The painted disk should remain a readable landmark above the crowd as the market closes. Pylons taper into a curved cornice. Roof terraces replace steep silhouettes. Check the repeated rectangular windows and bare bridge underside at water level before widening the kit.
