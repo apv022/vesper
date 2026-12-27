@@ -185,6 +185,11 @@ func tick(dt):
   if not f.has("route") or f.angry:continue
   var night_shift=g.climate.hour<6. or g.climate.hour>=19.
   var working=f.job==3 or night_shift==(f.job==1)
+  # Ada keeps her market lane. Her hours follow the signed order.
+  if f.title=="Ada • porter":
+   match s.get("porter_case",""):
+    "rotate":working=g.climate.hour>=12. and g.climate.hour<19.
+    "wage":working=night_shift
   var break_hour=11+(f.rig.shift%3)
   var resting=working and f.job not in [1,3] and floori(g.climate.hour)==break_hour
   var goal=f.route[f.turn] if working and not resting else f.home
@@ -218,6 +223,7 @@ func talk(t):
  if f.job==3:school.invite(f);return true
  if silver.talk(t):return true
  if night.talk(t):return true
+ if g.story.porter.talk(g.story,t):return true
  var words=LINES[f.job]
  if s.has("pilot") and f.ward==0:
   if f.job==0:words="“I saw the king at the rope. His hands bled like mine.”"

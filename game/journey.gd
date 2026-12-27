@@ -330,6 +330,8 @@ func interact():
  var contact=target
  _interact()
  if panel!="":speaker=contact
+ if menu in ["porter","roster"] and panel!="" and society.roll.has(contact):
+  preload("res://jackal/witness.gd").new().begin(self,contact)
 
 func _interact():
  if society.talk(target):return
@@ -648,6 +650,21 @@ func motion(f,dt):
   dt*=2.
  if f.has("ward") or f.has("host"):
   if f.rig.visible:
+   # A slow display may run several physics ticks per drawn frame.
+   # Coalesce only ambient resident poses. Movement, weapon timing,
+   # civilians reacting to danger and the current speaker stay live.
+   var ambient=low and f.has("ward") and f.hp>0 and not f.angry and f.fear<=0. and f.hurt<=0. and f.attack<0. and f.dodge<0. and not f.guard and target!=f.title
+   if ambient and DisplayServer.get_name()!="headless":
+    var frame=Engine.get_process_frames()
+    if f.get("pose_frame",-1)==frame:
+     f.pose_elapsed=minf(.13,f.get("pose_elapsed",0.)+dt)
+     return
+    f.pose_frame=frame
+    dt+=f.get("pose_elapsed",0.)
+    f.pose_elapsed=0.
+   elif f.has("pose_elapsed"):
+    f.pose_elapsed=0.
+    f.pose_frame=-1
    f.rig.animate(f,dt,actual,target==f.title)
    if f.has("lantern"):f.lantern.sway(f,dt,time,state.oil_law=="Full measure")
   return

@@ -73,6 +73,7 @@ func choice(c,k):
   c.page("A voice under the bridge",GUIDES[1]+"\nThe lamps on the stone posts show where to stand.")
  elif g.menu=="pilot" and s.get("beacon",0)==4:
   s.pilot="guild" if k==KEY_1 else "crown"
+  g.say("The first boat    ·    Hear Ada the porter in Rose Market")
   if k==KEY_1:
    s.fare=true
    s.bread+=2

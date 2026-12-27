@@ -26,6 +26,8 @@ static func valid(c: ConfigFile) -> bool:
  if s.has("beacon") and (not s.has("river_order") or not s.beacon is int or s.beacon<1 or s.beacon>4):return false
  if s.has("pilot") and (s.get("beacon")!=4 or s.pilot not in ["crown","guild"]):return false
  if s.has("river_order") and (s.river_order not in ["cutters","crossing"] or s.get("cubit",0)!=15):return false
+ if s.has("porter_case"):
+  if not s.has("pilot") or s.porter_case not in ["heard","wage","rotate" if s.pilot=="guild" else "seal"]:return false
  for key in ["stage","coins","witch","bread"]:
   if not s.get(key) is int:return false
  for key in ["pass","sight","fare"]:

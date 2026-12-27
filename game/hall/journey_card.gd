@@ -22,6 +22,7 @@ static func goal(s:Dictionary,p:Vector3)->String:
   var parcel=s.get("parcel",0)
   if s.get("follow_parcel")==true and parcel is int and parcel in range(1,7):
    return preload("res://markets.gd").SIGNS[preload("res://markets.gd").DEST[parcel]]
+  if s.get("porter_case")=="heard":return "Find Bata"
  if s.has("river_order"):return "The jackal light" if s.get("pilot","") not in ["guild","crown"] else "Explore Heliopolis"
  if s.get("muster")==8:return CUBIT.get(s.get("cubit",-1),"Seat of petitions")
  if s.get("levy")==10:return "The white standard"

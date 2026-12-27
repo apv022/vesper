@@ -54,13 +54,23 @@ vec3 painted_lily(vec2 p){
 
 void fragment(){
  vec3 colour = texture(base,course).rgb*pigment.rgb;
+#ifdef ECONOMY_MASONRY
+ // Preserve the painted motifs, scanned albedo and splash line. Use
+ // albedo grain for wear instead of a second normal/roughness lookup.
+ vec3 nr = vec3(.5,.5,.52+colour.r*.4);
+#else
  vec3 nr = texture(detail,course).rgb;
  // The two scans have different neutral XY values in their source JPEGs.
  vec2 xy = (nr.rg-vec2(plastered ? .5 : .61545))*2.;
  NORMAL = normalize(NORMAL+.82*(along*xy.x+upright*xy.y));
+#endif
  float y = position_m.y;
  float grain = colour.r-.48;
+#ifdef ECONOMY_MASONRY
+ float weather = grain*.9;
+#else
  float weather = sin(dot(position_m.xz,vec2(.83,.59)))+.46*sin(dot(position_m.xz,vec2(3.11,2.53)));
+#endif
  float splash = 1.-smoothstep(.08,.88,y+.18*weather+.2*grain);
  colour *= mix(vec3(1.),vec3(.64,.56,.49),splash);
  if(plastered){

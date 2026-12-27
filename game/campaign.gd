@@ -15,6 +15,7 @@ var convoy=preload("res://returning.gd").new()
 var reign=preload("res://reign.gd").new()
 var vigil=preload("res://vigil.gd").new()
 var embers=preload("res://embers.gd").new()
+var porter=preload("res://jackal/porter.gd").new()
 var crossing=preload("res://jackal/crossing.gd").new()
 var cubit=preload("res://cubit.gd").new()
 var muster=preload("res://muster.gd").new()
@@ -411,6 +412,7 @@ func furnace():
  page("The great work   ·   "+str(s.ritual)+"/4",["A sealed vessel waits.","The matter is black.","The ash is washed white.","The glass fills with yellow light."][s.ritual]+"\n1   Sunlight      2   Water      3   Flame      4   Ink\nChoose the next operation. "+g.instruction("E pauses the work.","Tap Close to pause."),"brew")
 func choice(k):
  if book.choice(k):return true
+ if porter.choice(self,k):return true
  if crossing.choice(self,k):return true
  if cubit.choice(self,k):return true
  if muster.choice(k):return true
@@ -472,6 +474,7 @@ func muster_locator():
  return [muster.CHAIR,points[muster.CHAIR]]
 func goal():
  if muster.active():return muster.goal()
+ if s.get("porter_case")=="heard" and pos.x<250:return [porter.BATA,g.society.roll[porter.BATA].body.position]
  if crossing.open(s) and pos.x<250:return crossing.goal(self)
  if cubit.open(s) and pos.x<250:return cubit.goal(self)
  if s.muster==8 and pos.x<250:return muster_locator()
@@ -531,6 +534,7 @@ func journal():
  if markets.tracking():
   page("The winter light",markets.journal()+"\nCarry the parcel to the striped stall.\n"+g.instruction("I   Open your pack after closing to change the compass.","Use Pack to change the compass."))
   return
+ if s.get("porter_case")=="heard":porter.journal(self);return
  if crossing.open(s):crossing.journal(self);return
  if cubit.open(s):cubit.journal(self);return
  if muster.active():muster.journal();return
